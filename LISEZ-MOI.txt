@@ -1,0 +1,18 @@
+LES CHRONIQUES DE L’INFINI — VERSION 0.9 (préparation mobile)
+
+Contenu
+- index.html : application de départ basée sur la version 0.8 disponible, avec les fonctions existantes conservées.
+- manifest.webmanifest : identité et configuration installable Android.
+- sw.js : cache de l’application pour un usage hors connexion après première visite.
+- icons/ : icônes de l’application.
+
+Installation Android
+1. Héberger le contenu de ce dossier sur un site HTTPS (ou utiliser localhost en développement).
+2. Ouvrir l’adresse dans Chrome sur Android.
+3. Choisir « Installer l’application » ou menu ⋮ > « Installer l’application » / « Ajouter à l’écran d’accueil ».
+
+Important
+- Une PWA doit être servie en HTTPS pour être installable. Ouvrir directement index.html depuis un gestionnaire de fichiers ne suffit pas.
+- Les données sont enregistrées dans le stockage local du navigateur. Avant de passer de l’ancienne version à la version hébergée, exporter une sauvegarde JSON depuis l’onglet Sauvegarde, puis l’importer dans la nouvelle version. Le stockage local de l’ancienne adresse ne sera pas automatiquement transféré.
+- Le narrateur IA n’est pas encore connecté. La connexion API nécessitera un petit serveur sécurisé ; la clé OpenAI ne devra jamais être intégrée dans le HTML ou l’application mobile.
+- La PWA peut fonctionner hors connexion pour les fonctions locales après son premier chargement. Le narrateur IA nécessitera Internet.
