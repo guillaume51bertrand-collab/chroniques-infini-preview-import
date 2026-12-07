@@ -20,6 +20,25 @@
 <body><main class="shell">
 <header class="top"><div class="brand"><small>UN COMPAGNON POUR COLOSTLE</small><h1>LES CHRONIQUES<br>DE L'INFINI</h1></div><div class="sigil">✧</div></header>
 <section class="intro"><div class="eyebrow">Carnet d'exploration personnel</div><h2>Les mondes attendent.</h2><p>Un espace pour préparer ton aventurier, suivre tes explorations et conserver la mémoire de tes découvertes.</p></section>
+ 
+<section class="card" id="archiviste" style="margin:18px 0;background:linear-gradient(135deg,#211b1a,#11100e);border:1px solid #80613d;display:flex;flex-wrap:wrap;gap:18px;align-items:center">
+  <div style="width:150px;height:190px;flex-shrink:0;border-radius:12px;background:radial-gradient(ellipse at 50% 35%,#59432d,#171310 65%);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
+    <div style="font-size:105px;color:#c39a60;text-shadow:0 0 22px #b58a4b;line-height:1">♟</div>
+    <div style="position:absolute;bottom:18px;color:#e3bd78;font-size:12px;letter-spacing:3px">✧ ✧</div>
+  </div>
+  <div style="flex:1;min-width:220px">
+    <div class="eyebrow" style="color:#c39a60">Gardien des mémoires · Témoin des aventures</div>
+    <h2 style="color:#e4c28e;margin:8px 0">L'Archiviste de l'Infini</h2>
+    <p style="font-style:italic">« Chaque voyage laisse une trace. Chaque choix écrit une histoire. Et aucune chronique ne disparaît vraiment. »</p>
+    <p style="color:#d5bd98">Bienvenue, voyageur. Les Chroniques n'ont pas oublié ton passage… Où en étions-nous ?</p>
+    <div style="border:1px solid #80613d;border-radius:9px;padding:12px;background:#171310">
+      <p style="margin:0 0 8px;color:#c39a60;font-weight:bold">Notre dialogue se prépare…</p>
+      <input type="text" disabled placeholder="Bientôt, tu pourras lui parler…" style="width:100%;box-sizing:border-box;opacity:.65">
+      <p class="muted" style="font-size:12px;margin-bottom:0">L'Archiviste n'est pas encore connecté à l'intelligence artificielle.</p>
+    </div>
+  </div>
+</section>
+
 <nav class="nav" aria-label="Navigation"><button class="active" data-tab="accueil">⌂ Accueil</button><button data-tab="personnage">♙ Personnage</button><button data-tab="tables">▦ Tables</button><button data-tab="equipement">⚒ Équipement</button><button data-tab="marches">⚖ Marchés</button><button data-tab="explorer">✧ Explorer</button><button data-tab="chronique">▤ Chronique</button><button data-tab="atlas">⌖ Atlas</button><button data-tab="sauvegarde">⬇ Sauvegarde</button></nav>
 <section id="accueil" class="view active"><div class="grid"><div class="card tile" data-go="personnage"><div class="glyph">♙</div><strong>Mon personnage</strong><span>Identité, profil et équipement</span></div><div class="card tile" data-go="tables"><div class="glyph">▦</div><strong>Tables de règles</strong><span>Consulter et gérer les tables</span></div><div class="card tile" data-go="equipement"><div class="glyph">⚒</div><strong>Équipement</strong><span>Inventaire et catalogue maison</span></div><div class="card tile" data-go="explorer"><div class="glyph">✧</div><strong>Explorer</strong><span>Préparer un tirage et ses résultats</span></div><div class="card tile" data-go="chronique"><div class="glyph">▤</div><strong>Ma chronique</strong><span>Garder une trace des aventures</span></div><div class="card tile" data-go="atlas"><div class="glyph">⌖</div><strong>Mon atlas</strong><span>Lieux et découvertes</span></div></div><div class="card"><h3>Application mobile</h3><p class="muted">Installe Les Chroniques de l’Infini sur ton écran d’accueil pour l’ouvrir comme une application.</p><button class="btn" id="installApp" hidden>Installer l’application</button><p class="muted" id="installHelp" aria-live="polite">Sur Android, ouvre cette application dans Chrome puis utilise le menu ⋮ → Installer l’application ou Ajouter à l’écran d’accueil.</p></div><div class="card"><h3>À propos de cette version</h3><span class="status">VERSION 0.9 · PRÉPARATION MOBILE</span><p class="muted">Cette version ajoute une fiche structurée, un inventaire distinct et le premier catalogue d'objets maison. Les effets détaillés et les procédures officielles seront intégrés après vérification de tes livres et cartes.</p></div></section>
 <section id="personnage" class="view"><div class="card"><h3>Mes aventuriers</h3><div class="row"><div><label>Personnage actif</label><select id="characterSelect"></select></div><div style="display:flex;align-items:end;gap:8px"><button class="btn" id="newCharacter" style="flex:1">＋ Nouveau</button><button class="btn secondary" id="deleteCharacter">Supprimer</button></div></div><h3 style="margin-top:22px">Création guidée de personnage</h3><div class="notice">Renseigne les étapes ci-dessous. Les scores connus de la classe sont proposés automatiquement ; tu peux les ajuster avant d’enregistrer. Les informations inconnues restent libres, sans génération de règle non vérifiée.</div><div class="wizard-step"><strong>Étape 1 · Identité</strong><p class="muted">Donne un nom et décris l’apparence de ton aventurier.</p></div>
