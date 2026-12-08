@@ -417,6 +417,17 @@ archivisteForm.addEventListener('submit', async event => {
   const message = archivisteInput.value.trim();
   if (!message || archivisteSend.disabled) return;
   const previousHistory = archivisteHistory.slice(-10);
+ const currentCharacter = active();
+
+const characterContext = {
+  character: {
+    name: currentCharacter.name,
+    sheet: currentCharacter.sheet
+  },
+  inventory: currentCharacter.inventory,
+  treasures: currentCharacter.treasures,
+  adventure: currentCharacter.adventure
+};
   addArchivisteMessage(message, 'user');
   archivisteInput.value = '';
   archivisteSend.disabled = true;
@@ -426,15 +437,10 @@ archivisteForm.addEventListener('submit', async event => {
     const response = await fetch(ARCHIVISTE_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+ body: JSON.stringify({
   message,
   history: previousHistory,
-  characterContext: {
-    name: active().name,
-    sheet: readSheet(),
-    inventory: active().inventory,
-    treasures: active().treasures
-  }
+  characterContext
 })
     });
     const data = await response.json();
