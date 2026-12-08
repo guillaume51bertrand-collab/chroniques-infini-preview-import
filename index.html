@@ -303,7 +303,16 @@ archivisteForm.addEventListener('submit', async event => {
     const response = await fetch(ARCHIVISTE_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message, history: previousHistory })
+      body: JSON.stringify({
+  message,
+  history: previousHistory,
+  characterContext: {
+    name: active().name,
+    sheet: readSheet(),
+    inventory: active().inventory,
+    treasures: active().treasures
+  }
+})
     });
     const data = await response.json();
     if (!response.ok || !data.reply) {
