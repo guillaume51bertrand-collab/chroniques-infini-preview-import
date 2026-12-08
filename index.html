@@ -26,6 +26,21 @@
 .shop-item .shop-info{flex:1;min-width:180px}
 .shop-item button:disabled{opacity:.45;cursor:not-allowed}
 .shop-summary{margin:8px 0 12px}
+
+/* Affichage Markdown sûr des réponses de l'Archiviste */
+.archiviste-message p{margin:0 0 8px}
+.archiviste-message p:last-child{margin-bottom:0}
+.archiviste-message strong{color:#f3d49e}
+.archiviste-message em{color:#e8d2b2}
+.archiviste-message code{font-family:ui-monospace,monospace;font-size:.9em;background:#100e0c;border:1px solid #55432e;border-radius:4px;padding:1px 4px}
+.archiviste-message ul,.archiviste-message ol{margin:5px 0 8px;padding-left:22px}
+.archiviste-message li{margin:2px 0}
+.archiviste-message h3,.archiviste-message h4{color:#e4c28e;margin:8px 0 5px}
+.archiviste-message .md-table-wrap{max-width:100%;overflow-x:auto;margin:8px 0}
+.archiviste-message table{border-collapse:collapse;width:100%;font-size:.92em}
+.archiviste-message th,.archiviste-message td{border:1px solid #665137;padding:5px 7px;text-align:left}
+.archiviste-message th{background:#463722;color:#f4dfb8}
+
 </style>
 </head>
 <body><main class="shell">
@@ -281,10 +296,118 @@ const archivisteForm = $('archivisteForm');
 const archivisteInput = $('archivisteInput');
 const archivisteSend = $('archivisteSend');
 const archivisteStatus = $('archivisteStatus');
+function appendMarkdownInline(parent, source) {
+  // Seuls trois styles Markdown sont interprétés. Le texte reste toujours créé
+  // avec textContent : aucune réponse du modèle n'est injectée comme HTML.
+  const pattern = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*)/g;
+  let last = 0;
+  let match;
+  while ((match = pattern.exec(source)) !== null) {
+    if (match.index > last) {
+      parent.appendChild(document.createTextNode(source.slice(last, match.index)));
+    }
+    const token = match[0];
+    const node = document.createElement(token.startsWith('**') ? 'strong' :
+      token.startsWith('`') ? 'code' : 'em');
+    node.textContent = token.startsWith('**') ? token.slice(2, -2) : token.slice(1, -1);
+    parent.appendChild(node);
+    last = pattern.lastIndex;
+  }
+  if (last < source.length) parent.appendChild(document.createTextNode(source.slice(last)));
+}
+
+function renderArchivisteMarkdown(container, source) {
+  const lines = String(source).replace(/\r\n?/g, '\n').split('\n');
+  let i = 0;
+  const isTableRow = line => /^\s*\|.*\|\s*$/.test(line);
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(v => v.trim());
+
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+
+    // Tableau Markdown
+    if (isTableRow(line) && i + 1 < lines.length &&
+        isTableRow(lines[i + 1]) && /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i + 1])) {
+      const table = document.createElement('table');
+      const head = document.createElement('thead');
+      const headRow = document.createElement('tr');
+      cells(line).forEach(value => {
+        const th = document.createElement('th');
+        appendMarkdownInline(th, value);
+        headRow.appendChild(th);
+      });
+      head.appendChild(headRow);
+      table.appendChild(head);
+      i += 2;
+      const body = document.createElement('tbody');
+      while (i < lines.length && isTableRow(lines[i])) {
+        const row = document.createElement('tr');
+        cells(lines[i]).forEach(value => {
+          const td = document.createElement('td');
+          appendMarkdownInline(td, value);
+          row.appendChild(td);
+        });
+        body.appendChild(row);
+        i++;
+      }
+      table.appendChild(body);
+      const wrap = document.createElement('div');
+      wrap.className = 'md-table-wrap';
+      wrap.appendChild(table);
+      container.appendChild(wrap);
+      continue;
+    }
+
+    // Titres
+    const heading = line.match(/^(#{1,2})\s+(.+)$/);
+    if (heading) {
+      const h = document.createElement(heading[1].length === 1 ? 'h3' : 'h4');
+      appendMarkdownInline(h, heading[2]);
+      container.appendChild(h);
+      i++;
+      continue;
+    }
+
+    // Listes à puces et numérotées
+    const listMatch = line.match(/^\s*(?:[-*]\s+|\d+[.)]\s+)/);
+    if (listMatch) {
+      const ordered = /^\s*\d/.test(line);
+      const list = document.createElement(ordered ? 'ol' : 'ul');
+      while (i < lines.length) {
+        const itemMatch = lines[i].match(/^\s*(?:[-*]\s+|\d+[.)]\s+)(.+)$/);
+        if (!itemMatch || /^\s*\d/.test(lines[i]) !== ordered) break;
+        const li = document.createElement('li');
+        appendMarkdownInline(li, itemMatch[1]);
+        list.appendChild(li);
+        i++;
+      }
+      container.appendChild(list);
+      continue;
+    }
+
+    // Paragraphe : les lignes successives sont regroupées.
+    const paragraph = document.createElement('p');
+    appendMarkdownInline(paragraph, line);
+    i++;
+    while (i < lines.length && lines[i].trim() &&
+           !/^(#{1,2})\s+/.test(lines[i]) &&
+           !/^\s*(?:[-*]\s+|\d+[.)]\s+)/.test(lines[i]) &&
+           !(isTableRow(lines[i]) && i + 1 < lines.length && isTableRow(lines[i + 1]) &&
+             /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i + 1]))) {
+      paragraph.appendChild(document.createElement('br'));
+      appendMarkdownInline(paragraph, lines[i]);
+      i++;
+    }
+    container.appendChild(paragraph);
+  }
+}
+
 function addArchivisteMessage(text, role='assistant') {
   const bubble = document.createElement('div');
   bubble.className = 'archiviste-message ' + role;
-  bubble.textContent = text;
+  if (role === 'assistant') renderArchivisteMarkdown(bubble, text);
+  else bubble.textContent = text;
   archivisteMessages.appendChild(bubble);
   archivisteMessages.scrollTop = archivisteMessages.scrollHeight;
   return bubble;
