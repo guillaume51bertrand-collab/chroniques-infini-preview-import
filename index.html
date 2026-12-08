@@ -44,6 +44,16 @@
 .archiviste-message th,.archiviste-message td{border:1px solid #665137;padding:5px 7px;text-align:left}
 .archiviste-message th{background:#463722;color:#f4dfb8}
 
+
+.portrait-builder{margin:18px 0;padding:16px;border:1px solid #55432e;border-radius:12px;background:#171410}
+.portrait-builder h3{margin:0 0 6px;color:var(--gold2)}
+.portrait-preview-wrap{width:180px;height:220px;margin:12px auto;border:1px solid #80613d;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#59432d,#171310 70%);display:grid;place-items:center}
+.character-portrait-preview{width:100%;height:100%;object-fit:cover}
+.portrait-empty{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--gold);font-size:32px}.portrait-empty span{font:12px Arial,sans-serif;color:var(--muted)}
+.portrait-style-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.portrait-style{border:1px solid #645037;border-radius:9px;padding:12px 6px;background:#211c16;color:#e8d2b2}
+.portrait-style.selected{border-color:var(--gold2);background:#463722;color:#fff0d0;box-shadow:0 0 0 1px #c7a36a55}
+@media(max-width:540px){.portrait-style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body><main class="shell">
@@ -85,7 +95,26 @@
 <div class="wizard-step"><strong>Étape 3 · Classe, capacités et équipement</strong><p class="muted">Les scores sont ceux des quatre classes de départ du livre. Ils sont calculés automatiquement et restent modifiables si ta table le souhaite.</p></div><div class="row"><div><label>Score d'exploration</label><input id="charExplore" type="number" min="0" max="5" placeholder="—"></div><div><label>Score de combat</label><input id="charCombat" type="number" min="0" max="5" placeholder="—"></div></div>
 <label>Arme de départ <span class="muted">(obligatoire dans la création de base)</span></label><input id="charWeapon" placeholder="Épée, hache, arc, arme étrange…">
 <label>Équipement / particularité liée à la classe</label><input id="charClassFeature" placeholder="Bras de Rook, Rookling, casque, monture…">
-<div class="wizard-step"><strong>Étape 4 · Histoire et validation</strong></div><label>Apparence (Look)</label><input id="charLook" placeholder="Description physique / tenue"><label>Notes du personnage</label><textarea id="charNotes" placeholder="Histoire, motivations, traits marquants…"></textarea>
+<div class="wizard-step"><strong>Étape 4 · Histoire et validation</strong></div><label>Apparence (Look)</label><input id="charLook" placeholder="Description physique / tenue">
+<div class="portrait-builder">
+  <h3>Portrait de ton aventurier</h3>
+  <p class="muted">Choisis une inspiration visuelle ou décris librement ton personnage. Le portrait généré sera associé à sa fiche.</p>
+  <div class="portrait-preview-wrap"><img id="characterPortraitPreview" class="character-portrait-preview" alt="Portrait de l’aventurier" hidden><div id="characterPortraitEmpty" class="portrait-empty">✧<span>Aucun portrait pour le moment</span></div></div>
+  <label>Galerie d'inspirations</label>
+  <div class="portrait-style-grid">
+    <button type="button" class="portrait-style" data-portrait-style="fantasy adventurer, practical medieval travel clothes, warm natural light">Voyageur</button>
+    <button type="button" class="portrait-style" data-portrait-style="armored knight, weathered steel armor, heroic but grounded fantasy portrait">Chevalier</button>
+    <button type="button" class="portrait-style" data-portrait-style="mysterious hooded wanderer, subtle shadows, enigmatic expression">Mystérieux</button>
+    <button type="button" class="portrait-style" data-portrait-style="scholar explorer, leather coat, maps and old books, thoughtful expression">Érudit</button>
+    <button type="button" class="portrait-style" data-portrait-style="wandering ranger, rugged cloak, wilderness details, alert expression">Rôdeur</button>
+    <button type="button" class="portrait-style" data-portrait-style="gentle healer, travel-worn robes, kind expression, natural colors">Guérisseur</button>
+  </div>
+  <label for="portraitPrompt">Description personnalisée</label><textarea id="portraitPrompt" rows="3" placeholder="Ex. : femme aux cheveux argentés, cicatrice sur la joue, manteau vert sombre…"></textarea>
+  <button class="btn" type="button" id="generateCharacterPortrait">✧ Générer mon portrait</button>
+  <button class="btn secondary" type="button" id="removeCharacterPortrait">Retirer le portrait</button>
+  <p id="portraitStatus" class="muted" role="status" aria-live="polite">La génération est protégée : la clé n’est jamais enregistrée dans l’application.</p>
+</div>
+<label>Notes du personnage</label><textarea id="charNotes" placeholder="Histoire, motivations, traits marquants…"></textarea>
 <div class="notice">Règles de départ : Armed 3/4 · Followed 5/3 · Helmed 2/5 · Mounted 5/2 (Exploration/Combat). Le livre présente quatre classes de départ : pas de classe « Magician ». L’arme est librement imaginée, sans statistique propre.</div>
 <button class="btn" id="saveChar">Enregistrer la fiche</button><span id="charSaved" class="muted" aria-live="polite"></span></div></section>
 <section id="tables" class="view">
@@ -152,7 +181,7 @@ function renderInventory(){const a=active().inventory||[];$('inventoryList').inn
 function sellInventoryItem(i){const it=active().inventory[i];if(!it)return;let v=Number(it.marketValue);if(!v){const x=prompt('Valeur d’achat ou valeur estimée (trésors) :','');if(x===null)return;v=Number(x);if(!Number.isFinite(v)||v<=0)return;it.marketValue=v}const condition=prompt('État de l’objet :\n1 = Bon état (50 %)\n2 = Usagé (40 %)\n3 = Très usé (25 %)','1');if(condition===null)return;const rate=condition==='1'?0.5:condition==='2'?0.4:condition==='3'?0.25:null;if(rate===null)return alert('Choisis 1, 2 ou 3.');const payout=Math.floor(v*rate);if(!confirm(`Revendre « ${it.name} » pour ${payout} trésor(s) (${Math.round(rate*100)} % de ${v}) ?`))return;active().treasures+=payout;if(Number(it.qty)>1)it.qty--;else active().inventory.splice(i,1);saveCharacters();$('charTreasures').value=active().treasures;renderInventory()}
 function tradeInventoryItem(i){const it=active().inventory[i],shop=shops[shopKey($('shopCity').value.trim(),$('shopType').value)];if(!it)return;if(!shop){alert('Ouvre d’abord un commerce dans la ville visitée.');return}if(it.legendary){alert('Les objets légendaires ne sont pas négociables dans les boutiques ordinaires.');return}let v=Number(it.marketValue);if(!v){const x=prompt('Valeur estimée de ton objet (trésors) :','');if(x===null)return;v=Number(x);if(!Number.isFinite(v)||v<=0)return;it.marketValue=v}const list=shop.stock.map((x,j)=>`${j+1}. ${x.name} — ${x.price} trésor(s)`).join('\n');const answer=prompt('Objet souhaité :\n'+list+'\nNuméro :','1');if(answer===null)return;const target=shop.stock[Number(answer)-1];if(!target||target.qty<1)return alert('Objet indisponible.');const supplement=target.price-v;if(supplement>active().treasures)return alert(`Il manque ${supplement} trésor(s) pour équilibrer l’échange.`);if(!confirm(`Proposer ${it.name} (${v})${supplement>0?' + '+supplement+' trésor(s)':''} contre ${target.name} (${target.price}) ?`))return;if(!confirm('Le marchand accepte-t-il cet échange ? (décision narrative)'))return;target.qty--;if(supplement>0)active().treasures-=supplement;else if(supplement<0)active().treasures+=-supplement;active().inventory.splice(i,1);active().inventory.push({name:target.name,category:target.category,origin:'homebrew',qty:1,marketValue:target.price,notes:'Obtenu par échange à '+shop.city});saveCharacters();saveShops();$('charTreasures').value=active().treasures;renderInventory();renderShop()}
 
-function loadActive(){const c=active(),s=c.sheet||{};sheetFields.forEach(id=>$(id).value=s[id]||'');renderCharacterSelect();renderJournal();renderPlaces();renderInventory();$('narration').value=c.adventure.narration||'';$('charTreasures').value=c.treasures||0;$('charSaved').textContent='';$('narrationSaved').textContent='';$('treasureSaved').textContent=''}
+function loadActive(){const c=active(),s=c.sheet||{};sheetFields.forEach(id=>$(id).value=s[id]||'');renderCharacterSelect();renderJournal();renderPlaces();renderInventory();$('narration').value=c.adventure.narration||'';$('charTreasures').value=c.treasures||0;$('charSaved').textContent='';$('narrationSaved').textContent='';$('treasureSaved').textContent='';renderCharacterPortrait()}
 const classScores={Armed:[3,4],Followed:[5,3],Helmed:[2,5],Mounted:[5,2]};
 $('charClass').addEventListener('change',()=>{const v=$('charClass').value;if(classScores[v]){$('charExplore').value=classScores[v][0];$('charCombat').value=classScores[v][1]}else{$('charExplore').value='';$('charCombat').value=''}});
 const callingPrompts={A2:'Ton village a été ravagé par une armée mystérieuse qui commande des Rooks aux flammes violettes. Tu cherches la vérité, une personne disparue ou la vengeance.',34:'Une vision te révèle une tour-Rook et une arme qui semble t’appeler. Tu pars retrouver ce lieu et comprendre ce qu’il peut changer.',56:'Le Dragon Rook a été aperçu. Tu veux le retrouver avant les autres et découvrir le pouvoir qu’il pourrait offrir.',78:'Tu as noué une amitié secrète avec un Rookling inhabituel. Il a disparu et tu suis sa piste.',910:'Les récits de ton enfance parlent de Rookstones légendaires aux pouvoirs uniques. Tu veux découvrir si ces pierres existent vraiment.',JQ:'Une carte et une clé transmises dans ta famille indiquent cinq anciens corps de Rook. Tu pars découvrir ce qu’ils renferment.',K:'Tu appartiens à un Ordre de Chevaliers entraînés à combattre les Rooks. Ton supérieur te confie une mission.'};
@@ -260,6 +289,51 @@ $('resolveSecondBargain').onclick=()=>{if(!pendingBargain)return;pendingBargain=
 
 
 $('saveChar').onclick=()=>{const c=active();c.sheet=readSheet();c.name=c.sheet.charName.trim()||'Sans nom';saveCharacters();renderCharacterSelect();$('charSaved').textContent=' · Fiche enregistrée sur cet appareil.'};
+
+// Portraits des aventuriers : le secret reste saisi à la demande et en mémoire vive uniquement.
+const IMAGE_API_BASE='https://archiviste-infini-test.guillaume51-bertrand.workers.dev/api/images';
+let imageAccessToken='';
+let selectedPortraitStyle='';
+let currentPortraitObjectUrl='';
+function renderCharacterPortrait(){
+  const c=active(),img=$('characterPortraitPreview'),empty=$('characterPortraitEmpty');
+  if(currentPortraitObjectUrl){URL.revokeObjectURL(currentPortraitObjectUrl);currentPortraitObjectUrl='';}
+  if(!c.portraitId){img.hidden=true;img.removeAttribute('src');empty.hidden=false;return;}
+  if(!imageAccessToken){img.hidden=true;img.removeAttribute('src');empty.hidden=false;$('portraitStatus').textContent='Portrait enregistré. Saisis la clé d’accès pour le réafficher dans cette session.';return;}
+  loadCharacterPortrait(c.portraitId);
+}
+async function loadCharacterPortrait(id){
+  const img=$('characterPortraitPreview'),empty=$('characterPortraitEmpty');
+  try{const r=await fetch(`${IMAGE_API_BASE}/${encodeURIComponent(id)}`,{headers:{Authorization:`Bearer ${imageAccessToken}`}});if(!r.ok)throw new Error('Lecture du portrait refusée ('+r.status+').');const blob=await r.blob();if(currentPortraitObjectUrl)URL.revokeObjectURL(currentPortraitObjectUrl);currentPortraitObjectUrl=URL.createObjectURL(blob);img.src=currentPortraitObjectUrl;img.hidden=false;empty.hidden=true;$('portraitStatus').textContent='Portrait chargé depuis le stockage privé.';}
+  catch(e){img.hidden=true;empty.hidden=false;$('portraitStatus').textContent=e.message;}
+}
+function getImageAccessToken(){
+  if(imageAccessToken)return imageAccessToken;
+  const value=prompt('Colle la valeur de IMAGE_API_TOKEN définie dans Cloudflare. Elle ne sera pas enregistrée dans le navigateur ni dans le dépôt GitHub.');
+  if(!value)return '';imageAccessToken=value.trim();return imageAccessToken;
+}
+document.querySelectorAll('[data-portrait-style]').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll('[data-portrait-style]').forEach(b=>b.classList.remove('selected'));
+  button.classList.add('selected');selectedPortraitStyle=button.dataset.portraitStyle;
+  const name=$('charName').value.trim()||'aventurier';
+  $('portraitPrompt').value=`Portrait fantasy détaillé de ${name}, ${selectedPortraitStyle}. Composition buste, visage clairement visible, expression naturelle, esthétique médiévale-fantasy réaliste, éclairage cinématographique, sans texte, sans logo.`;
+}));
+$('generateCharacterPortrait').addEventListener('click',async()=>{
+  const token=getImageAccessToken();if(!token){$('portraitStatus').textContent='Génération annulée : clé d’accès manquante.';return;}
+  const name=$('charName').value.trim()||'aventurier';
+  let promptText=$('portraitPrompt').value.trim();
+  if(!promptText)promptText=`Portrait fantasy détaillé de ${name}, ${$('charLook').value.trim()||'aventurier de Colostle'}. Composition buste, visage clairement visible, esthétique médiévale-fantasy réaliste, éclairage cinématographique, sans texte, sans logo.`;
+  if(promptText.length>1800){$('portraitStatus').textContent='La description est trop longue (maximum 1 800 caractères).';return;}
+  const button=$('generateCharacterPortrait');button.disabled=true;$('portraitStatus').textContent='L’atelier prépare le portrait…';
+  try{
+    const response=await fetch(`${IMAGE_API_BASE}/generate`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify({kind:'portrait',prompt:promptText})});
+    const data=await response.json();if(!response.ok||!data.success||!data.id)throw new Error(data.error||data.message||'La génération a échoué.');
+    active().portraitId=data.id;active().sheet=readSheet();active().name=active().sheet.charName.trim()||active().name;saveCharacters();await loadCharacterPortrait(data.id);$('charSaved').textContent=' · Portrait et fiche enregistrés.';
+  }catch(error){$('portraitStatus').textContent='Impossible de générer le portrait : '+error.message;}
+  finally{button.disabled=false;}
+});
+$('removeCharacterPortrait').addEventListener('click',()=>{if(!active().portraitId)return; if(!confirm('Retirer le portrait de cette fiche ? Le fichier restera dans le stockage privé.'))return;active().portraitId=null;saveCharacters();renderCharacterPortrait();$('portraitStatus').textContent='Portrait retiré de la fiche.';});
+
 $('characterSelect').onchange=()=>{active().sheet=readSheet();saveCharacters();activeId=$('characterSelect').value;saveCharacters();loadActive()};
 $('newCharacter').onclick=()=>{active().sheet=readSheet();saveCharacters();const name=prompt('Nom de ce nouvel aventurier :','Nouvel aventurier');if(name===null)return;const id='adventurer-'+Date.now();characters[id]={id,name:name.trim()||'Nouvel aventurier',sheet:{charName:name.trim(),charClass:'',charLook:'',charCalling:'',charNature:'',charExplore:'',charCombat:'',charNotes:'',charWeapon:'',charClassFeature:'',charCallingDraw:'',charNatureDraw:''},inventory:[],treasures:0,adventure:blankAdventure()};activeId=id;saveCharacters();loadActive();tab('personnage')};
 $('deleteCharacter').onclick=()=>{if(Object.keys(characters).length<2)return;const c=active();if(!confirm(`Supprimer définitivement la fiche de « ${c.name} » et son aventure ?`))return;if(!confirm('Dernière confirmation : cette suppression est définitive sur cet appareil. Continuer ?'))return;delete characters[activeId];activeId=Object.keys(characters)[0];saveCharacters();loadActive()};
