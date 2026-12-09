@@ -21,6 +21,12 @@
 .archiviste-message.assistant{align-self:flex-start;background:#282117;color:#eee3d1;border:1px solid #55432e}
 .archiviste-message.user{align-self:flex-end;background:#463722;color:#f4dfb8;border:1px solid #80613d}
 .archiviste-message.error{align-self:flex-start;background:#321d19;color:#f0c2b5;border:1px solid #9f6856}
+
+.archiviste-illustration-proposal{margin-top:10px;padding:10px;border:1px solid #80613d;border-radius:9px;background:#171410}
+.archiviste-illustration-proposal p{margin:0 0 8px;color:#e8d2b2}
+.archiviste-illustration-actions{display:flex;flex-wrap:wrap;gap:8px}
+.archiviste-illustration-actions .btn{margin-top:0}
+.archiviste-generated-image{display:block;width:100%;max-width:520px;height:auto;margin-top:10px;border:1px solid #80613d;border-radius:9px}
 .archiviste-form{display:flex;gap:8px;align-items:stretch}
 .archiviste-form input{flex:1;min-width:0}
 .archiviste-form .btn{margin-top:0;white-space:nowrap}
@@ -115,6 +121,7 @@
   <div class="portrait-session">
     <label for="imageSessionToken">Clé de session (non enregistrée)</label>
     <input id="imageSessionToken" type="password" autocomplete="off" placeholder="Colle ici le jeton IMAGE_API_TOKEN">
+    <p class="muted" style="font-size:12px">Ce jeton autorise les portraits et les illustrations automatiques de l’Archiviste. Il reste uniquement dans cette session.</p>
     <button class="btn" type="button" id="generateCharacterPortrait">✧ Générer mon portrait</button>
     <button class="btn secondary" type="button" id="reloadCharacterPortrait">Afficher mon portrait</button>
     <button class="btn secondary" type="button" id="removeCharacterPortrait">Retirer le portrait</button>
@@ -558,6 +565,62 @@ function addArchivisteMessage(text, role='assistant') {
   archivisteMessages.scrollTop = archivisteMessages.scrollHeight;
   return bubble;
 }
+
+// Génération autonome : l'Archiviste choisit les scènes marquantes et l'image apparaît sans validation.
+async function generateArchivisteIllustration(bubble, illustration) {
+  if (!illustration || typeof illustration.prompt !== 'string' || !illustration.prompt.trim()) return;
+
+  const card = document.createElement('div');
+  card.className = 'archiviste-illustration-proposal';
+  const caption = document.createElement('p');
+  caption.textContent = illustration.caption || 'Un instant de ton aventure.';
+  card.appendChild(caption);
+
+  const status = document.createElement('p');
+  status.className = 'muted';
+  status.style.fontSize = '12px';
+  status.textContent = '✧ L’Archiviste fait apparaître cette scène dans les Chroniques…';
+  card.appendChild(status);
+  bubble.appendChild(card);
+  archivisteMessages.scrollTop = archivisteMessages.scrollHeight;
+
+  const tokenField = $('imageSessionToken');
+  const token = tokenField ? tokenField.value.trim() : '';
+  if (!token) {
+    status.textContent = 'Pour activer les illustrations automatiques, renseigne une fois le jeton IMAGE_API_TOKEN dans la section Portrait du personnage.';
+    return;
+  }
+
+  try {
+    const createResponse = await fetch(`${IMAGE_API_BASE}/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ kind: 'illustration', prompt: illustration.prompt.trim().slice(0, 4000) })
+    });
+    const created = await createResponse.json().catch(() => ({}));
+    if (!createResponse.ok || !created.id) throw new Error(created.error || `Génération impossible (${createResponse.status}).`);
+
+    const imageResponse = await fetch(`${IMAGE_API_BASE}/${encodeURIComponent(created.id)}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!imageResponse.ok) throw new Error(imageResponse.status === 401 ? 'Accès refusé : vérifie le jeton de session.' : `Chargement impossible (${imageResponse.status}).`);
+    const blob = await imageResponse.blob();
+    if (!blob.type.startsWith('image/')) throw new Error('Le Worker n’a pas renvoyé une image.');
+
+    const image = document.createElement('img');
+    image.className = 'archiviste-generated-image';
+    image.alt = caption.textContent;
+    image.loading = 'lazy';
+    image.src = URL.createObjectURL(blob);
+    image.addEventListener('load', () => archivisteMessages.scrollTop = archivisteMessages.scrollHeight, { once: true });
+    card.appendChild(image);
+    status.remove();
+    archivisteStatus.textContent = 'L’illustration de l’Archiviste est apparue dans la chronique.';
+  } catch (error) {
+    status.textContent = 'L’illustration n’a pas pu être créée : ' + error.message;
+    archivisteStatus.textContent = 'Échec de la génération automatique. Vérifie le jeton et le Worker.';
+  }
+}
 archivisteForm.addEventListener('submit', async event => {
   event.preventDefault();
   const message = archivisteInput.value.trim();
@@ -594,7 +657,8 @@ const characterContext = {
     if (!response.ok || !data.reply) {
       throw new Error(data.details || data.error || 'Réponse indisponible.');
     }
-    addArchivisteMessage(data.reply, 'assistant');
+    const replyBubble = addArchivisteMessage(data.reply, 'assistant');
+    if (data.illustration) generateArchivisteIllustration(replyBubble, data.illustration);
     setArchivisteMood(detectArchivisteMood(message, data.reply));
     archivisteHistory.push({ role: 'user', content: message });
     archivisteHistory.push({ role: 'assistant', content: data.reply });
