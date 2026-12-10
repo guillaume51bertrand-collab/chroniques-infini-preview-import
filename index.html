@@ -666,9 +666,11 @@ function showMemoryProposal(bubble, proposal, characterId) {
         ? 'encounters'
         : category.includes('quest') || category.includes('quête')
           ? 'quests'
-          : category.includes('session') || category.includes('séance')
-            ? 'sessions'
-            : 'events';
+          : category.includes('place') || category.includes('lieu')
+            ? 'places'
+            : category.includes('session') || category.includes('séance')
+              ? 'sessions'
+              : 'events';
       memory[target].push(entry);
       const cloudSaved = await saveCampaignMemory(character);
       details.textContent = cloudSaved ? 'Souvenir confirmé et conservé dans les archives de ce personnage.' : 'Souvenir conservé sur cet appareil. Renseigne le jeton de session pour le synchroniser dans les archives en ligne.';
