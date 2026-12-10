@@ -11,15 +11,90 @@
 :root{--bg:#11100e;--panel:#1d1a16;--panel2:#28221b;--gold:#c7a36a;--gold2:#e1c28e;--text:#eee3d1;--muted:#a99b85;--line:#463a2b;--red:#9f6856}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#2b241c 0,#11100e 55%);color:var(--text);font:15px/1.5 Georgia,serif;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{max-width:980px;margin:auto;padding:20px 16px 100px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:10px 0 18px}.brand small{letter-spacing:.25em;color:var(--gold);font:11px Arial,sans-serif}.brand h1{font-size:clamp(23px,5vw,36px);line-height:1.05;margin:5px 0;color:#f1dfbf;letter-spacing:.04em}.sigil{width:48px;height:48px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-size:26px;box-shadow:0 0 24px #c7a36a22}.intro{margin:22px 0 18px;padding:24px 20px;border:1px solid #55432e;border-radius:16px;background:linear-gradient(120deg,#30271e,#171512 70%);position:relative;overflow:hidden}.intro:after{content:'✧';position:absolute;right:24px;top:10px;font-size:90px;color:#c7a36a16}.eyebrow{color:var(--gold);font:11px Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase}.intro h2{font-size:26px;margin:6px 0 8px;color:#f0dfc1}.intro p{max-width:620px;color:#c7b9a2;margin:0}.nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px;scrollbar-width:none}.nav button{white-space:nowrap;border:1px solid var(--line);background:#1b1814;color:var(--muted);border-radius:30px;padding:10px 14px}.nav button.active{background:#463722;color:#f4dfb8;border-color:var(--gold)}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#252019,#191613);border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:12px}.card h3{margin:0 0 12px;color:var(--gold2);font-size:18px}.tile{min-height:116px;display:flex;flex-direction:column;justify-content:space-between}.tile .glyph{font-size:25px;color:var(--gold)}.tile strong{font-size:17px}.tile span{font:12px Arial,sans-serif;color:var(--muted)}label{display:block;color:var(--muted);font:12px Arial,sans-serif;margin:12px 0 5px}input,textarea,select{width:100%;border:1px solid #554735;background:#110f0d;color:var(--text);border-radius:9px;padding:11px;outline:none}textarea{min-height:100px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:1px solid var(--gold);background:linear-gradient(135deg,#59452b,#35291d);color:#f7e6c6;border-radius:9px;padding:11px 15px;margin-top:12px}.btn.secondary{background:#211c16;border-color:var(--line);color:var(--muted)}.muted{color:var(--muted)}.notice{border-left:3px solid var(--gold);background:#282117;padding:12px 14px;color:#d4c3a5;border-radius:0 9px 9px 0;font-size:13px}.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border-top:0}.entry time{display:block;color:var(--gold);font:11px Arial,sans-serif;margin-bottom:4px}.empty{color:#8f826f;font-style:italic;padding:12px 0}.footer{text-align:center;color:#756956;font:11px Arial,sans-serif;margin-top:28px}.table-result{margin-top:12px;padding:14px;border:1px solid #6b5638;border-radius:10px;background:#282117}.table-result strong{color:var(--gold2)}.rule-list{display:grid;gap:8px}.rule-row{padding:10px;border:1px solid var(--line);border-radius:9px;background:#171410}.rule-row small{display:block;color:var(--gold);font:11px Arial,sans-serif;margin-bottom:3px}.pill{display:inline-block;border:1px solid #645037;border-radius:20px;padding:2px 7px;color:var(--gold2);font:10px Arial,sans-serif;margin-right:5px}.wizard-step{border-left:2px solid var(--gold);padding-left:12px;margin:14px 0}.status{display:inline-block;border:1px solid #645037;color:var(--gold2);padding:4px 8px;border-radius:20px;font:10px Arial,sans-serif;letter-spacing:.08em}.hide{display:none!important}button:disabled{cursor:not-allowed;opacity:.45}@media(max-width:540px){.shell{padding:14px 12px 90px}.grid{gap:9px}.card{padding:14px}.intro{padding:20px 16px}.row{grid-template-columns:1fr}}
 </style>
 <style>
+.archiviste-portrait-frame{width:150px;height:190px;flex-shrink:0;border-radius:12px;background:radial-gradient(ellipse at 50% 35%,#59432d,#171310 65%);overflow:hidden;border:1px solid #80613d;box-shadow:0 0 22px #0008}
+.archiviste-portrait{display:block;width:100%;height:100%;object-fit:cover;opacity:1;transition:opacity .24s ease}
+.archiviste-portrait.is-changing{opacity:0}
+.archiviste-chat{border:1px solid #80613d;border-radius:9px;padding:12px;background:#171310;width:100%;min-width:0}
+.archiviste-chat-title{margin:0 0 8px;color:#c39a60;font-weight:bold}
+.archiviste-messages{display:flex;flex-direction:column;gap:10px;height:min(58vh,680px);min-height:320px;max-height:680px;overflow-y:auto;padding:8px;margin:0 0 10px;border:1px solid #463a2b;border-radius:8px;background:#100e0c}
+.archiviste-message{max-width:92%;padding:9px 11px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.archiviste-message.assistant{align-self:flex-start;background:#282117;color:#eee3d1;border:1px solid #55432e}
+.archiviste-message.user{align-self:flex-end;background:#463722;color:#f4dfb8;border:1px solid #80613d}
+.archiviste-message.error{align-self:flex-start;background:#321d19;color:#f0c2b5;border:1px solid #9f6856}
+
+.archiviste-illustration-proposal{margin-top:10px;padding:10px;border:1px solid #80613d;border-radius:9px;background:#171410}
+.archiviste-illustration-proposal p{margin:0 0 8px;color:#e8d2b2}
+.archiviste-illustration-actions{display:flex;flex-wrap:wrap;gap:8px}
+.archiviste-illustration-actions .btn{margin-top:0}
+.archiviste-generated-image{display:block;width:100%;max-width:900px;height:auto;max-height:70vh;object-fit:contain;margin-top:10px;border:1px solid #80613d;border-radius:9px}
+.archiviste-form{display:flex;gap:8px;align-items:stretch}.archiviste-controls{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.archiviste-controls .btn{margin-top:0;padding:7px 10px;font-size:12px}.archiviste-proposal{margin-top:10px;padding:12px;border:1px solid #b08a50;border-radius:9px;background:#282117}.archiviste-proposal strong{color:#f3d49e}.archiviste-proposal p{margin:5px 0;color:#e8d2b2}.archiviste-proposal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.archiviste-proposal-actions .btn{margin:0}
+.archiviste-form input{flex:1;min-width:0}
+.archiviste-form .btn{margin-top:0;white-space:nowrap}
+@media(max-width:540px){.archiviste-form{flex-direction:column}.archiviste-form .btn{width:100%}.archiviste-messages{height:62vh;min-height:300px}.archiviste-generated-image{max-height:58vh}}
 .shop-item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .shop-item .shop-info{flex:1;min-width:180px}
 .shop-item button:disabled{opacity:.45;cursor:not-allowed}
 .shop-summary{margin:8px 0 12px}
+
+/* Affichage Markdown sûr des réponses de l'Archiviste */
+.archiviste-message p{margin:0 0 8px}
+.archiviste-message p:last-child{margin-bottom:0}
+.archiviste-message strong{color:#f3d49e}
+.archiviste-message em{color:#e8d2b2}
+.archiviste-message code{font-family:ui-monospace,monospace;font-size:.9em;background:#100e0c;border:1px solid #55432e;border-radius:4px;padding:1px 4px}
+.archiviste-message ul,.archiviste-message ol{margin:5px 0 8px;padding-left:22px}
+.archiviste-message li{margin:2px 0}
+.archiviste-message h3,.archiviste-message h4{color:#e4c28e;margin:8px 0 5px}
+.archiviste-message .md-table-wrap{max-width:100%;overflow-x:auto;margin:8px 0}
+.archiviste-message table{border-collapse:collapse;width:100%;font-size:.92em}
+.archiviste-message th,.archiviste-message td{border:1px solid #665137;padding:5px 7px;text-align:left}
+.archiviste-message th{background:#463722;color:#f4dfb8}
+
+
+.portrait-builder{margin:18px 0;padding:16px;border:1px solid #55432e;border-radius:12px;background:#171410}
+.portrait-builder h3{margin:0 0 6px;color:var(--gold2)}
+.portrait-preview-wrap{width:180px;height:220px;margin:12px auto;border:1px solid #80613d;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#59432d,#171310 70%);display:grid;place-items:center}
+.character-portrait-preview{width:100%;height:100%;object-fit:cover}
+.portrait-empty{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--gold);font-size:32px}.portrait-empty span{font:12px Arial,sans-serif;color:var(--muted)}
+.portrait-style-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.portrait-style{border:1px solid #645037;border-radius:9px;padding:12px 6px;background:#211c16;color:#e8d2b2}
+.portrait-style.selected{border-color:var(--gold2);background:#463722;color:#fff0d0;box-shadow:0 0 0 1px #c7a36a55}
+.portrait-session{margin-top:12px;padding-top:10px;border-top:1px solid #55432e}
+@media(max-width:540px){.portrait-style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body><main class="shell">
 <header class="top"><div class="brand"><small>UN COMPAGNON POUR COLOSTLE</small><h1>LES CHRONIQUES<br>DE L'INFINI</h1></div><div class="sigil">✧</div></header>
 <section class="intro"><div class="eyebrow">Carnet d'exploration personnel</div><h2>Les mondes attendent.</h2><p>Un espace pour préparer ton aventurier, suivre tes explorations et conserver la mémoire de tes découvertes.</p></section>
+ 
+<section class="card" id="archiviste" style="margin:18px 0;background:linear-gradient(135deg,#211b1a,#11100e);border:1px solid #80613d;display:flex;flex-wrap:wrap;gap:18px;align-items:center">
+  <div class="archiviste-portrait-frame">
+    <img id="archivistePortrait" class="archiviste-portrait" src="assets/archiviste/archiviste-01-bienveillance.png" alt="L’Archiviste de l’Infini, expression bienveillante" width="340" height="340">
+  </div>
+  <div style="flex:1;min-width:220px">
+    <div class="eyebrow" style="color:#c39a60">Gardien des mémoires · Témoin des aventures</div>
+    <h2 style="color:#e4c28e;margin:8px 0">L'Archiviste de l'Infini</h2>
+    <p style="font-style:italic">« Chaque voyage laisse une trace. Chaque choix écrit une histoire. Et aucune chronique ne disparaît vraiment. »</p>
+    <p style="color:#d5bd98">Bienvenue, voyageur. Les Chroniques n'ont pas oublié ton passage… Où en étions-nous ?</p>
+    <div class="archiviste-chat">
+      <p class="archiviste-chat-title">Parler avec l'Archiviste</p>
+      <div id="archivisteMessages" class="archiviste-messages" aria-live="polite" aria-label="Conversation avec l'Archiviste">
+        <div class="archiviste-message assistant">Je suis prêt à t'écouter, voyageur. Que souhaites-tu découvrir ?</div>
+      </div>
+      <div class="archiviste-controls" aria-label="Commandes vocales">
+        <button type="button" class="btn secondary" id="archivisteAutoRead" aria-pressed="false">🔊 Lecture auto : désactivée</button>
+        <button type="button" class="btn secondary" id="archivisteStopVoice">■ Arrêter la voix</button>
+      </div>
+      <form id="archivisteForm" class="archiviste-form">
+        <label class="hide" for="archivisteInput">Ton message</label>
+        <input id="archivisteInput" type="text" maxlength="4000" placeholder="Écris à l'Archiviste…" autocomplete="off" required>
+        <button id="archivisteSend" class="btn" type="submit">Envoyer</button>
+      </form>
+      <p id="archivisteStatus" class="muted" style="font-size:12px;margin:8px 0 0" role="status">Connexion sécurisée via le Worker Cloudflare.</p>
+    </div>
+  </div>
+</section>
+
 <nav class="nav" aria-label="Navigation"><button class="active" data-tab="accueil">⌂ Accueil</button><button data-tab="personnage">♙ Personnage</button><button data-tab="tables">▦ Tables</button><button data-tab="equipement">⚒ Équipement</button><button data-tab="marches">⚖ Marchés</button><button data-tab="explorer">✧ Explorer</button><button data-tab="chronique">▤ Chronique</button><button data-tab="atlas">⌖ Atlas</button><button data-tab="sauvegarde">⬇ Sauvegarde</button></nav>
 <section id="accueil" class="view active"><div class="grid"><div class="card tile" data-go="personnage"><div class="glyph">♙</div><strong>Mon personnage</strong><span>Identité, profil et équipement</span></div><div class="card tile" data-go="tables"><div class="glyph">▦</div><strong>Tables de règles</strong><span>Consulter et gérer les tables</span></div><div class="card tile" data-go="equipement"><div class="glyph">⚒</div><strong>Équipement</strong><span>Inventaire et catalogue maison</span></div><div class="card tile" data-go="explorer"><div class="glyph">✧</div><strong>Explorer</strong><span>Préparer un tirage et ses résultats</span></div><div class="card tile" data-go="chronique"><div class="glyph">▤</div><strong>Ma chronique</strong><span>Garder une trace des aventures</span></div><div class="card tile" data-go="atlas"><div class="glyph">⌖</div><strong>Mon atlas</strong><span>Lieux et découvertes</span></div></div><div class="card"><h3>Application mobile</h3><p class="muted">Installe Les Chroniques de l’Infini sur ton écran d’accueil pour l’ouvrir comme une application.</p><button class="btn" id="installApp" hidden>Installer l’application</button><p class="muted" id="installHelp" aria-live="polite">Sur Android, ouvre cette application dans Chrome puis utilise le menu ⋮ → Installer l’application ou Ajouter à l’écran d’accueil.</p></div><div class="card"><h3>À propos de cette version</h3><span class="status">VERSION 0.9 · PRÉPARATION MOBILE</span><p class="muted">Cette version ajoute une fiche structurée, un inventaire distinct et le premier catalogue d'objets maison. Les effets détaillés et les procédures officielles seront intégrés après vérification de tes livres et cartes.</p></div></section>
 <section id="personnage" class="view"><div class="card"><h3>Mes aventuriers</h3><div class="row"><div><label>Personnage actif</label><select id="characterSelect"></select></div><div style="display:flex;align-items:end;gap:8px"><button class="btn" id="newCharacter" style="flex:1">＋ Nouveau</button><button class="btn secondary" id="deleteCharacter">Supprimer</button></div></div><h3 style="margin-top:22px">Création guidée de personnage</h3><div class="notice">Renseigne les étapes ci-dessous. Les scores connus de la classe sont proposés automatiquement ; tu peux les ajuster avant d’enregistrer. Les informations inconnues restent libres, sans génération de règle non vérifiée.</div><div class="wizard-step"><strong>Étape 1 · Identité</strong><p class="muted">Donne un nom et décris l’apparence de ton aventurier.</p></div>
@@ -31,7 +106,33 @@
 <div class="wizard-step"><strong>Étape 3 · Classe, capacités et équipement</strong><p class="muted">Les scores sont ceux des quatre classes de départ du livre. Ils sont calculés automatiquement et restent modifiables si ta table le souhaite.</p></div><div class="row"><div><label>Score d'exploration</label><input id="charExplore" type="number" min="0" max="5" placeholder="—"></div><div><label>Score de combat</label><input id="charCombat" type="number" min="0" max="5" placeholder="—"></div></div>
 <label>Arme de départ <span class="muted">(obligatoire dans la création de base)</span></label><input id="charWeapon" placeholder="Épée, hache, arc, arme étrange…">
 <label>Équipement / particularité liée à la classe</label><input id="charClassFeature" placeholder="Bras de Rook, Rookling, casque, monture…">
-<div class="wizard-step"><strong>Étape 4 · Histoire et validation</strong></div><label>Apparence (Look)</label><input id="charLook" placeholder="Description physique / tenue"><label>Notes du personnage</label><textarea id="charNotes" placeholder="Histoire, motivations, traits marquants…"></textarea>
+<div class="wizard-step"><strong>Étape 4 · Histoire et validation</strong></div><label>Apparence (Look)</label><input id="charLook" placeholder="Description physique / tenue">
+<div class="portrait-builder">
+  <h3>Portrait de ton aventurier</h3>
+  <p class="muted">Choisis une inspiration visuelle ou décris librement ton personnage. Le portrait généré sera associé à sa fiche.</p>
+  <div class="portrait-preview-wrap"><img id="characterPortraitPreview" class="character-portrait-preview" alt="Portrait de l’aventurier" hidden><div id="characterPortraitEmpty" class="portrait-empty">✧<span>Aucun portrait pour le moment</span></div></div>
+  <label>Galerie d'inspirations</label>
+  <div class="portrait-style-grid">
+    <button type="button" class="portrait-style" data-portrait-style="fantasy adventurer, practical medieval travel clothes, warm natural light">Voyageur</button>
+    <button type="button" class="portrait-style" data-portrait-style="armored knight, weathered steel armor, heroic but grounded fantasy portrait">Chevalier</button>
+    <button type="button" class="portrait-style" data-portrait-style="mysterious hooded wanderer, subtle shadows, enigmatic expression">Mystérieux</button>
+    <button type="button" class="portrait-style" data-portrait-style="scholar explorer, leather coat, maps and old books, thoughtful expression">Érudit</button>
+    <button type="button" class="portrait-style" data-portrait-style="wandering ranger, rugged cloak, wilderness details, alert expression">Rôdeur</button>
+    <button type="button" class="portrait-style" data-portrait-style="gentle healer, travel-worn robes, kind expression, natural colors">Guérisseur</button>
+  </div>
+  <label for="portraitPrompt">Description personnalisée</label>
+  <textarea id="portraitPrompt" rows="3" placeholder="Ex. : femme aux cheveux argentés, cicatrice sur la joue, manteau vert sombre…"></textarea>
+  <div class="portrait-session">
+    <label for="imageSessionToken">Clé de session (non enregistrée)</label>
+    <input id="imageSessionToken" type="password" autocomplete="off" placeholder="Colle ici le jeton IMAGE_API_TOKEN">
+    <p class="muted" style="font-size:12px">Ce jeton autorise les portraits et les illustrations automatiques de l’Archiviste. Il reste uniquement dans cette session.</p>
+    <button class="btn" type="button" id="generateCharacterPortrait">✧ Générer mon portrait</button>
+    <button class="btn secondary" type="button" id="reloadCharacterPortrait">Afficher mon portrait</button>
+    <button class="btn secondary" type="button" id="removeCharacterPortrait">Retirer le portrait</button>
+    <p id="characterPortraitStatus" class="muted" role="status" aria-live="polite">Le jeton reste uniquement en mémoire pendant cette session. Ne le partage pas.</p>
+  </div>
+</div>
+<label>Notes du personnage</label><textarea id="charNotes" placeholder="Histoire, motivations, traits marquants…"></textarea>
 <div class="notice">Règles de départ : Armed 3/4 · Followed 5/3 · Helmed 2/5 · Mounted 5/2 (Exploration/Combat). Le livre présente quatre classes de départ : pas de classe « Magician ». L’arme est librement imaginée, sans statistique propre.</div>
 <button class="btn" id="saveChar">Enregistrer la fiche</button><span id="charSaved" class="muted" aria-live="polite"></span></div></section>
 <section id="tables" class="view">
@@ -94,11 +195,13 @@ const sheetFields=['charName','charClass','charLook','charCalling','charNature',
 function readSheet(){const s={};sheetFields.forEach(id=>s[id]=$(id).value);return s}
 function renderJournal(){const a=active().adventure.journal||[];$('journalList').innerHTML=a.length?a.slice().reverse().map(x=>`<div class="entry"><time>${new Date(x.date).toLocaleString('fr-FR')}</time><strong>${esc(x.title)}</strong><p>${esc(x.text).replace(/\n/g,'<br>')}</p></div>`).join(''):'<div class="empty">Aucune entrée pour le moment. La première page reste à écrire.</div>'}
 function renderPlaces(){const a=active().adventure.places||[];$('placeList').innerHTML=a.length?a.slice().reverse().map(x=>`<div class="entry"><strong>${esc(x.name)}</strong><p>${esc(x.desc).replace(/\n/g,'<br>')}</p></div>`).join(''):'<div class="empty">Ton atlas est encore vierge.</div>'}
-function renderInventory(){const a=active().inventory||[];$('inventoryList').innerHTML=a.length?a.map((it,i)=>`<div class="entry"><strong>${esc(it.name)}</strong> <span class="status">${it.origin==='official'?'OFFICIEL':it.origin==='homebrew'?'MAISON':'AUTRE'}${it.legendary?' · LÉGENDAIRE':''}</span><div class="muted">${esc(it.category)} · Qté : ${it.qty} · Valeur : ${Number(it.marketValue)||'non renseignée'} trésor(s) · ${esc(it.notes||'Aucune note')}</div><button class="btn secondary" data-sell-item="${i}">Revendre</button> <button class="btn secondary" data-trade-item="${i}">Proposer un échange</button> <button class="btn secondary" data-remove-item="${i}">Retirer</button></div>`).join(''):'<div class="empty">Aucun objet dans l’inventaire.</div>';document.querySelectorAll('[data-remove-item]').forEach(b=>b.onclick=()=>{active().inventory.splice(Number(b.dataset.removeItem),1);saveCharacters();renderInventory()});document.querySelectorAll('[data-sell-item]').forEach(b=>b.onclick=()=>sellInventoryItem(Number(b.dataset.sellItem)));document.querySelectorAll('[data-trade-item]').forEach(b=>b.onclick=()=>tradeInventoryItem(Number(b.dataset.tradeItem)))}
+function renderInventory(){const a=active().inventory||[];$('inventoryList').innerHTML=a.length?a.map((it,i)=>`<div class="entry"><strong>${esc(it.name)}</strong> <span class="status">${it.origin==='official'?'OFFICIEL':it.origin==='homebrew'?'MAISON':'AUTRE'}${it.legendary?' · LÉGENDAIRE':''}${it.equippedSlot?' · ÉQUIPÉ : '+esc(it.equippedSlot):''}</span><div class="muted">${esc(it.category)} · Qté : ${it.qty||1} · Valeur : ${Number(it.marketValue)||'non renseignée'} trésor(s)</div>${it.description?`<p>${esc(it.description)}</p>`:''}<div class="muted">${esc(it.notes||'Aucune note')}</div><button class="btn secondary" data-sell-item="${i}">Revendre</button> <button class="btn secondary" data-trade-item="${i}">Proposer un échange</button> <button class="btn secondary" data-remove-item="${i}">Retirer</button></div>`).join(''):'<div class="empty">Aucun objet dans l’inventaire.</div>';document.querySelectorAll('[data-remove-item]').forEach(b=>b.onclick=()=>{active().inventory.splice(Number(b.dataset.removeItem),1);saveCharacters();renderInventory()});document.querySelectorAll('[data-sell-item]').forEach(b=>b.onclick=()=>sellInventoryItem(Number(b.dataset.sellItem)));document.querySelectorAll('[data-trade-item]').forEach(b=>b.onclick=()=>tradeInventoryItem(Number(b.dataset.tradeItem)))}
 function sellInventoryItem(i){const it=active().inventory[i];if(!it)return;let v=Number(it.marketValue);if(!v){const x=prompt('Valeur d’achat ou valeur estimée (trésors) :','');if(x===null)return;v=Number(x);if(!Number.isFinite(v)||v<=0)return;it.marketValue=v}const condition=prompt('État de l’objet :\n1 = Bon état (50 %)\n2 = Usagé (40 %)\n3 = Très usé (25 %)','1');if(condition===null)return;const rate=condition==='1'?0.5:condition==='2'?0.4:condition==='3'?0.25:null;if(rate===null)return alert('Choisis 1, 2 ou 3.');const payout=Math.floor(v*rate);if(!confirm(`Revendre « ${it.name} » pour ${payout} trésor(s) (${Math.round(rate*100)} % de ${v}) ?`))return;active().treasures+=payout;if(Number(it.qty)>1)it.qty--;else active().inventory.splice(i,1);saveCharacters();$('charTreasures').value=active().treasures;renderInventory()}
 function tradeInventoryItem(i){const it=active().inventory[i],shop=shops[shopKey($('shopCity').value.trim(),$('shopType').value)];if(!it)return;if(!shop){alert('Ouvre d’abord un commerce dans la ville visitée.');return}if(it.legendary){alert('Les objets légendaires ne sont pas négociables dans les boutiques ordinaires.');return}let v=Number(it.marketValue);if(!v){const x=prompt('Valeur estimée de ton objet (trésors) :','');if(x===null)return;v=Number(x);if(!Number.isFinite(v)||v<=0)return;it.marketValue=v}const list=shop.stock.map((x,j)=>`${j+1}. ${x.name} — ${x.price} trésor(s)`).join('\n');const answer=prompt('Objet souhaité :\n'+list+'\nNuméro :','1');if(answer===null)return;const target=shop.stock[Number(answer)-1];if(!target||target.qty<1)return alert('Objet indisponible.');const supplement=target.price-v;if(supplement>active().treasures)return alert(`Il manque ${supplement} trésor(s) pour équilibrer l’échange.`);if(!confirm(`Proposer ${it.name} (${v})${supplement>0?' + '+supplement+' trésor(s)':''} contre ${target.name} (${target.price}) ?`))return;if(!confirm('Le marchand accepte-t-il cet échange ? (décision narrative)'))return;target.qty--;if(supplement>0)active().treasures-=supplement;else if(supplement<0)active().treasures+=-supplement;active().inventory.splice(i,1);active().inventory.push({name:target.name,category:target.category,origin:'homebrew',qty:1,marketValue:target.price,notes:'Obtenu par échange à '+shop.city});saveCharacters();saveShops();$('charTreasures').value=active().treasures;renderInventory();renderShop()}
 
-function loadActive(){const c=active(),s=c.sheet||{};sheetFields.forEach(id=>$(id).value=s[id]||'');renderCharacterSelect();renderJournal();renderPlaces();renderInventory();$('narration').value=c.adventure.narration||'';$('charTreasures').value=c.treasures||0;$('charSaved').textContent='';$('narrationSaved').textContent='';$('treasureSaved').textContent=''}
+let characterPortraitObjectUrl = null;
+let selectedPortraitStyle = '';
+function loadActive(){const c=active(),s=c.sheet||{};sheetFields.forEach(id=>$(id).value=s[id]||'');renderCharacterPortraitPlaceholder();renderCharacterSelect();renderJournal();renderPlaces();renderInventory();$('narration').value=c.adventure.narration||'';$('charTreasures').value=c.treasures||0;$('charSaved').textContent='';$('narrationSaved').textContent='';$('treasureSaved').textContent=''}
 const classScores={Armed:[3,4],Followed:[5,3],Helmed:[2,5],Mounted:[5,2]};
 $('charClass').addEventListener('change',()=>{const v=$('charClass').value;if(classScores[v]){$('charExplore').value=classScores[v][0];$('charCombat').value=classScores[v][1]}else{$('charExplore').value='';$('charCombat').value=''}});
 const callingPrompts={A2:'Ton village a été ravagé par une armée mystérieuse qui commande des Rooks aux flammes violettes. Tu cherches la vérité, une personne disparue ou la vengeance.',34:'Une vision te révèle une tour-Rook et une arme qui semble t’appeler. Tu pars retrouver ce lieu et comprendre ce qu’il peut changer.',56:'Le Dragon Rook a été aperçu. Tu veux le retrouver avant les autres et découvrir le pouvoir qu’il pourrait offrir.',78:'Tu as noué une amitié secrète avec un Rookling inhabituel. Il a disparu et tu suis sa piste.',910:'Les récits de ton enfance parlent de Rookstones légendaires aux pouvoirs uniques. Tu veux découvrir si ces pierres existent vraiment.',JQ:'Une carte et une clé transmises dans ta famille indiquent cinq anciens corps de Rook. Tu pars découvrir ce qu’ils renferment.',K:'Tu appartiens à un Ordre de Chevaliers entraînés à combattre les Rooks. Ton supérieur te confie une mission.'};
@@ -210,7 +313,7 @@ $('characterSelect').onchange=()=>{active().sheet=readSheet();saveCharacters();a
 $('newCharacter').onclick=()=>{active().sheet=readSheet();saveCharacters();const name=prompt('Nom de ce nouvel aventurier :','Nouvel aventurier');if(name===null)return;const id='adventurer-'+Date.now();characters[id]={id,name:name.trim()||'Nouvel aventurier',sheet:{charName:name.trim(),charClass:'',charLook:'',charCalling:'',charNature:'',charExplore:'',charCombat:'',charNotes:'',charWeapon:'',charClassFeature:'',charCallingDraw:'',charNatureDraw:''},inventory:[],treasures:0,adventure:blankAdventure()};activeId=id;saveCharacters();loadActive();tab('personnage')};
 $('deleteCharacter').onclick=()=>{if(Object.keys(characters).length<2)return;const c=active();if(!confirm(`Supprimer définitivement la fiche de « ${c.name} » et son aventure ?`))return;if(!confirm('Dernière confirmation : cette suppression est définitive sur cet appareil. Continuer ?'))return;delete characters[activeId];activeId=Object.keys(characters)[0];saveCharacters();loadActive()};
 function exportBackup(){
- const payload={app:"Les Chroniques de l'Infini",version:"0.8",exportedAt:new Date().toISOString(),activeId,characters,shops:read('shops',{}),customRuleTables};
+ const payload={app:"Les Chroniques de l'Infini",version:"0.9",exportedAt:new Date().toISOString(),activeId,characters,shops:read('shops',{}),customRuleTables};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='chroniques-infini-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
  $('backupStatus').textContent='Sauvegarde exportée. Conserve ce fichier dans un endroit sûr.';
@@ -224,7 +327,7 @@ $('importBackup').addEventListener('click',async()=>{
  characters=data.characters;activeId=ids.includes(data.activeId)?data.activeId:ids[0];write('shops',data.shops&&typeof data.shops==='object'?data.shops:{});customRuleTables=Array.isArray(data.customRuleTables)?data.customRuleTables:customRuleTables;write('customRuleTables',customRuleTables);saveCharacters();loadActive();renderRuleLibrary();$('backupStatus').textContent='Sauvegarde restaurée avec succès.';
  }catch(e){$('backupStatus').textContent='Import impossible : fichier invalide ou incompatible.';}
 });
-$('addItem').onclick=()=>{const name=$('itemName').value.trim();if(!name)return;active().inventory.push({name,category:$('itemCategory').value,origin:$('itemOrigin').value,qty:Math.max(1,Number($('itemQty').value)||1),marketValue:Math.max(0,Number($('itemValue').value)||0),legendary:$('itemLegendary').checked,notes:$('itemNotes').value.trim()});saveCharacters();$('itemName').value='';$('itemQty').value='1';$('itemValue').value='';$('itemLegendary').checked=false;$('itemNotes').value='';renderInventory()};
+$('addItem').onclick=()=>{const name=$('itemName').value.trim();if(!name)return;active().inventory.push({name,description:'',category:$('itemCategory').value,origin:$('itemOrigin').value,qty:Math.max(1,Number($('itemQty').value)||1),marketValue:Math.max(0,Number($('itemValue').value)||0),legendary:$('itemLegendary').checked,notes:$('itemNotes').value.trim(),equippedSlot:''});saveCharacters();$('itemName').value='';$('itemQty').value='1';$('itemValue').value='';$('itemLegendary').checked=false;$('itemNotes').value='';renderInventory()};
 $('addCatalogItem').onclick=()=>{const v=$('homebrewCatalog').value;if(v==='')return;const it=catalog[Number(v)];active().inventory.push({name:it[0],category:it[1],origin:'homebrew',qty:1,marketValue:parseInt(it[2],10)||0,notes:'Prix indicatif : '+it[2]+' · Effet à consulter dans le registre maison'});saveCharacters();renderInventory();$('homebrewCatalog').value=''};
 $('saveTreasures').onclick=()=>{active().treasures=Math.max(0,Number($('charTreasures').value)||0);saveCharacters();$('treasureSaved').textContent=' · Trésors enregistrés.'};
 $('addJournal').onclick=()=>{const t=$('journalTitle').value.trim(),v=$('journalText').value.trim();if(!t&&!v)return;active().adventure.journal.push({title:t||'Sans titre',text:v,date:new Date().toISOString()});saveCharacters();$('journalTitle').value='';$('journalText').value='';renderJournal()};
@@ -235,6 +338,460 @@ $('resetAdventure').onclick=()=>{const c=active();if(!confirm(`Réinitialiser l'
 
 renderRuleLibrary();
 loadActive();
+
+// Portraits des personnages — galerie restaurée, génération via Worker privé.
+const IMAGE_API_BASE = 'https://archiviste-infini-test.guillaume51-bertrand.workers.dev/api/images';
+function renderCharacterPortraitPlaceholder(){
+  const img=$('characterPortraitPreview'), empty=$('characterPortraitEmpty');
+  if(!img || !empty)return;
+  if(characterPortraitObjectUrl){URL.revokeObjectURL(characterPortraitObjectUrl);characterPortraitObjectUrl=null;}
+  img.hidden=true;img.removeAttribute('src');empty.hidden=false;
+  empty.innerHTML=active().portraitId?'✧<span>Portrait enregistré · clique sur « Afficher mon portrait »</span>':'✧<span>Aucun portrait pour le moment</span>';
+}
+async function loadCharacterPortrait(){
+  const token=$('imageSessionToken').value.trim(), id=active().portraitId;
+  if(!token){$('characterPortraitStatus').textContent='Ajoute ton jeton de session pour accéder au stockage privé.';return;}
+  if(!id){$('characterPortraitStatus').textContent='Aucun portrait enregistré pour ce personnage.';return;}
+  $('reloadCharacterPortrait').disabled=true;
+  try{
+    const response=await fetch(`${IMAGE_API_BASE}/${encodeURIComponent(id)}`,{headers:{Authorization:`Bearer ${token}`}});
+    if(!response.ok)throw new Error(response.status===401?'Accès refusé : vérifie le jeton.':`Lecture impossible (${response.status}).`);
+    const blob=await response.blob();
+    if(!blob.type.startsWith('image/'))throw new Error('Le Worker n’a pas renvoyé une image.');
+    if(characterPortraitObjectUrl)URL.revokeObjectURL(characterPortraitObjectUrl);
+    characterPortraitObjectUrl=URL.createObjectURL(blob);
+    $('characterPortraitPreview').src=characterPortraitObjectUrl;
+    $('characterPortraitPreview').hidden=false;$('characterPortraitEmpty').hidden=true;
+    $('characterPortraitStatus').textContent='Portrait chargé depuis le stockage privé R2.';
+  }catch(error){$('characterPortraitStatus').textContent=error.message;}
+  finally{$('reloadCharacterPortrait').disabled=false;}
+}
+document.querySelectorAll('[data-portrait-style]').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll('[data-portrait-style]').forEach(b=>b.classList.remove('selected'));
+  button.classList.add('selected');selectedPortraitStyle=button.dataset.portraitStyle;
+  const name=$('charName').value.trim()||'aventurier', look=$('charLook').value.trim();
+  $('portraitPrompt').value=`Portrait fantasy détaillé de ${name}, ${selectedPortraitStyle}${look?`. Apparence : ${look}`:''}. Composition buste, visage clairement visible, expression naturelle, esthétique médiévale-fantasy réaliste, éclairage cinématographique, sans texte, sans logo.`;
+}));
+$('reloadCharacterPortrait').addEventListener('click',loadCharacterPortrait);
+$('generateCharacterPortrait').addEventListener('click',async()=>{
+  const token=$('imageSessionToken').value.trim();
+  if(!token){$('characterPortraitStatus').textContent='Ajoute ton jeton de session avant de lancer la génération.';return;}
+  const c=active(), name=$('charName').value.trim()||'aventurier';
+  let promptText=$('portraitPrompt').value.trim();
+  if(!promptText){const look=$('charLook').value.trim()||'aventurier de Colostle';promptText=`Portrait fantasy détaillé de ${name}, ${selectedPortraitStyle||'personnage médiéval-fantastique'}, ${look}. Composition buste, visage clairement visible, expression naturelle, éclairage cinématographique, sans texte, sans logo.`;}
+  if(promptText.length>1800){$('characterPortraitStatus').textContent='La description est trop longue (maximum 1 800 caractères).';return;}
+  const button=$('generateCharacterPortrait');button.disabled=true;$('reloadCharacterPortrait').disabled=true;$('characterPortraitStatus').textContent='L’atelier prépare le portrait…';
+  try{
+    const response=await fetch(`${IMAGE_API_BASE}/generate`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify({kind:'portrait',prompt:promptText})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.id)throw new Error(data.error||data.message||`Génération impossible (${response.status}).`);
+    c.portraitId=data.id;c.sheet=readSheet();c.name=c.sheet.charName.trim()||c.name;saveCharacters();
+    $('characterPortraitStatus').textContent='Portrait créé et enregistré dans R2. Chargement…';await loadCharacterPortrait();$('charSaved').textContent=' · Portrait et fiche enregistrés.';
+  }catch(error){$('characterPortraitStatus').textContent='Impossible de générer le portrait : '+error.message;}
+  finally{button.disabled=false;$('reloadCharacterPortrait').disabled=false;}
+});
+$('removeCharacterPortrait').addEventListener('click',()=>{
+  if(!active().portraitId)return;
+  if(!confirm('Retirer le portrait de cette fiche ? Le fichier restera dans le stockage privé.'))return;
+  active().portraitId=null;saveCharacters();renderCharacterPortraitPlaceholder();$('characterPortraitStatus').textContent='Portrait retiré de la fiche.';
+});
+// Dialogue de l'Archiviste — l'API key reste côté Worker Cloudflare.
+const ARCHIVISTE_API = 'https://archiviste-infini-test.guillaume51-bertrand.workers.dev/api/chat';
+const archivisteHistory = [];
+const archivisteMessages = $('archivisteMessages');
+const archivisteForm = $('archivisteForm');
+const archivisteInput = $('archivisteInput');
+const archivisteSend = $('archivisteSend');
+const archivisteStatus = $('archivisteStatus');
+function appendMarkdownInline(parent, source) {
+  // Seuls trois styles Markdown sont interprétés. Le texte reste toujours créé
+  // avec textContent : aucune réponse du modèle n'est injectée comme HTML.
+  const pattern = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*)/g;
+  let last = 0;
+  let match;
+  while ((match = pattern.exec(source)) !== null) {
+    if (match.index > last) {
+      parent.appendChild(document.createTextNode(source.slice(last, match.index)));
+    }
+    const token = match[0];
+    const node = document.createElement(token.startsWith('**') ? 'strong' :
+      token.startsWith('`') ? 'code' : 'em');
+    node.textContent = token.startsWith('**') ? token.slice(2, -2) : token.slice(1, -1);
+    parent.appendChild(node);
+    last = pattern.lastIndex;
+  }
+  if (last < source.length) parent.appendChild(document.createTextNode(source.slice(last)));
+}
+
+function renderArchivisteMarkdown(container, source) {
+  const lines = String(source).replace(/\r\n?/g, '\n').split('\n');
+  let i = 0;
+  const isTableRow = line => /^\s*\|.*\|\s*$/.test(line);
+  const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(v => v.trim());
+
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+
+    // Tableau Markdown
+    if (isTableRow(line) && i + 1 < lines.length &&
+        isTableRow(lines[i + 1]) && /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i + 1])) {
+      const table = document.createElement('table');
+      const head = document.createElement('thead');
+      const headRow = document.createElement('tr');
+      cells(line).forEach(value => {
+        const th = document.createElement('th');
+        appendMarkdownInline(th, value);
+        headRow.appendChild(th);
+      });
+      head.appendChild(headRow);
+      table.appendChild(head);
+      i += 2;
+      const body = document.createElement('tbody');
+      while (i < lines.length && isTableRow(lines[i])) {
+        const row = document.createElement('tr');
+        cells(lines[i]).forEach(value => {
+          const td = document.createElement('td');
+          appendMarkdownInline(td, value);
+          row.appendChild(td);
+        });
+        body.appendChild(row);
+        i++;
+      }
+      table.appendChild(body);
+      const wrap = document.createElement('div');
+      wrap.className = 'md-table-wrap';
+      wrap.appendChild(table);
+      container.appendChild(wrap);
+      continue;
+    }
+
+    // Titres
+    const heading = line.match(/^(#{1,2})\s+(.+)$/);
+    if (heading) {
+      const h = document.createElement(heading[1].length === 1 ? 'h3' : 'h4');
+      appendMarkdownInline(h, heading[2]);
+      container.appendChild(h);
+      i++;
+      continue;
+    }
+
+    // Listes à puces et numérotées
+    const listMatch = line.match(/^\s*(?:[-*]\s+|\d+[.)]\s+)/);
+    if (listMatch) {
+      const ordered = /^\s*\d/.test(line);
+      const list = document.createElement(ordered ? 'ol' : 'ul');
+      while (i < lines.length) {
+        const itemMatch = lines[i].match(/^\s*(?:[-*]\s+|\d+[.)]\s+)(.+)$/);
+        if (!itemMatch || /^\s*\d/.test(lines[i]) !== ordered) break;
+        const li = document.createElement('li');
+        appendMarkdownInline(li, itemMatch[1]);
+        list.appendChild(li);
+        i++;
+      }
+      container.appendChild(list);
+      continue;
+    }
+
+    // Paragraphe : les lignes successives sont regroupées.
+    const paragraph = document.createElement('p');
+    appendMarkdownInline(paragraph, line);
+    i++;
+    while (i < lines.length && lines[i].trim() &&
+           !/^(#{1,2})\s+/.test(lines[i]) &&
+           !/^\s*(?:[-*]\s+|\d+[.)]\s+)/.test(lines[i]) &&
+           !(isTableRow(lines[i]) && i + 1 < lines.length && isTableRow(lines[i + 1]) &&
+             /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i + 1]))) {
+      paragraph.appendChild(document.createElement('br'));
+      appendMarkdownInline(paragraph, lines[i]);
+      i++;
+    }
+    container.appendChild(paragraph);
+  }
+}
+
+// Portraits expressifs : les images restent locales dans assets/archiviste/.
+const archivistePortraits = {
+  bienveillance: { file: 'archiviste-01-bienveillance.png', alt: 'expression bienveillante' },
+  colere: { file: 'archiviste-02-colere.png', alt: 'expression sévère et courroucée' },
+  indifference: { file: 'archiviste-03-indifference.png', alt: 'expression indifférente' },
+  surprise: { file: 'archiviste-04-surprise.png', alt: 'expression surprise' },
+  reflexion: { file: 'archiviste-05-reflexion.png', alt: 'expression réfléchie' },
+  tristesse: { file: 'archiviste-06-tristesse.png', alt: 'expression triste' },
+  malice: { file: 'archiviste-07-malice.png', alt: 'expression malicieuse' },
+  solennite: { file: 'archiviste-08-solennite.png', alt: 'expression solennelle' },
+  encouragement: { file: 'archiviste-09-encouragement.png', alt: 'expression encourageante' }
+};
+const archivistePortrait = $('archivistePortrait');
+let archivistePortraitTimer = null;
+let currentArchivisteMood = 'bienveillance';
+
+function setArchivisteMood(mood) {
+  const portrait = archivistePortraits[mood] ? mood : 'indifference';
+  if (!archivistePortrait || portrait === currentArchivisteMood) return;
+  currentArchivisteMood = portrait;
+  const details = archivistePortraits[portrait];
+  archivistePortrait.classList.add('is-changing');
+  if (archivistePortraitTimer) clearTimeout(archivistePortraitTimer);
+  archivistePortraitTimer = setTimeout(() => {
+    archivistePortrait.onload = () => archivistePortrait.classList.remove('is-changing');
+    archivistePortrait.onerror = () => {
+      archivistePortrait.classList.remove('is-changing');
+      archivisteStatus.textContent = 'Portrait introuvable : vérifie le dossier assets/archiviste.';
+    };
+    archivistePortrait.src = 'assets/archiviste/' + details.file;
+    archivistePortrait.alt = 'L’Archiviste de l’Infini, ' + details.alt;
+    // Les images locales peuvent être en cache : ne pas laisser le portrait masqué.
+    if (archivistePortrait.complete) archivistePortrait.classList.remove('is-changing');
+  }, 140);
+}
+
+function detectArchivisteMood(userText, replyText) {
+  const text = (String(userText || '') + ' ' + String(replyText || '')).toLocaleLowerCase('fr-FR');
+  const has = words => words.some(word => text.includes(word));
+  if (has(['mes condoléances','quelle perte','je suis désolé','tristesse','perdu','disparu','deuil','mort','tragique'])) return 'tristesse';
+  if (has(['attention','danger','menace','interdit','imprudent','mise en garde','colère','fureur','grave erreur'])) return 'colere';
+  if (has(['incroyable','inattendu','surprenant','étonnant','stupeur','impossible !','quelle découverte'])) return 'surprise';
+  if (has(['haha','hahaha','lol','amusant','drôle','plaisanterie','malice','petite ruse'])) return 'malice';
+  if (has(['vous pouvez compter sur moi','tu peux compter sur moi','courage','bravo','félicitations','tu vas y arriver','je t’accompagne','je t’accompagnerai'])) return 'encouragement';
+  if (has(['laisse-moi réfléchir','laissez-moi réfléchir','examinons','analysons','après réflexion','je vais vérifier','recherche dans les archives'])) return 'reflexion';
+  if (has(['solennel','serment','destin','prophétie','vérité ancienne','souviens-toi','chronique éternelle','avertissement'])) return 'solennite';
+  if (has(['bonjour','bienvenue','heureux de te revoir','heureux de vous revoir','merci voyageur','avec plaisir','ravi de'])) return 'bienveillance';
+  return 'indifference';
+}
+
+function addArchivisteMessage(text, role='assistant') {
+  const bubble = document.createElement('div');
+  bubble.className = 'archiviste-message ' + role;
+  if (role === 'assistant') renderArchivisteMarkdown(bubble, text);
+  else bubble.textContent = text;
+  archivisteMessages.appendChild(bubble);
+  archivisteMessages.scrollTop = archivisteMessages.scrollHeight;
+  return bubble;
+}
+
+// Génération autonome : l'Archiviste choisit les scènes marquantes et l'image apparaît sans validation.
+async function generateArchivisteIllustration(bubble, illustration) {
+  if (!illustration || typeof illustration.prompt !== 'string' || !illustration.prompt.trim()) return;
+
+  const card = document.createElement('div');
+  card.className = 'archiviste-illustration-proposal';
+  const caption = document.createElement('p');
+  caption.textContent = illustration.caption || 'Un instant de ton aventure.';
+  card.appendChild(caption);
+
+  const status = document.createElement('p');
+  status.className = 'muted';
+  status.style.fontSize = '12px';
+  status.textContent = '✧ L’Archiviste fait apparaître cette scène dans les Chroniques…';
+  card.appendChild(status);
+  bubble.appendChild(card);
+  archivisteMessages.scrollTop = archivisteMessages.scrollHeight;
+
+  const tokenField = $('imageSessionToken');
+  const token = tokenField ? tokenField.value.trim() : '';
+  if (!token) {
+    status.textContent = 'Pour activer les illustrations automatiques, renseigne une fois le jeton IMAGE_API_TOKEN dans la section Portrait du personnage.';
+    return;
+  }
+
+  try {
+    const createResponse = await fetch(`${IMAGE_API_BASE}/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ kind: 'illustration', prompt: illustration.prompt.trim().slice(0, 4000) })
+    });
+    const created = await createResponse.json().catch(() => ({}));
+    if (!createResponse.ok || !created.id) throw new Error(created.error || `Génération impossible (${createResponse.status}).`);
+
+    const imageResponse = await fetch(`${IMAGE_API_BASE}/${encodeURIComponent(created.id)}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!imageResponse.ok) throw new Error(imageResponse.status === 401 ? 'Accès refusé : vérifie le jeton de session.' : `Chargement impossible (${imageResponse.status}).`);
+    const blob = await imageResponse.blob();
+    if (!blob.type.startsWith('image/')) throw new Error('Le Worker n’a pas renvoyé une image.');
+
+    const image = document.createElement('img');
+    image.className = 'archiviste-generated-image';
+    image.alt = caption.textContent;
+    image.loading = 'lazy';
+    image.src = URL.createObjectURL(blob);
+    image.addEventListener('load', () => archivisteMessages.scrollTop = archivisteMessages.scrollHeight, { once: true });
+    card.appendChild(image);
+    status.remove();
+    archivisteStatus.textContent = 'L’illustration de l’Archiviste est apparue dans la chronique.';
+  } catch (error) {
+    status.textContent = 'L’illustration n’a pas pu être créée : ' + error.message;
+    archivisteStatus.textContent = 'Échec de la génération automatique. Vérifie le jeton et le Worker.';
+  }
+}
+// Voix de l'Archiviste : utilise les voix françaises disponibles dans le navigateur, sans appel API.
+let archivisteAutoRead = false;
+function speakArchiviste(text) {
+  if (!('speechSynthesis' in window) || !text) return;
+  window.speechSynthesis.cancel();
+  const clean = String(text).replace(/```[\s\S]*?```/g, ' ').replace(/[#*_`>|]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!clean) return;
+  const utterance = new SpeechSynthesisUtterance(clean.slice(0, 5000));
+  utterance.lang = 'fr-FR';
+  utterance.rate = 0.96;
+  const voices = window.speechSynthesis.getVoices();
+  const frenchVoice = voices.find(v => /^fr[-_]/i.test(v.lang)) || voices.find(v => /french|français/i.test(v.name));
+  if (frenchVoice) utterance.voice = frenchVoice;
+  window.speechSynthesis.speak(utterance);
+}
+$('archivisteAutoRead').addEventListener('click', () => {
+  archivisteAutoRead = !archivisteAutoRead;
+  $('archivisteAutoRead').textContent = archivisteAutoRead ? '🔊 Lecture auto : activée' : '🔊 Lecture auto : désactivée';
+  $('archivisteAutoRead').setAttribute('aria-pressed', String(archivisteAutoRead));
+  if (archivisteAutoRead && !('speechSynthesis' in window)) {
+    archivisteAutoRead = false;
+    $('archivisteAutoRead').textContent = 'Voix indisponible sur ce navigateur';
+    $('archivisteAutoRead').disabled = true;
+  }
+});
+$('archivisteStopVoice').addEventListener('click', () => {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+});
+
+function findInventoryItemByName(name) {
+  const target = String(name || '').trim().toLocaleLowerCase('fr-FR');
+  const matches = active().inventory.map((item, index) => ({item,index}))
+    .filter(x => String(x.item.name || '').trim().toLocaleLowerCase('fr-FR') === target);
+  return matches.length === 1 ? matches[0] : null;
+}
+function showArchivisteProposal(bubble, proposal) {
+  if (!proposal || !proposal.type) return;
+  const targetCharacterId = activeId;
+  const card = document.createElement('div');
+  card.className = 'archiviste-proposal';
+  const heading = document.createElement('strong');
+  const details = document.createElement('p');
+  const actions = document.createElement('div');
+  actions.className = 'archiviste-proposal-actions';
+  const item = proposal.item || {};
+  const labels = {
+    inventory_add: 'Ajouter un objet à l’inventaire',
+    inventory_remove: 'Retirer un objet de l’inventaire',
+    inventory_update: 'Mettre à jour un objet',
+    equipment_equip: 'Équiper un objet',
+    equipment_unequip: 'Déséquiper un objet'
+  };
+  heading.textContent = '✧ Proposition de l’Archiviste — ' + (labels[proposal.type] || 'Action');
+  if (proposal.type === 'inventory_add') {
+    details.textContent = `${item.name || 'Objet'} · ${item.category || 'Objet'} · Quantité : ${item.qty || 1}${item.description ? ' · ' + item.description : ''}`;
+  } else if (proposal.type === 'inventory_remove') {
+    details.textContent = `${proposal.itemName} · Quantité à retirer : ${Number(proposal.qty) === 0 ? 'tout le stock' : proposal.qty}`;
+  } else if (proposal.type === 'inventory_update') {
+    details.textContent = `${proposal.itemName} · Modifications proposées : ${Object.entries(proposal.changes || {}).filter(([,v])=>v!=='' && v!==null && v!==undefined).map(([k,v])=>`${k} : ${v}`).join(' ; ') || 'aucune'}`;
+  } else {
+    details.textContent = `${proposal.itemName || ''}${proposal.slot ? ' · Emplacement : ' + proposal.slot : ''}`;
+  }
+  const confirmButton = document.createElement('button');
+  confirmButton.type = 'button'; confirmButton.className = 'btn'; confirmButton.textContent = 'Confirmer';
+  const cancelButton = document.createElement('button');
+  cancelButton.type = 'button'; cancelButton.className = 'btn secondary'; cancelButton.textContent = 'Refuser';
+  confirmButton.addEventListener('click', () => {
+    if (activeId !== targetCharacterId) { alert('Le personnage actif a changé depuis cette proposition. Repose la demande à l’Archiviste pour éviter toute modification du mauvais aventurier.'); return; }
+    const inventory = active().inventory;
+    if (proposal.type === 'inventory_add') {
+      inventory.push({name:String(item.name||'Objet').slice(0,120),description:String(item.description||'').slice(0,1000),category:String(item.category||'Objet').slice(0,80),qty:Math.max(1,Math.min(99,Number(item.qty)||1)),origin:['official','homebrew','personal'].includes(item.origin)?item.origin:'personal',marketValue:0,legendary:Boolean(item.legendary),notes:String(item.notes||''),equippedSlot:''});
+    } else if (proposal.type === 'inventory_remove') {
+      const found = findInventoryItemByName(proposal.itemName);
+      if (!found) { alert('Je ne trouve pas un objet unique portant exactement ce nom dans cet inventaire. Rien n’a été modifié.'); return; }
+      const qty = Number(proposal.qty) === 0 ? Number(found.item.qty||1) : Math.max(1, Number(proposal.qty)||1);
+      if (qty < Number(found.item.qty||1)) found.item.qty = Number(found.item.qty||1)-qty;
+      else inventory.splice(found.index,1);
+    } else if (proposal.type === 'inventory_update') {
+      const found = findInventoryItemByName(proposal.itemName);
+      if (!found) { alert('Je ne trouve pas un objet unique portant exactement ce nom dans cet inventaire. Rien n’a été modifié.'); return; }
+      const c = proposal.changes || {};
+      if (c.description) found.item.description = String(c.description).slice(0,1000);
+      if (c.category) found.item.category = String(c.category).slice(0,80);
+      if (Number(c.qty)>0) found.item.qty = Math.max(1,Math.min(99,Number(c.qty)));
+      if (c.notes) found.item.notes = String(c.notes).slice(0,500);
+    } else if (proposal.type === 'equipment_equip') {
+      const found = findInventoryItemByName(proposal.itemName);
+      if (!found) { alert('Je ne trouve pas un objet unique portant exactement ce nom dans cet inventaire. Rien n’a été modifié.'); return; }
+      found.item.equippedSlot = String(proposal.slot || found.item.category || 'Équipement').slice(0,60);
+    } else if (proposal.type === 'equipment_unequip') {
+      const found = findInventoryItemByName(proposal.itemName);
+      if (!found) { alert('Je ne trouve pas un objet unique portant exactement ce nom dans cet inventaire. Rien n’a été modifié.'); return; }
+      found.item.equippedSlot = '';
+    }
+    saveCharacters(); renderInventory();
+    heading.textContent = '✓ Action enregistrée dans le personnage actif';
+    details.textContent = 'L’inventaire a été mis à jour et sauvegardé sur cet appareil.';
+    actions.remove();
+    archivisteStatus.textContent = 'Inventaire du personnage actif mis à jour.';
+  });
+  cancelButton.addEventListener('click', () => {
+    heading.textContent = 'Proposition refusée';
+    details.textContent = 'Aucune modification n’a été apportée à ton personnage.';
+    actions.remove();
+  });
+  actions.append(confirmButton, cancelButton);
+  card.append(heading, details, actions);
+  bubble.appendChild(card);
+  archivisteMessages.scrollTop = archivisteMessages.scrollHeight;
+}
+
+archivisteForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const message = archivisteInput.value.trim();
+  if (!message || archivisteSend.disabled) return;
+  const previousHistory = archivisteHistory.slice(-10);
+ const currentCharacter = active();
+
+const characterContext = {
+  character: {
+    name: currentCharacter.name,
+    sheet: currentCharacter.sheet
+  },
+  inventory: currentCharacter.inventory.map(item => ({...item})),
+  equipment: currentCharacter.inventory.filter(item => item.equippedSlot).map(item => ({name:item.name, slot:item.equippedSlot})),
+  treasures: currentCharacter.treasures,
+  adventure: currentCharacter.adventure
+};
+  addArchivisteMessage(message, 'user');
+  archivisteInput.value = '';
+  archivisteSend.disabled = true;
+  archivisteInput.disabled = true;
+  archivisteStatus.textContent = "L'Archiviste réfléchit…";
+  setArchivisteMood('reflexion');
+  try {
+    const response = await fetch(ARCHIVISTE_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify({
+  message,
+  history: previousHistory,
+  characterContext
+})
+    });
+    const data = await response.json();
+    if (!response.ok || !data.reply) {
+      throw new Error(data.details || data.error || 'Réponse indisponible.');
+    }
+    const replyBubble = addArchivisteMessage(data.reply, 'assistant');
+    if (data.proposal) showArchivisteProposal(replyBubble, data.proposal);
+    if (archivisteAutoRead) speakArchiviste(data.reply);
+    if (data.illustration) generateArchivisteIllustration(replyBubble, data.illustration);
+    setArchivisteMood(detectArchivisteMood(message, data.reply));
+    archivisteHistory.push({ role: 'user', content: message });
+    archivisteHistory.push({ role: 'assistant', content: data.reply });
+    archivisteStatus.textContent = 'L’Archiviste est à ton écoute.';
+  } catch (error) {
+    addArchivisteMessage("Je n'arrive pas à joindre les archives pour le moment. " + error.message, 'error');
+    setArchivisteMood('solennite');
+    archivisteStatus.textContent = 'Échec de connexion. Vérifie le Worker et sa configuration.';
+    archivisteInput.value = message;
+  } finally {
+    archivisteSend.disabled = false;
+    archivisteInput.disabled = false;
+    archivisteInput.focus();
+  }
+});
 
 // Installation PWA : l’application reste utilisable comme page web si l’installation n’est pas disponible.
 let deferredInstallPrompt = null;
