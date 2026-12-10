@@ -16,7 +16,7 @@
 .archiviste-portrait.is-changing{opacity:0}
 .archiviste-chat{border:1px solid #80613d;border-radius:9px;padding:12px;background:#171310;width:100%;min-width:0}
 .archiviste-chat-title{margin:0 0 8px;color:#c39a60;font-weight:bold}
-.archiviste-messages{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;padding:8px;margin:0 0 10px;border:1px solid #463a2b;border-radius:8px;background:#100e0c}
+.archiviste-messages{display:flex;flex-direction:column;gap:10px;height:min(58vh,680px);min-height:320px;max-height:680px;overflow-y:auto;padding:8px;margin:0 0 10px;border:1px solid #463a2b;border-radius:8px;background:#100e0c}
 .archiviste-message{max-width:92%;padding:9px 11px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
 .archiviste-message.assistant{align-self:flex-start;background:#282117;color:#eee3d1;border:1px solid #55432e}
 .archiviste-message.user{align-self:flex-end;background:#463722;color:#f4dfb8;border:1px solid #80613d}
@@ -26,11 +26,11 @@
 .archiviste-illustration-proposal p{margin:0 0 8px;color:#e8d2b2}
 .archiviste-illustration-actions{display:flex;flex-wrap:wrap;gap:8px}
 .archiviste-illustration-actions .btn{margin-top:0}
-.archiviste-generated-image{display:block;width:100%;max-width:520px;height:auto;margin-top:10px;border:1px solid #80613d;border-radius:9px}
-.archiviste-form{display:flex;gap:8px;align-items:stretch}
+.archiviste-generated-image{display:block;width:100%;max-width:900px;height:auto;max-height:70vh;object-fit:contain;margin-top:10px;border:1px solid #80613d;border-radius:9px}
+.archiviste-form{display:flex;gap:8px;align-items:stretch}.archiviste-controls{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.archiviste-controls .btn{margin-top:0;padding:7px 10px;font-size:12px}.archiviste-proposal{margin-top:10px;padding:12px;border:1px solid #b08a50;border-radius:9px;background:#282117}.archiviste-proposal strong{color:#f3d49e}.archiviste-proposal p{margin:5px 0;color:#e8d2b2}.archiviste-proposal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.archiviste-proposal-actions .btn{margin:0}
 .archiviste-form input{flex:1;min-width:0}
 .archiviste-form .btn{margin-top:0;white-space:nowrap}
-@media(max-width:540px){.archiviste-form{flex-direction:column}.archiviste-form .btn{width:100%}}
+@media(max-width:540px){.archiviste-form{flex-direction:column}.archiviste-form .btn{width:100%}.archiviste-messages{height:62vh;min-height:300px}.archiviste-generated-image{max-height:58vh}}
 .shop-item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .shop-item .shop-info{flex:1;min-width:180px}
 .shop-item button:disabled{opacity:.45;cursor:not-allowed}
@@ -80,6 +80,10 @@
       <p class="archiviste-chat-title">Parler avec l'Archiviste</p>
       <div id="archivisteMessages" class="archiviste-messages" aria-live="polite" aria-label="Conversation avec l'Archiviste">
         <div class="archiviste-message assistant">Je suis prêt à t'écouter, voyageur. Que souhaites-tu découvrir ?</div>
+      </div>
+      <div class="archiviste-controls" aria-label="Commandes vocales">
+        <button type="button" class="btn secondary" id="archivisteAutoRead" aria-pressed="false">🔊 Lecture auto : désactivée</button>
+        <button type="button" class="btn secondary" id="archivisteStopVoice">■ Arrêter la voix</button>
       </div>
       <form id="archivisteForm" class="archiviste-form">
         <label class="hide" for="archivisteInput">Ton message</label>
@@ -191,7 +195,7 @@ const sheetFields=['charName','charClass','charLook','charCalling','charNature',
 function readSheet(){const s={};sheetFields.forEach(id=>s[id]=$(id).value);return s}
 function renderJournal(){const a=active().adventure.journal||[];$('journalList').innerHTML=a.length?a.slice().reverse().map(x=>`<div class="entry"><time>${new Date(x.date).toLocaleString('fr-FR')}</time><strong>${esc(x.title)}</strong><p>${esc(x.text).replace(/\n/g,'<br>')}</p></div>`).join(''):'<div class="empty">Aucune entrée pour le moment. La première page reste à écrire.</div>'}
 function renderPlaces(){const a=active().adventure.places||[];$('placeList').innerHTML=a.length?a.slice().reverse().map(x=>`<div class="entry"><strong>${esc(x.name)}</strong><p>${esc(x.desc).replace(/\n/g,'<br>')}</p></div>`).join(''):'<div class="empty">Ton atlas est encore vierge.</div>'}
-function renderInventory(){const a=active().inventory||[];$('inventoryList').innerHTML=a.length?a.map((it,i)=>`<div class="entry"><strong>${esc(it.name)}</strong> <span class="status">${it.origin==='official'?'OFFICIEL':it.origin==='homebrew'?'MAISON':'AUTRE'}${it.legendary?' · LÉGENDAIRE':''}</span><div class="muted">${esc(it.category)} · Qté : ${it.qty} · Valeur : ${Number(it.marketValue)||'non renseignée'} trésor(s) · ${esc(it.notes||'Aucune note')}</div><button class="btn secondary" data-sell-item="${i}">Revendre</button> <button class="btn secondary" data-trade-item="${i}">Proposer un échange</button> <button class="btn secondary" data-remove-item="${i}">Retirer</button></div>`).join(''):'<div class="empty">Aucun objet dans l’inventaire.</div>';document.querySelectorAll('[data-remove-item]').forEach(b=>b.onclick=()=>{active().inventory.splice(Number(b.dataset.removeItem),1);saveCharacters();renderInventory()});document.querySelectorAll('[data-sell-item]').forEach(b=>b.onclick=()=>sellInventoryItem(Number(b.dataset.sellItem)));document.querySelectorAll('[data-trade-item]').forEach(b=>b.onclick=()=>tradeInventoryItem(Number(b.dataset.tradeItem)))}
+function renderInventory(){const a=active().inventory||[];$('inventoryList').innerHTML=a.length?a.map((it,i)=>`<div class="entry"><strong>${esc(it.name)}</strong> <span class="status">${it.origin==='official'?'OFFICIEL':it.origin==='homebrew'?'MAISON':'AUTRE'}${it.legendary?' · LÉGENDAIRE':''}${it.equippedSlot?' · ÉQUIPÉ : '+esc(it.equippedSlot):''}</span><div class="muted">${esc(it.category)} · Qté : ${it.qty||1} · Valeur : ${Number(it.marketValue)||'non renseignée'} trésor(s)</div>${it.description?`<p>${esc(it.description)}</p>`:''}<div class="muted">${esc(it.notes||'Aucune note')}</div><button class="btn secondary" data-sell-item="${i}">Revendre</button> <button class="btn secondary" data-trade-item="${i}">Proposer un échange</button> <button class="btn secondary" data-remove-item="${i}">Retirer</button></div>`).join(''):'<div class="empty">Aucun objet dans l’inventaire.</div>';document.querySelectorAll('[data-remove-item]').forEach(b=>b.onclick=()=>{active().inventory.splice(Number(b.dataset.removeItem),1);saveCharacters();renderInventory()});document.querySelectorAll('[data-sell-item]').forEach(b=>b.onclick=()=>sellInventoryItem(Number(b.dataset.sellItem)));document.querySelectorAll('[data-trade-item]').forEach(b=>b.onclick=()=>tradeInventoryItem(Number(b.dataset.tradeItem)))}
 function sellInventoryItem(i){const it=active().inventory[i];if(!it)return;let v=Number(it.marketValue);if(!v){const x=prompt('Valeur d’achat ou valeur estimée (trésors) :','');if(x===null)return;v=Number(x);if(!Number.isFinite(v)||v<=0)return;it.marketValue=v}const condition=prompt('État de l’objet :\n1 = Bon état (50 %)\n2 = Usagé (40 %)\n3 = Très usé (25 %)','1');if(condition===null)return;const rate=condition==='1'?0.5:condition==='2'?0.4:condition==='3'?0.25:null;if(rate===null)return alert('Choisis 1, 2 ou 3.');const payout=Math.floor(v*rate);if(!confirm(`Revendre « ${it.name} » pour ${payout} trésor(s) (${Math.round(rate*100)} % de ${v}) ?`))return;active().treasures+=payout;if(Number(it.qty)>1)it.qty--;else active().inventory.splice(i,1);saveCharacters();$('charTreasures').value=active().treasures;renderInventory()}
 function tradeInventoryItem(i){const it=active().inventory[i],shop=shops[shopKey($('shopCity').value.trim(),$('shopType').value)];if(!it)return;if(!shop){alert('Ouvre d’abord un commerce dans la ville visitée.');return}if(it.legendary){alert('Les objets légendaires ne sont pas négociables dans les boutiques ordinaires.');return}let v=Number(it.marketValue);if(!v){const x=prompt('Valeur estimée de ton objet (trésors) :','');if(x===null)return;v=Number(x);if(!Number.isFinite(v)||v<=0)return;it.marketValue=v}const list=shop.stock.map((x,j)=>`${j+1}. ${x.name} — ${x.price} trésor(s)`).join('\n');const answer=prompt('Objet souhaité :\n'+list+'\nNuméro :','1');if(answer===null)return;const target=shop.stock[Number(answer)-1];if(!target||target.qty<1)return alert('Objet indisponible.');const supplement=target.price-v;if(supplement>active().treasures)return alert(`Il manque ${supplement} trésor(s) pour équilibrer l’échange.`);if(!confirm(`Proposer ${it.name} (${v})${supplement>0?' + '+supplement+' trésor(s)':''} contre ${target.name} (${target.price}) ?`))return;if(!confirm('Le marchand accepte-t-il cet échange ? (décision narrative)'))return;target.qty--;if(supplement>0)active().treasures-=supplement;else if(supplement<0)active().treasures+=-supplement;active().inventory.splice(i,1);active().inventory.push({name:target.name,category:target.category,origin:'homebrew',qty:1,marketValue:target.price,notes:'Obtenu par échange à '+shop.city});saveCharacters();saveShops();$('charTreasures').value=active().treasures;renderInventory();renderShop()}
 
@@ -323,7 +327,7 @@ $('importBackup').addEventListener('click',async()=>{
  characters=data.characters;activeId=ids.includes(data.activeId)?data.activeId:ids[0];write('shops',data.shops&&typeof data.shops==='object'?data.shops:{});customRuleTables=Array.isArray(data.customRuleTables)?data.customRuleTables:customRuleTables;write('customRuleTables',customRuleTables);saveCharacters();loadActive();renderRuleLibrary();$('backupStatus').textContent='Sauvegarde restaurée avec succès.';
  }catch(e){$('backupStatus').textContent='Import impossible : fichier invalide ou incompatible.';}
 });
-$('addItem').onclick=()=>{const name=$('itemName').value.trim();if(!name)return;active().inventory.push({name,category:$('itemCategory').value,origin:$('itemOrigin').value,qty:Math.max(1,Number($('itemQty').value)||1),marketValue:Math.max(0,Number($('itemValue').value)||0),legendary:$('itemLegendary').checked,notes:$('itemNotes').value.trim()});saveCharacters();$('itemName').value='';$('itemQty').value='1';$('itemValue').value='';$('itemLegendary').checked=false;$('itemNotes').value='';renderInventory()};
+$('addItem').onclick=()=>{const name=$('itemName').value.trim();if(!name)return;active().inventory.push({name,description:'',category:$('itemCategory').value,origin:$('itemOrigin').value,qty:Math.max(1,Number($('itemQty').value)||1),marketValue:Math.max(0,Number($('itemValue').value)||0),legendary:$('itemLegendary').checked,notes:$('itemNotes').value.trim(),equippedSlot:''});saveCharacters();$('itemName').value='';$('itemQty').value='1';$('itemValue').value='';$('itemLegendary').checked=false;$('itemNotes').value='';renderInventory()};
 $('addCatalogItem').onclick=()=>{const v=$('homebrewCatalog').value;if(v==='')return;const it=catalog[Number(v)];active().inventory.push({name:it[0],category:it[1],origin:'homebrew',qty:1,marketValue:parseInt(it[2],10)||0,notes:'Prix indicatif : '+it[2]+' · Effet à consulter dans le registre maison'});saveCharacters();renderInventory();$('homebrewCatalog').value=''};
 $('saveTreasures').onclick=()=>{active().treasures=Math.max(0,Number($('charTreasures').value)||0);saveCharacters();$('treasureSaved').textContent=' · Trésors enregistrés.'};
 $('addJournal').onclick=()=>{const t=$('journalTitle').value.trim(),v=$('journalText').value.trim();if(!t&&!v)return;active().adventure.journal.push({title:t||'Sans titre',text:v,date:new Date().toISOString()});saveCharacters();$('journalTitle').value='';$('journalText').value='';renderJournal()};
@@ -621,6 +625,117 @@ async function generateArchivisteIllustration(bubble, illustration) {
     archivisteStatus.textContent = 'Échec de la génération automatique. Vérifie le jeton et le Worker.';
   }
 }
+// Voix de l'Archiviste : utilise les voix françaises disponibles dans le navigateur, sans appel API.
+let archivisteAutoRead = false;
+function speakArchiviste(text) {
+  if (!('speechSynthesis' in window) || !text) return;
+  window.speechSynthesis.cancel();
+  const clean = String(text).replace(/```[\s\S]*?```/g, ' ').replace(/[#*_`>|]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!clean) return;
+  const utterance = new SpeechSynthesisUtterance(clean.slice(0, 5000));
+  utterance.lang = 'fr-FR';
+  utterance.rate = 0.96;
+  const voices = window.speechSynthesis.getVoices();
+  const frenchVoice = voices.find(v => /^fr[-_]/i.test(v.lang)) || voices.find(v => /french|français/i.test(v.name));
+  if (frenchVoice) utterance.voice = frenchVoice;
+  window.speechSynthesis.speak(utterance);
+}
+$('archivisteAutoRead').addEventListener('click', () => {
+  archivisteAutoRead = !archivisteAutoRead;
+  $('archivisteAutoRead').textContent = archivisteAutoRead ? '🔊 Lecture auto : activée' : '🔊 Lecture auto : désactivée';
+  $('archivisteAutoRead').setAttribute('aria-pressed', String(archivisteAutoRead));
+  if (archivisteAutoRead && !('speechSynthesis' in window)) {
+    archivisteAutoRead = false;
+    $('archivisteAutoRead').textContent = 'Voix indisponible sur ce navigateur';
+    $('archivisteAutoRead').disabled = true;
+  }
+});
+$('archivisteStopVoice').addEventListener('click', () => {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+});
+
+function findInventoryItemByName(name) {
+  const target = String(name || '').trim().toLocaleLowerCase('fr-FR');
+  const matches = active().inventory.map((item, index) => ({item,index}))
+    .filter(x => String(x.item.name || '').trim().toLocaleLowerCase('fr-FR') === target);
+  return matches.length === 1 ? matches[0] : null;
+}
+function showArchivisteProposal(bubble, proposal) {
+  if (!proposal || !proposal.type) return;
+  const targetCharacterId = activeId;
+  const card = document.createElement('div');
+  card.className = 'archiviste-proposal';
+  const heading = document.createElement('strong');
+  const details = document.createElement('p');
+  const actions = document.createElement('div');
+  actions.className = 'archiviste-proposal-actions';
+  const item = proposal.item || {};
+  const labels = {
+    inventory_add: 'Ajouter un objet à l’inventaire',
+    inventory_remove: 'Retirer un objet de l’inventaire',
+    inventory_update: 'Mettre à jour un objet',
+    equipment_equip: 'Équiper un objet',
+    equipment_unequip: 'Déséquiper un objet'
+  };
+  heading.textContent = '✧ Proposition de l’Archiviste — ' + (labels[proposal.type] || 'Action');
+  if (proposal.type === 'inventory_add') {
+    details.textContent = `${item.name || 'Objet'} · ${item.category || 'Objet'} · Quantité : ${item.qty || 1}${item.description ? ' · ' + item.description : ''}`;
+  } else if (proposal.type === 'inventory_remove') {
+    details.textContent = `${proposal.itemName} · Quantité à retirer : ${Number(proposal.qty) === 0 ? 'tout le stock' : proposal.qty}`;
+  } else if (proposal.type === 'inventory_update') {
+    details.textContent = `${proposal.itemName} · Modifications proposées : ${Object.entries(proposal.changes || {}).filter(([,v])=>v!=='' && v!==null && v!==undefined).map(([k,v])=>`${k} : ${v}`).join(' ; ') || 'aucune'}`;
+  } else {
+    details.textContent = `${proposal.itemName || ''}${proposal.slot ? ' · Emplacement : ' + proposal.slot : ''}`;
+  }
+  const confirmButton = document.createElement('button');
+  confirmButton.type = 'button'; confirmButton.className = 'btn'; confirmButton.textContent = 'Confirmer';
+  const cancelButton = document.createElement('button');
+  cancelButton.type = 'button'; cancelButton.className = 'btn secondary'; cancelButton.textContent = 'Refuser';
+  confirmButton.addEventListener('click', () => {
+    if (activeId !== targetCharacterId) { alert('Le personnage actif a changé depuis cette proposition. Repose la demande à l’Archiviste pour éviter toute modification du mauvais aventurier.'); return; }
+    const inventory = active().inventory;
+    if (proposal.type === 'inventory_add') {
+      inventory.push({name:String(item.name||'Objet').slice(0,120),description:String(item.description||'').slice(0,1000),category:String(item.category||'Objet').slice(0,80),qty:Math.max(1,Math.min(99,Number(item.qty)||1)),origin:['official','homebrew','personal'].includes(item.origin)?item.origin:'personal',marketValue:0,legendary:Boolean(item.legendary),notes:String(item.notes||''),equippedSlot:''});
+    } else if (proposal.type === 'inventory_remove') {
+      const found = findInventoryItemByName(proposal.itemName);
+      if (!found) { alert('Je ne trouve pas un objet unique portant exactement ce nom dans cet inventaire. Rien n’a été modifié.'); return; }
+      const qty = Number(proposal.qty) === 0 ? Number(found.item.qty||1) : Math.max(1, Number(proposal.qty)||1);
+      if (qty < Number(found.item.qty||1)) found.item.qty = Number(found.item.qty||1)-qty;
+      else inventory.splice(found.index,1);
+    } else if (proposal.type === 'inventory_update') {
+      const found = findInventoryItemByName(proposal.itemName);
+      if (!found) { alert('Je ne trouve pas un objet unique portant exactement ce nom dans cet inventaire. Rien n’a été modifié.'); return; }
+      const c = proposal.changes || {};
+      if (c.description) found.item.description = String(c.description).slice(0,1000);
+      if (c.category) found.item.category = String(c.category).slice(0,80);
+      if (Number(c.qty)>0) found.item.qty = Math.max(1,Math.min(99,Number(c.qty)));
+      if (c.notes) found.item.notes = String(c.notes).slice(0,500);
+    } else if (proposal.type === 'equipment_equip') {
+      const found = findInventoryItemByName(proposal.itemName);
+      if (!found) { alert('Je ne trouve pas un objet unique portant exactement ce nom dans cet inventaire. Rien n’a été modifié.'); return; }
+      found.item.equippedSlot = String(proposal.slot || found.item.category || 'Équipement').slice(0,60);
+    } else if (proposal.type === 'equipment_unequip') {
+      const found = findInventoryItemByName(proposal.itemName);
+      if (!found) { alert('Je ne trouve pas un objet unique portant exactement ce nom dans cet inventaire. Rien n’a été modifié.'); return; }
+      found.item.equippedSlot = '';
+    }
+    saveCharacters(); renderInventory();
+    heading.textContent = '✓ Action enregistrée dans le personnage actif';
+    details.textContent = 'L’inventaire a été mis à jour et sauvegardé sur cet appareil.';
+    actions.remove();
+    archivisteStatus.textContent = 'Inventaire du personnage actif mis à jour.';
+  });
+  cancelButton.addEventListener('click', () => {
+    heading.textContent = 'Proposition refusée';
+    details.textContent = 'Aucune modification n’a été apportée à ton personnage.';
+    actions.remove();
+  });
+  actions.append(confirmButton, cancelButton);
+  card.append(heading, details, actions);
+  bubble.appendChild(card);
+  archivisteMessages.scrollTop = archivisteMessages.scrollHeight;
+}
+
 archivisteForm.addEventListener('submit', async event => {
   event.preventDefault();
   const message = archivisteInput.value.trim();
@@ -633,7 +748,8 @@ const characterContext = {
     name: currentCharacter.name,
     sheet: currentCharacter.sheet
   },
-  inventory: currentCharacter.inventory,
+  inventory: currentCharacter.inventory.map(item => ({...item})),
+  equipment: currentCharacter.inventory.filter(item => item.equippedSlot).map(item => ({name:item.name, slot:item.equippedSlot})),
   treasures: currentCharacter.treasures,
   adventure: currentCharacter.adventure
 };
@@ -658,6 +774,8 @@ const characterContext = {
       throw new Error(data.details || data.error || 'Réponse indisponible.');
     }
     const replyBubble = addArchivisteMessage(data.reply, 'assistant');
+    if (data.proposal) showArchivisteProposal(replyBubble, data.proposal);
+    if (archivisteAutoRead) speakArchiviste(data.reply);
     if (data.illustration) generateArchivisteIllustration(replyBubble, data.illustration);
     setArchivisteMood(detectArchivisteMood(message, data.reply));
     archivisteHistory.push({ role: 'user', content: message });
