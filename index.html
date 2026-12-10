@@ -124,6 +124,33 @@
 @media(max-width:540px){.atlas-map{padding:4px!important}.atlas-stack{inset:0!important;width:100%!important;height:100%!important}}
 
 </style>
+<style>
+
+/* V5 — cartographie plus organique : symboles agrandis, grille discrète, parchemin texturé */
+.atlas-map{
+  gap:0!important;padding:12px!important;max-width:920px!important;
+  background-color:#b9a47b!important;
+  background-image:radial-gradient(ellipse at 18% 22%,#f3e5c322 0 2px,transparent 42%),radial-gradient(ellipse at 78% 72%,#5a442522 0 2px,transparent 48%),linear-gradient(135deg,#d2bf96 0%,#bca77e 48%,#cbb68b 100%)!important;
+  border:2px solid #806b4c!important;box-shadow:inset 0 0 45px #604a2d44,0 8px 24px #0008!important;
+}
+.atlas-cell{
+  border:1px solid #75634866!important;background-color:transparent!important;
+  background-image:radial-gradient(#5b472018 .7px,transparent 1.5px),linear-gradient(135deg,#f1e2bd12,#6f57300b)!important;
+  box-shadow:inset 0 0 5px #6d573311!important;
+}
+.atlas-cell.has-forest{background-color:#78906b55!important;background-image:radial-gradient(#315c3830 1px,transparent 2px),linear-gradient(135deg,#b4bd8b88,#597c5b66)!important}
+.atlas-cell.has-water{background-color:#6e9eae66!important;background-image:repeating-linear-gradient(165deg,transparent 0 7px,#e0f0e055 8px 9px,transparent 10px 16px),linear-gradient(135deg,#9cc8ce77,#4f829466)!important}
+.atlas-cell.has-mountain{background-color:#aaa49a55!important;background-image:repeating-linear-gradient(135deg,transparent 0 7px,#4e4b4630 8px 9px,transparent 10px 16px),linear-gradient(135deg,#d0c8b488,#8e8a8266)!important}
+.atlas-cell.has-ruins,.atlas-cell.has-settlement{background-color:#b58d6455!important;background-image:radial-gradient(#614b3533 .8px,transparent 1.5px),linear-gradient(135deg,#d8bb8b77,#98785c66)!important}
+.atlas-stack{inset:-3%!important;width:106%!important;height:106%!important}
+.atlas-stack svg.atlas-illustration{transform:scale(1.13);transform-origin:center;filter:drop-shadow(0 1px 1px #21190fcc) drop-shadow(0 0 2px #f4e4c1cc)!important}
+.atlas-stack .atlas-place-symbol{transform:scale(1.02)!important}
+.atlas-stack .atlas-network-symbol.river path:first-child{stroke-width:7!important}
+.atlas-stack .atlas-network-symbol.river path:last-child{stroke-width:1.6!important;stroke-dasharray:2 3}
+.atlas-stack .atlas-network-symbol.road path:first-child{stroke-width:3.8!important}
+@media(max-width:540px){.atlas-map{padding:5px!important}.atlas-stack{inset:-1%!important;width:102%!important;height:102%!important}.atlas-stack svg.atlas-illustration{transform:scale(1.06)}}
+
+</style>
 </head>
 <body><main class="shell">
 <header class="top"><div class="brand"><small>UN COMPAGNON POUR COLOSTLE</small><h1>LES CHRONIQUES<br>DE L'INFINI</h1></div><div class="sigil">✧</div></header>
