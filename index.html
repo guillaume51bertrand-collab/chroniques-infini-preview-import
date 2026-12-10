@@ -61,6 +61,21 @@
 .portrait-style.selected{border-color:var(--gold2);background:#463722;color:#fff0d0;box-shadow:0 0 0 1px #c7a36a55}
 .portrait-session{margin-top:12px;padding-top:10px;border-top:1px solid #55432e}
 @media(max-width:540px){.portrait-style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Inventaire & équipement détaillé */
+.equipment-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px}
+.equipment-slot{border:1px solid var(--line);border-radius:10px;padding:10px;background:#171410;min-height:84px}
+.equipment-slot strong{display:block;color:var(--gold2);font-size:14px}
+.equipment-slot .slot-item{font-size:13px;color:var(--text);margin:5px 0}
+.equipment-slot .slot-empty{font-size:12px;color:var(--muted);margin:5px 0}
+.equipment-slot button{margin-top:5px}
+.rook-panel{border:1px solid #80613d;border-radius:12px;padding:14px;background:linear-gradient(145deg,#282117,#171410)}
+.rook-type-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rook-type-option{border:1px solid var(--line);border-radius:9px;padding:10px;background:#171410}
+.rook-type-option label{margin:0;display:flex;align-items:center;gap:6px;color:var(--text)}
+.rook-type-option input{width:auto}
+@media(max-width:540px){.rook-type-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body><main class="shell">
@@ -143,11 +158,41 @@
 <div class="card"><h3>Créer une table personnelle</h3><p class="muted">Ajoute tes propres tables, par exemple une table maison d’événements ou de rencontres. Une ligne correspond à un résultat possible.</p><label>Nom de la table</label><input id="customRuleName" placeholder="Nom de ma table"><label>Famille</label><select id="customRuleCategory"><option value="exploration">Exploration</option><option value="objects">Objets</option><option value="events">Événements</option><option value="combat">Combat</option><option value="oracle">Oracles</option><option value="quest">Quêtes</option><option value="npc">Personnages rencontrés</option></select><label>Résultats (un par ligne)</label><textarea id="customRuleEntries" placeholder="Résultat 1&#10;Résultat 2&#10;Résultat 3"></textarea><button class="btn" id="saveCustomRule">Enregistrer ma table</button><span id="customRuleStatus" class="muted" aria-live="polite"></span><div id="customRuleManager"></div></div>
 </section>
 <section id="equipement" class="view">
-<div class="card"><h3>Inventaire du personnage</h3><div class="notice">Les objets officiels et les créations maison sont identifiés séparément. Les objets maison sont des propositions de jeu, pas des règles officielles Colostle.</div>
+<div class="card">
+<h3>Équipement porté</h3>
+<p class="muted">Les emplacements ci-dessous servent à organiser l'équipement dans l'application. Ils ne constituent pas de nouvelles règles officielles de Colostle.</p>
+<div id="equipmentSlots" class="equipment-slots"></div>
+</div>
+<div class="card rook-panel">
+<h3>Rook actif</h3>
+<p class="muted">Choisis le type de Rook utilisé par ce personnage. Cette fiche de gestion est indépendante des règles officielles et pourra être enrichie.</p>
+<div class="rook-type-grid">
+<div class="rook-type-option"><label><input type="radio" name="rookType" value="mounted"> <strong>Mounted</strong></label><small class="muted">Monture / véhicule</small></div>
+<div class="rook-type-option"><label><input type="radio" name="rookType" value="rook_arms"> <strong>Bras de Rook</strong></label><small class="muted">Bras et pièces mécaniques</small></div>
+<div class="rook-type-option"><label><input type="radio" name="rookType" value="rookling"> <strong>Rookling</strong></label><small class="muted">Compagnon mécanique</small></div>
+</div>
+<div class="row">
+<div><label>Nom du Rook / compagnon</label><input id="rookName" placeholder="Nom ou désignation"></div>
+<div><label>État</label><select id="rookCondition"><option value="">Non renseigné</option><option>Opérationnel</option><option>Endommagé</option><option>À réparer</option><option>Inactif</option></select></div>
+</div>
+<label>Description et caractéristiques consignées</label><textarea id="rookDescription" placeholder="Description, pièces, capacités connues, historique…"></textarea>
+<div class="row">
+<div><label>Bras gauche du Rook</label><input id="rookLeftArm" placeholder="Pièce / bras installé"></div>
+<div><label>Bras droit du Rook</label><input id="rookRightArm" placeholder="Pièce / bras installé"></div>
+</div>
+<label>Composants et améliorations</label><textarea id="rookComponents" placeholder="Composants, améliorations, pièces de rechange…"></textarea>
+<button class="btn" id="saveRook">Enregistrer le Rook</button>
+<button class="btn secondary" id="clearRook">Retirer le Rook actif</button>
+<span id="rookSaved" class="muted" aria-live="polite"></span>
+</div>
+<div class="card">
+<h3>Inventaire du personnage</h3><div class="notice">Les objets officiels et les créations maison sont identifiés séparément. Les emplacements d'équipement sont des outils de classement de l'application.</div>
 <div id="inventoryList" class="empty">Aucun objet dans l'inventaire.</div>
-<div class="row"><div><label>Nom de l'objet</label><input id="itemName" placeholder="Nom de l'objet"></div><div><label>Catégorie</label><select id="itemCategory"><option>Arme</option><option>Protection</option><option>Exploration</option><option>Soin</option><option>Consommable</option><option>Artefact</option><option>Autre</option></select></div></div>
+<div class="row"><div><label>Nom de l'objet</label><input id="itemName" placeholder="Nom de l'objet"></div><div><label>Catégorie</label><select id="itemCategory"><option>Arme</option><option>Protection</option><option>Exploration</option><option>Soin</option><option>Consommable</option><option>Artefact</option><option>Amulette</option><option>Anneau</option><option>Composant de Rook</option><option>Autre</option></select></div></div>
 <div class="row"><div><label>Origine</label><select id="itemOrigin"><option value="official">Objet officiel Colostle</option><option value="homebrew">Création maison</option><option value="personal">Autre / personnel</option></select></div><div><label>Quantité</label><input id="itemQty" type="number" min="1" value="1"></div></div>
-<div class="row"><div><label>Valeur estimée (trésors)</label><input id="itemValue" type="number" min="0" placeholder="Facultatif"></div><div><label><input id="itemLegendary" type="checkbox" style="width:auto"> Objet légendaire</label></div></div><label>Prix / notes</label><input id="itemNotes" placeholder="Trésors, effet, état…"><button class="btn" id="addItem">Ajouter à l'inventaire</button>
+<div class="row"><div><label>Valeur estimée (trésors)</label><input id="itemValue" type="number" min="0" placeholder="Facultatif"></div><div><label><input id="itemLegendary" type="checkbox" style="width:auto"> Objet légendaire</label></div></div>
+<label>Description</label><textarea id="itemDescription" placeholder="Description et propriétés connues de l'objet…"></textarea>
+<label>Prix / notes</label><input id="itemNotes" placeholder="Trésors, effet, état…"><button class="btn" id="addItem">Ajouter à l'inventaire</button>
 </div>
 <div class="card"><h3>Catalogue des créations maison</h3><p class="muted">55 propositions d'équipement, classées par familles. Les prix et effets restent à équilibrer et ne sont pas officiels.</p>
 <label>Ajouter rapidement depuis le catalogue</label><select id="homebrewCatalog"><option value="">Choisir un objet…</option></select><button class="btn secondary" id="addCatalogItem">Ajouter l'objet sélectionné</button>
@@ -184,7 +229,7 @@ const blankInventory=()=>[];
 let characters=read('characters',null),activeId=read('activeCharacterId',null);
 if(!characters){const old=read('character',{});const id='adventurer-'+Date.now();characters={[id]:{id,name:old.charName||'Mon premier aventurier',sheet:old,inventory:[],treasures:0,adventure:{journal:read('journal',[]),places:read('places',[]),narration:read('narration','')}}};activeId=id;write('characters',characters);write('activeCharacterId',activeId)}
 if(!activeId||!characters[activeId])activeId=Object.keys(characters)[0];
-function active(){const c=characters[activeId];if(!c.inventory)c.inventory=[];if(typeof c.treasures!=='number')c.treasures=0;if(!c.adventure)c.adventure=blankAdventure();if(!c.sheet)c.sheet={};return c}
+function active(){const c=characters[activeId];if(!c.inventory)c.inventory=[];if(!c.rook)c.rook={};if(typeof c.treasures!=='number')c.treasures=0;if(!c.adventure)c.adventure=blankAdventure();if(!c.sheet)c.sheet={};return c}
 function saveCharacters(){write('characters',characters);write('activeCharacterId',activeId)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function tab(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'})}
@@ -195,13 +240,41 @@ const sheetFields=['charName','charClass','charLook','charCalling','charNature',
 function readSheet(){const s={};sheetFields.forEach(id=>s[id]=$(id).value);return s}
 function renderJournal(){const a=active().adventure.journal||[];$('journalList').innerHTML=a.length?a.slice().reverse().map(x=>`<div class="entry"><time>${new Date(x.date).toLocaleString('fr-FR')}</time><strong>${esc(x.title)}</strong><p>${esc(x.text).replace(/\n/g,'<br>')}</p></div>`).join(''):'<div class="empty">Aucune entrée pour le moment. La première page reste à écrire.</div>'}
 function renderPlaces(){const a=active().adventure.places||[];$('placeList').innerHTML=a.length?a.slice().reverse().map(x=>`<div class="entry"><strong>${esc(x.name)}</strong><p>${esc(x.desc).replace(/\n/g,'<br>')}</p></div>`).join(''):'<div class="empty">Ton atlas est encore vierge.</div>'}
-function renderInventory(){const a=active().inventory||[];$('inventoryList').innerHTML=a.length?a.map((it,i)=>`<div class="entry"><strong>${esc(it.name)}</strong> <span class="status">${it.origin==='official'?'OFFICIEL':it.origin==='homebrew'?'MAISON':'AUTRE'}${it.legendary?' · LÉGENDAIRE':''}${it.equippedSlot?' · ÉQUIPÉ : '+esc(it.equippedSlot):''}</span><div class="muted">${esc(it.category)} · Qté : ${it.qty||1} · Valeur : ${Number(it.marketValue)||'non renseignée'} trésor(s)</div>${it.description?`<p>${esc(it.description)}</p>`:''}<div class="muted">${esc(it.notes||'Aucune note')}</div><button class="btn secondary" data-sell-item="${i}">Revendre</button> <button class="btn secondary" data-trade-item="${i}">Proposer un échange</button> <button class="btn secondary" data-remove-item="${i}">Retirer</button></div>`).join(''):'<div class="empty">Aucun objet dans l’inventaire.</div>';document.querySelectorAll('[data-remove-item]').forEach(b=>b.onclick=()=>{active().inventory.splice(Number(b.dataset.removeItem),1);saveCharacters();renderInventory()});document.querySelectorAll('[data-sell-item]').forEach(b=>b.onclick=()=>sellInventoryItem(Number(b.dataset.sellItem)));document.querySelectorAll('[data-trade-item]').forEach(b=>b.onclick=()=>tradeInventoryItem(Number(b.dataset.tradeItem)))}
+const EQUIPMENT_SLOTS = [
+  ['head','Tête'],['body','Corps'],['arms','Bras'],['legs','Jambes'],['feet','Pieds'],
+  ['left_hand','Main gauche'],['right_hand','Main droite'],['shield','Bouclier'],
+  ['ring_1','Anneau 1'],['ring_2','Anneau 2'],['amulet','Amulette'],['exploration','Objet d’exploration'],
+  ['rook_arm_left','Bras gauche du Rook'],['rook_arm_right','Bras droit du Rook']
+];
+function renderEquipmentSlots(){
+ const items=active().inventory||[];
+ $('equipmentSlots').innerHTML=EQUIPMENT_SLOTS.map(([key,label])=>{
+   const equipped=items.filter(it=>it.equippedSlot===key);
+   return `<div class="equipment-slot"><strong>${esc(label)}</strong>${equipped.length?equipped.map(it=>`<div class="slot-item">${esc(it.name)}</div>`).join(''):'<div class="slot-empty">Emplacement libre</div>'}</div>`;
+ }).join('');
+}
+function renderRook(){
+ const rook=active().rook||{};
+ document.querySelectorAll('input[name="rookType"]').forEach(r=>r.checked=r.value===(rook.type||''));
+ $('rookName').value=rook.name||'';$('rookCondition').value=rook.condition||'';
+ $('rookDescription').value=rook.description||'';$('rookLeftArm').value=rook.leftArm||'';
+ $('rookRightArm').value=rook.rightArm||'';$('rookComponents').value=rook.components||'';
+}
+function renderInventory(){
+ const a=active().inventory||[];
+ $('inventoryList').innerHTML=a.length?a.map((it,i)=>`<div class="entry"><strong>${esc(it.name)}</strong> <span class="status">${it.origin==='official'?'OFFICIEL':it.origin==='homebrew'?'MAISON':'AUTRE'}${it.legendary?' · LÉGENDAIRE':''}${it.equippedSlot?' · ÉQUIPÉ : '+esc((EQUIPMENT_SLOTS.find(s=>s[0]===it.equippedSlot)||[])[1]||it.equippedSlot):''}</span><div class="muted">${esc(it.category)} · Qté : ${it.qty||1} · Valeur : ${Number(it.marketValue)||'non renseignée'} trésor(s)</div>${it.description?`<p>${esc(it.description)}</p>`:''}<div class="muted">${esc(it.notes||'Aucune note')}</div><div class="row"><div><label>Emplacement</label><select data-equip-select="${i}"><option value="">Non équipé</option>${EQUIPMENT_SLOTS.map(([k,l])=>`<option value="${k}" ${it.equippedSlot===k?'selected':''}>${esc(l)}</option>`).join('')}</select></div><div style="display:flex;align-items:end"><button class="btn secondary" data-set-equip="${i}">Enregistrer l’emplacement</button></div></div><button class="btn secondary" data-sell-item="${i}">Revendre</button> <button class="btn secondary" data-trade-item="${i}">Proposer un échange</button> <button class="btn secondary" data-remove-item="${i}">Retirer</button></div>`).join(''):'<div class="empty">Aucun objet dans l’inventaire.</div>';
+ document.querySelectorAll('[data-remove-item]').forEach(b=>b.onclick=()=>{const it=active().inventory[Number(b.dataset.removeItem)];if(it?.equippedSlot&&!confirm('Cet objet est équipé. Le retirer aussi de son emplacement ?'))return;active().inventory.splice(Number(b.dataset.removeItem),1);saveCharacters();renderInventory()});
+ document.querySelectorAll('[data-sell-item]').forEach(b=>b.onclick=()=>sellInventoryItem(Number(b.dataset.sellItem)));
+ document.querySelectorAll('[data-trade-item]').forEach(b=>b.onclick=()=>tradeInventoryItem(Number(b.dataset.tradeItem)));
+ document.querySelectorAll('[data-set-equip]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.setEquip),it=active().inventory[i],sel=document.querySelector(`[data-equip-select="${i}"]`);if(!it||!sel)return;const slot=sel.value;if(slot){active().inventory.forEach((other,j)=>{if(j!==i&&other.equippedSlot===slot)other.equippedSlot='';});}it.equippedSlot=slot;saveCharacters();renderInventory();});
+ renderEquipmentSlots();
+}
 function sellInventoryItem(i){const it=active().inventory[i];if(!it)return;let v=Number(it.marketValue);if(!v){const x=prompt('Valeur d’achat ou valeur estimée (trésors) :','');if(x===null)return;v=Number(x);if(!Number.isFinite(v)||v<=0)return;it.marketValue=v}const condition=prompt('État de l’objet :\n1 = Bon état (50 %)\n2 = Usagé (40 %)\n3 = Très usé (25 %)','1');if(condition===null)return;const rate=condition==='1'?0.5:condition==='2'?0.4:condition==='3'?0.25:null;if(rate===null)return alert('Choisis 1, 2 ou 3.');const payout=Math.floor(v*rate);if(!confirm(`Revendre « ${it.name} » pour ${payout} trésor(s) (${Math.round(rate*100)} % de ${v}) ?`))return;active().treasures+=payout;if(Number(it.qty)>1)it.qty--;else active().inventory.splice(i,1);saveCharacters();$('charTreasures').value=active().treasures;renderInventory()}
 function tradeInventoryItem(i){const it=active().inventory[i],shop=shops[shopKey($('shopCity').value.trim(),$('shopType').value)];if(!it)return;if(!shop){alert('Ouvre d’abord un commerce dans la ville visitée.');return}if(it.legendary){alert('Les objets légendaires ne sont pas négociables dans les boutiques ordinaires.');return}let v=Number(it.marketValue);if(!v){const x=prompt('Valeur estimée de ton objet (trésors) :','');if(x===null)return;v=Number(x);if(!Number.isFinite(v)||v<=0)return;it.marketValue=v}const list=shop.stock.map((x,j)=>`${j+1}. ${x.name} — ${x.price} trésor(s)`).join('\n');const answer=prompt('Objet souhaité :\n'+list+'\nNuméro :','1');if(answer===null)return;const target=shop.stock[Number(answer)-1];if(!target||target.qty<1)return alert('Objet indisponible.');const supplement=target.price-v;if(supplement>active().treasures)return alert(`Il manque ${supplement} trésor(s) pour équilibrer l’échange.`);if(!confirm(`Proposer ${it.name} (${v})${supplement>0?' + '+supplement+' trésor(s)':''} contre ${target.name} (${target.price}) ?`))return;if(!confirm('Le marchand accepte-t-il cet échange ? (décision narrative)'))return;target.qty--;if(supplement>0)active().treasures-=supplement;else if(supplement<0)active().treasures+=-supplement;active().inventory.splice(i,1);active().inventory.push({name:target.name,category:target.category,origin:'homebrew',qty:1,marketValue:target.price,notes:'Obtenu par échange à '+shop.city});saveCharacters();saveShops();$('charTreasures').value=active().treasures;renderInventory();renderShop()}
 
 let characterPortraitObjectUrl = null;
 let selectedPortraitStyle = '';
-function loadActive(){const c=active(),s=c.sheet||{};sheetFields.forEach(id=>$(id).value=s[id]||'');renderCharacterPortraitPlaceholder();renderCharacterSelect();renderJournal();renderPlaces();renderInventory();$('narration').value=c.adventure.narration||'';$('charTreasures').value=c.treasures||0;$('charSaved').textContent='';$('narrationSaved').textContent='';$('treasureSaved').textContent=''}
+function loadActive(){const c=active(),s=c.sheet||{};sheetFields.forEach(id=>$(id).value=s[id]||'');renderCharacterPortraitPlaceholder();renderCharacterSelect();renderJournal();renderPlaces();renderInventory();renderRook();$('narration').value=c.adventure.narration||'';$('charTreasures').value=c.treasures||0;$('charSaved').textContent='';$('narrationSaved').textContent='';$('treasureSaved').textContent=''}
 const classScores={Armed:[3,4],Followed:[5,3],Helmed:[2,5],Mounted:[5,2]};
 $('charClass').addEventListener('change',()=>{const v=$('charClass').value;if(classScores[v]){$('charExplore').value=classScores[v][0];$('charCombat').value=classScores[v][1]}else{$('charExplore').value='';$('charCombat').value=''}});
 const callingPrompts={A2:'Ton village a été ravagé par une armée mystérieuse qui commande des Rooks aux flammes violettes. Tu cherches la vérité, une personne disparue ou la vengeance.',34:'Une vision te révèle une tour-Rook et une arme qui semble t’appeler. Tu pars retrouver ce lieu et comprendre ce qu’il peut changer.',56:'Le Dragon Rook a été aperçu. Tu veux le retrouver avant les autres et découvrir le pouvoir qu’il pourrait offrir.',78:'Tu as noué une amitié secrète avec un Rookling inhabituel. Il a disparu et tu suis sa piste.',910:'Les récits de ton enfance parlent de Rookstones légendaires aux pouvoirs uniques. Tu veux découvrir si ces pierres existent vraiment.',JQ:'Une carte et une clé transmises dans ta famille indiquent cinq anciens corps de Rook. Tu pars découvrir ce qu’ils renferment.',K:'Tu appartiens à un Ordre de Chevaliers entraînés à combattre les Rooks. Ton supérieur te confie une mission.'};
@@ -323,11 +396,14 @@ $('importBackup').addEventListener('click',async()=>{
  const file=$('importBackupFile').files[0];if(!file){$('backupStatus').textContent='Choisis d’abord un fichier JSON.';return;}
  if(!confirm('Importer cette sauvegarde remplacera les données locales actuelles. Continuer ?'))return;
  try{const data=JSON.parse(await file.text());if(!data||data.app!=="Les Chroniques de l'Infini"||!data.characters||typeof data.characters!=='object'||!Object.keys(data.characters).length)throw new Error('Fichier non reconnu');
- const ids=Object.keys(data.characters);for(const id of ids){const c=data.characters[id];if(!c||typeof c!=='object')throw new Error('Personnage invalide');if(!c.sheet)c.sheet={};if(!Array.isArray(c.inventory))c.inventory=[];if(!c.adventure||typeof c.adventure!=='object')c.adventure=blankAdventure();if(!Array.isArray(c.adventure.journal))c.adventure.journal=[];if(!Array.isArray(c.adventure.places))c.adventure.places=[];if(typeof c.treasures!=='number')c.treasures=0;}
+ const ids=Object.keys(data.characters);for(const id of ids){const c=data.characters[id];if(!c||typeof c!=='object')throw new Error('Personnage invalide');if(!c.sheet)c.sheet={};if(!Array.isArray(c.inventory))c.inventory=[];if(!c.rook||typeof c.rook!=='object')c.rook={};c.inventory.forEach(it=>{if(!('equippedSlot' in it))it.equippedSlot='';if(!('description' in it))it.description='';});if(!c.adventure||typeof c.adventure!=='object')c.adventure=blankAdventure();if(!Array.isArray(c.adventure.journal))c.adventure.journal=[];if(!Array.isArray(c.adventure.places))c.adventure.places=[];if(typeof c.treasures!=='number')c.treasures=0;}
  characters=data.characters;activeId=ids.includes(data.activeId)?data.activeId:ids[0];write('shops',data.shops&&typeof data.shops==='object'?data.shops:{});customRuleTables=Array.isArray(data.customRuleTables)?data.customRuleTables:customRuleTables;write('customRuleTables',customRuleTables);saveCharacters();loadActive();renderRuleLibrary();$('backupStatus').textContent='Sauvegarde restaurée avec succès.';
  }catch(e){$('backupStatus').textContent='Import impossible : fichier invalide ou incompatible.';}
 });
-$('addItem').onclick=()=>{const name=$('itemName').value.trim();if(!name)return;active().inventory.push({name,description:'',category:$('itemCategory').value,origin:$('itemOrigin').value,qty:Math.max(1,Number($('itemQty').value)||1),marketValue:Math.max(0,Number($('itemValue').value)||0),legendary:$('itemLegendary').checked,notes:$('itemNotes').value.trim(),equippedSlot:''});saveCharacters();$('itemName').value='';$('itemQty').value='1';$('itemValue').value='';$('itemLegendary').checked=false;$('itemNotes').value='';renderInventory()};
+$('addItem').onclick=()=>{const name=$('itemName').value.trim();if(!name)return;active().inventory.push({name,description:'',category:$('itemCategory').value,origin:$('itemOrigin').value,qty:Math.max(1,Number($('itemQty').value)||1),marketValue:Math.max(0,Number($('itemValue').value)||0),legendary:$('itemLegendary').checked,description:$('itemDescription').value.trim(),notes:$('itemNotes').value.trim(),equippedSlot:''});saveCharacters();$('itemName').value='';$('itemQty').value='1';$('itemValue').value='';$('itemLegendary').checked=false;$('itemDescription').value='';$('itemNotes').value='';renderInventory()};
+
+$('saveRook').onclick=()=>{active().rook={type:document.querySelector('input[name="rookType"]:checked')?.value||'',name:$('rookName').value.trim(),condition:$('rookCondition').value,description:$('rookDescription').value.trim(),leftArm:$('rookLeftArm').value.trim(),rightArm:$('rookRightArm').value.trim(),components:$('rookComponents').value.trim()};saveCharacters();$('rookSaved').textContent=' · Rook enregistré pour ce personnage.'};
+$('clearRook').onclick=()=>{if(!confirm('Retirer la fiche du Rook actif ? Les objets de l’inventaire ne seront pas supprimés.'))return;active().rook={};saveCharacters();renderRook();$('rookSaved').textContent=' · Fiche du Rook retirée.'};
 $('addCatalogItem').onclick=()=>{const v=$('homebrewCatalog').value;if(v==='')return;const it=catalog[Number(v)];active().inventory.push({name:it[0],category:it[1],origin:'homebrew',qty:1,marketValue:parseInt(it[2],10)||0,notes:'Prix indicatif : '+it[2]+' · Effet à consulter dans le registre maison'});saveCharacters();renderInventory();$('homebrewCatalog').value=''};
 $('saveTreasures').onclick=()=>{active().treasures=Math.max(0,Number($('charTreasures').value)||0);saveCharacters();$('treasureSaved').textContent=' · Trésors enregistrés.'};
 $('addJournal').onclick=()=>{const t=$('journalTitle').value.trim(),v=$('journalText').value.trim();if(!t&&!v)return;active().adventure.journal.push({title:t||'Sans titre',text:v,date:new Date().toISOString()});saveCharacters();$('journalTitle').value='';$('journalText').value='';renderJournal()};
@@ -675,6 +751,7 @@ function showArchivisteProposal(bubble, proposal) {
     inventory_remove: 'Retirer un objet de l’inventaire',
     inventory_update: 'Mettre à jour un objet',
     equipment_equip: 'Équiper un objet',
+    rook_set: 'Mettre à jour le Rook actif',
     equipment_unequip: 'Déséquiper un objet'
   };
   heading.textContent = '✧ Proposition de l’Archiviste — ' + (labels[proposal.type] || 'Action');
@@ -684,6 +761,8 @@ function showArchivisteProposal(bubble, proposal) {
     details.textContent = `${proposal.itemName} · Quantité à retirer : ${Number(proposal.qty) === 0 ? 'tout le stock' : proposal.qty}`;
   } else if (proposal.type === 'inventory_update') {
     details.textContent = `${proposal.itemName} · Modifications proposées : ${Object.entries(proposal.changes || {}).filter(([,v])=>v!=='' && v!==null && v!==undefined).map(([k,v])=>`${k} : ${v}`).join(' ; ') || 'aucune'}`;
+  } else if(proposal.type === 'rook_set') {
+    details.textContent = `${proposal.rookType||'Type non précisé'} · ${proposal.name||'Rook sans nom'} · ${proposal.description||''}`;
   } else {
     details.textContent = `${proposal.itemName || ''}${proposal.slot ? ' · Emplacement : ' + proposal.slot : ''}`;
   }
@@ -713,13 +792,15 @@ function showArchivisteProposal(bubble, proposal) {
     } else if (proposal.type === 'equipment_equip') {
       const found = findInventoryItemByName(proposal.itemName);
       if (!found) { alert('Je ne trouve pas un objet unique portant exactement ce nom dans cet inventaire. Rien n’a été modifié.'); return; }
-      found.item.equippedSlot = String(proposal.slot || found.item.category || 'Équipement').slice(0,60);
+      const slotAliases = {'Tête':'head','Corps':'body','Bras':'arms','Jambes':'legs','Pieds':'feet','Main gauche':'left_hand','Main droite':'right_hand','Bouclier':'shield','Anneau 1':'ring_1','Anneau 2':'ring_2','Amulette':'amulet','Objet d’exploration':'exploration','Bras gauche du Rook':'rook_arm_left','Bras droit du Rook':'rook_arm_right'}; const requestedSlot=String(proposal.slot||''); const slotKey=slotAliases[requestedSlot]||requestedSlot; if(!EQUIPMENT_SLOTS.some(s=>s[0]===slotKey)){alert('Emplacement inconnu. Rien n’a été modifié.');return;} active().inventory.forEach((other,j)=>{if(j!==found.index&&other.equippedSlot===slotKey)other.equippedSlot='';}); found.item.equippedSlot=slotKey;
+    } else if (proposal.type === 'rook_set') {
+      active().rook={type:proposal.rookType||'',name:String(proposal.name||''),condition:String(proposal.condition||''),description:String(proposal.description||''),leftArm:String(proposal.leftArm||''),rightArm:String(proposal.rightArm||''),components:String(proposal.components||'')}; renderRook();
     } else if (proposal.type === 'equipment_unequip') {
       const found = findInventoryItemByName(proposal.itemName);
       if (!found) { alert('Je ne trouve pas un objet unique portant exactement ce nom dans cet inventaire. Rien n’a été modifié.'); return; }
       found.item.equippedSlot = '';
     }
-    saveCharacters(); renderInventory();
+    saveCharacters(); renderInventory(); renderRook();
     heading.textContent = '✓ Action enregistrée dans le personnage actif';
     details.textContent = 'L’inventaire a été mis à jour et sauvegardé sur cet appareil.';
     actions.remove();
@@ -750,6 +831,7 @@ const characterContext = {
   },
   inventory: currentCharacter.inventory.map(item => ({...item})),
   equipment: currentCharacter.inventory.filter(item => item.equippedSlot).map(item => ({name:item.name, slot:item.equippedSlot})),
+  rook: currentCharacter.rook || {},
   treasures: currentCharacter.treasures,
   adventure: currentCharacter.adventure
 };
