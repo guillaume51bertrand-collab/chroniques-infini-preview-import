@@ -229,7 +229,7 @@ const blankInventory=()=>[];
 let characters=read('characters',null),activeId=read('activeCharacterId',null);
 if(!characters){const old=read('character',{});const id='adventurer-'+Date.now();characters={[id]:{id,name:old.charName||'Mon premier aventurier',sheet:old,inventory:[],treasures:0,adventure:{journal:read('journal',[]),places:read('places',[]),narration:read('narration','')}}};activeId=id;write('characters',characters);write('activeCharacterId',activeId)}
 if(!activeId||!characters[activeId])activeId=Object.keys(characters)[0];
-function active(){const c=characters[activeId];if(!c.inventory)c.inventory=[];if(!c.rook)c.rook={};if(typeof c.treasures!=='number')c.treasures=0;if(!c.adventure)c.adventure=blankAdventure();if(!c.sheet)c.sheet={};return c}
+function active(){const c=characters[activeId];if(!c.inventory)c.inventory=[];if(!c.rook)c.rook={};if(typeof c.treasures!=='number')c.treasures=0;if(!c.adventure)c.adventure=blankAdventure();if(!c.sheet)c.sheet={};if(!c.campaignMemory)c.campaignMemory={memories:[],updatedAt:null};return c}
 function saveCharacters(){write('characters',characters);write('activeCharacterId',activeId)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function tab(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'})}
@@ -383,7 +383,7 @@ $('resolveSecondBargain').onclick=()=>{if(!pendingBargain)return;pendingBargain=
 
 $('saveChar').onclick=()=>{const c=active();c.sheet=readSheet();c.name=c.sheet.charName.trim()||'Sans nom';saveCharacters();renderCharacterSelect();$('charSaved').textContent=' · Fiche enregistrée sur cet appareil.'};
 $('characterSelect').onchange=()=>{active().sheet=readSheet();saveCharacters();activeId=$('characterSelect').value;saveCharacters();loadActive()};
-$('newCharacter').onclick=()=>{active().sheet=readSheet();saveCharacters();const name=prompt('Nom de ce nouvel aventurier :','Nouvel aventurier');if(name===null)return;const id='adventurer-'+Date.now();characters[id]={id,name:name.trim()||'Nouvel aventurier',sheet:{charName:name.trim(),charClass:'',charLook:'',charCalling:'',charNature:'',charExplore:'',charCombat:'',charNotes:'',charWeapon:'',charClassFeature:'',charCallingDraw:'',charNatureDraw:''},inventory:[],treasures:0,adventure:blankAdventure()};activeId=id;saveCharacters();loadActive();tab('personnage')};
+$('newCharacter').onclick=()=>{active().sheet=readSheet();saveCharacters();const name=prompt('Nom de ce nouvel aventurier :','Nouvel aventurier');if(name===null)return;const id='adventurer-'+Date.now();characters[id]={id,name:name.trim()||'Nouvel aventurier',sheet:{charName:name.trim(),charClass:'',charLook:'',charCalling:'',charNature:'',charExplore:'',charCombat:'',charNotes:'',charWeapon:'',charClassFeature:'',charCallingDraw:'',charNatureDraw:''},inventory:[],treasures:0,adventure:blankAdventure(),campaignMemory:{memories:[],updatedAt:null}};activeId=id;saveCharacters();loadActive();tab('personnage')};
 $('deleteCharacter').onclick=()=>{if(Object.keys(characters).length<2)return;const c=active();if(!confirm(`Supprimer définitivement la fiche de « ${c.name} » et son aventure ?`))return;if(!confirm('Dernière confirmation : cette suppression est définitive sur cet appareil. Continuer ?'))return;delete characters[activeId];activeId=Object.keys(characters)[0];saveCharacters();loadActive()};
 function exportBackup(){
  const payload={app:"Les Chroniques de l'Infini",version:"0.9",exportedAt:new Date().toISOString(),activeId,characters,shops:read('shops',{}),customRuleTables};
@@ -396,7 +396,7 @@ $('importBackup').addEventListener('click',async()=>{
  const file=$('importBackupFile').files[0];if(!file){$('backupStatus').textContent='Choisis d’abord un fichier JSON.';return;}
  if(!confirm('Importer cette sauvegarde remplacera les données locales actuelles. Continuer ?'))return;
  try{const data=JSON.parse(await file.text());if(!data||data.app!=="Les Chroniques de l'Infini"||!data.characters||typeof data.characters!=='object'||!Object.keys(data.characters).length)throw new Error('Fichier non reconnu');
- const ids=Object.keys(data.characters);for(const id of ids){const c=data.characters[id];if(!c||typeof c!=='object')throw new Error('Personnage invalide');if(!c.sheet)c.sheet={};if(!Array.isArray(c.inventory))c.inventory=[];if(!c.rook||typeof c.rook!=='object')c.rook={};c.inventory.forEach(it=>{if(!('equippedSlot' in it))it.equippedSlot='';if(!('description' in it))it.description='';});if(!c.adventure||typeof c.adventure!=='object')c.adventure=blankAdventure();if(!Array.isArray(c.adventure.journal))c.adventure.journal=[];if(!Array.isArray(c.adventure.places))c.adventure.places=[];if(typeof c.treasures!=='number')c.treasures=0;}
+ const ids=Object.keys(data.characters);for(const id of ids){const c=data.characters[id];if(!c||typeof c!=='object')throw new Error('Personnage invalide');if(!c.sheet)c.sheet={};if(!Array.isArray(c.inventory))c.inventory=[];if(!c.rook||typeof c.rook!=='object')c.rook={};c.inventory.forEach(it=>{if(!('equippedSlot' in it))it.equippedSlot='';if(!('description' in it))it.description='';});if(!c.adventure||typeof c.adventure!=='object')c.adventure=blankAdventure();if(!c.campaignMemory||!Array.isArray(c.campaignMemory.memories))c.campaignMemory={memories:[],updatedAt:null};if(!Array.isArray(c.adventure.journal))c.adventure.journal=[];if(!Array.isArray(c.adventure.places))c.adventure.places=[];if(typeof c.treasures!=='number')c.treasures=0;}
  characters=data.characters;activeId=ids.includes(data.activeId)?data.activeId:ids[0];write('shops',data.shops&&typeof data.shops==='object'?data.shops:{});customRuleTables=Array.isArray(data.customRuleTables)?data.customRuleTables:customRuleTables;write('customRuleTables',customRuleTables);saveCharacters();loadActive();renderRuleLibrary();$('backupStatus').textContent='Sauvegarde restaurée avec succès.';
  }catch(e){$('backupStatus').textContent='Import impossible : fichier invalide ou incompatible.';}
 });
@@ -406,11 +406,11 @@ $('saveRook').onclick=()=>{active().rook={type:document.querySelector('input[nam
 $('clearRook').onclick=()=>{if(!confirm('Retirer la fiche du Rook actif ? Les objets de l’inventaire ne seront pas supprimés.'))return;active().rook={};saveCharacters();renderRook();$('rookSaved').textContent=' · Fiche du Rook retirée.'};
 $('addCatalogItem').onclick=()=>{const v=$('homebrewCatalog').value;if(v==='')return;const it=catalog[Number(v)];active().inventory.push({name:it[0],category:it[1],origin:'homebrew',qty:1,marketValue:parseInt(it[2],10)||0,notes:'Prix indicatif : '+it[2]+' · Effet à consulter dans le registre maison'});saveCharacters();renderInventory();$('homebrewCatalog').value=''};
 $('saveTreasures').onclick=()=>{active().treasures=Math.max(0,Number($('charTreasures').value)||0);saveCharacters();$('treasureSaved').textContent=' · Trésors enregistrés.'};
-$('addJournal').onclick=()=>{const t=$('journalTitle').value.trim(),v=$('journalText').value.trim();if(!t&&!v)return;active().adventure.journal.push({title:t||'Sans titre',text:v,date:new Date().toISOString()});saveCharacters();$('journalTitle').value='';$('journalText').value='';renderJournal()};
-$('addPlace').onclick=()=>{const n=$('placeName').value.trim(),d=$('placeDesc').value.trim();if(!n)return;active().adventure.places.push({name:n,desc:d});saveCharacters();$('placeName').value='';$('placeDesc').value='';renderPlaces()};
-$('addDraw').onclick=()=>{active().adventure.journal.push({title:'Tirage — '+$('drawType').value+' : '+$('drawResult').value,text:$('drawContext').value,date:new Date().toISOString()});saveCharacters();$('drawResult').value='';$('drawContext').value='';alert('Tirage ajouté à la chronique.')};
-$('saveNarration').onclick=()=>{active().adventure.narration=$('narration').value;saveCharacters();$('narrationSaved').textContent=' · Notes conservées sur cet appareil.'};
-$('resetAdventure').onclick=()=>{const c=active();if(!confirm(`Réinitialiser l'aventure de « ${c.name} » ? Le journal, l'atlas et les notes de narration seront effacés. La fiche du personnage et son inventaire seront conservés.`))return;if(!confirm('CONFIRMATION FINALE : effacer définitivement les données de cette aventure ?'))return;c.adventure=blankAdventure();saveCharacters();$('journalTitle').value='';$('journalText').value='';$('placeName').value='';$('placeDesc').value='';$('narration').value='';$('drawResult').value='';$('drawContext').value='';renderJournal();renderPlaces();$('resetStatus').textContent=' · Aventure réinitialisée. La fiche et l’inventaire sont conservés.'};
+$('addJournal').onclick=()=>{const t=$('journalTitle').value.trim(),v=$('journalText').value.trim();if(!t&&!v)return;active().adventure.journal.push({title:t||'Sans titre',text:v,date:new Date().toISOString()});saveCharacters();syncCampaignArchive(active());$('journalTitle').value='';$('journalText').value='';renderJournal()};
+$('addPlace').onclick=()=>{const n=$('placeName').value.trim(),d=$('placeDesc').value.trim();if(!n)return;active().adventure.places.push({name:n,desc:d});saveCharacters();syncCampaignArchive(active());$('placeName').value='';$('placeDesc').value='';renderPlaces()};
+$('addDraw').onclick=()=>{active().adventure.journal.push({title:'Tirage — '+$('drawType').value+' : '+$('drawResult').value,text:$('drawContext').value,date:new Date().toISOString()});saveCharacters();syncCampaignArchive(active());$('drawResult').value='';$('drawContext').value='';alert('Tirage ajouté à la chronique.')};
+$('saveNarration').onclick=()=>{active().adventure.narration=$('narration').value;saveCharacters();syncCampaignArchive(active());$('narrationSaved').textContent=' · Notes conservées.'};
+$('resetAdventure').onclick=()=>{const c=active();if(!confirm(`Réinitialiser l'aventure de « ${c.name} » ? Le journal, l'atlas et les notes de narration seront effacés. La fiche du personnage et son inventaire seront conservés.`))return;if(!confirm('CONFIRMATION FINALE : effacer définitivement les données de cette aventure ?'))return;c.adventure=blankAdventure();saveCharacters();syncCampaignArchive(c);$('journalTitle').value='';$('journalText').value='';$('placeName').value='';$('placeDesc').value='';$('narration').value='';$('drawResult').value='';$('drawContext').value='';renderJournal();renderPlaces();$('resetStatus').textContent=' · Aventure réinitialisée. La fiche et l’inventaire sont conservés.'};
 
 renderRuleLibrary();
 loadActive();
@@ -473,7 +473,122 @@ $('removeCharacterPortrait').addEventListener('click',()=>{
 });
 // Dialogue de l'Archiviste — l'API key reste côté Worker Cloudflare.
 const ARCHIVISTE_API = 'https://archiviste-infini-test.guillaume51-bertrand.workers.dev/api/chat';
+const CAMPAIGN_API = 'https://archiviste-infini-test.guillaume51-bertrand.workers.dev/api/campaign';
 const archivisteHistory = [];
+function ensureCampaignMemory(character) {
+  if (!character.campaignMemory || !Array.isArray(character.campaignMemory.memories)) {
+    character.campaignMemory = { memories: [], updatedAt: null };
+  }
+  return character.campaignMemory;
+}
+function campaignToken() {
+  const field = $('imageSessionToken');
+  return field ? field.value.trim() : '';
+}
+async function loadCampaignMemory(character) {
+  const token = campaignToken();
+  ensureCampaignMemory(character);
+  if (!token) return character.campaignMemory;
+  const response = await fetch(`${CAMPAIGN_API}/${encodeURIComponent(character.id)}`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (!response.ok) throw new Error(response.status === 401 ? 'Jeton de session refusé.' : `Lecture mémoire impossible (${response.status}).`);
+  const data = await response.json();
+  if (data.campaignMemory && Array.isArray(data.campaignMemory.memories)) {
+    const localMemories = ensureCampaignMemory(character).memories;
+    const merged = new Map();
+    for (const entry of data.campaignMemory.memories) if (entry && entry.id) merged.set(entry.id, entry);
+    for (const entry of localMemories) if (entry && entry.id && !merged.has(entry.id)) merged.set(entry.id, entry);
+    character.campaignMemory = { ...data.campaignMemory, memories: Array.from(merged.values()) };
+    const remoteAdventure = data.campaignMemory.adventure;
+    if (remoteAdventure && typeof remoteAdventure === 'object') {
+      const localAdventure = character.adventure || blankAdventure();
+      const mergeEntries = (remoteItems, localItems, keyFn) => {
+        const map = new Map();
+        for (const item of (Array.isArray(remoteItems) ? remoteItems : [])) map.set(keyFn(item), item);
+        for (const item of (Array.isArray(localItems) ? localItems : [])) map.set(keyFn(item), item);
+        return Array.from(map.values());
+      };
+      character.adventure = {
+        journal: mergeEntries(remoteAdventure.journal, localAdventure.journal, x => `${x.date || ''}|${x.title || ''}|${x.text || ''}`),
+        places: mergeEntries(remoteAdventure.places, localAdventure.places, x => `${x.name || ''}|${x.desc || ''}`),
+        narration: localAdventure.narration || remoteAdventure.narration || ''
+      };
+    }
+    saveCharacters();
+    // Les données déjà présentes localement sont fusionnées puis synchronisées.
+    if ((!data.campaignMemory.memories.length && localMemories.length) || (character.adventure && (character.adventure.journal.length || character.adventure.places.length || character.adventure.narration))) {
+      await saveCampaignMemory(character);
+    }
+  } else {
+    await saveCampaignMemory(character);
+  }
+  return ensureCampaignMemory(character);
+}
+async function saveCampaignMemory(character) {
+  const memory = ensureCampaignMemory(character);
+  memory.updatedAt = new Date().toISOString();
+  saveCharacters();
+  const token = campaignToken();
+  if (!token) return false;
+  const response = await fetch(`${CAMPAIGN_API}/${encodeURIComponent(character.id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ ...memory, adventure: character.adventure })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.success) throw new Error(data.error || `Enregistrement mémoire impossible (${response.status}).`);
+  character.campaignMemory = data.campaignMemory;
+  saveCharacters();
+  return true;
+}
+function syncCampaignArchive(character) {
+  saveCampaignMemory(character).then(() => {
+    archivisteStatus.textContent = 'Chronique synchronisée dans les archives en ligne.';
+  }).catch(error => {
+    archivisteStatus.textContent = 'Sauvegarde locale effectuée ; synchronisation en attente : ' + error.message;
+  });
+}
+function showMemoryProposal(bubble, proposal, characterId) {
+  if (!proposal || !proposal.title || !proposal.detail) return;
+  const card = document.createElement('div');
+  card.className = 'archiviste-proposal';
+  const heading = document.createElement('strong');
+  heading.textContent = '✧ Proposition de souvenir — ' + proposal.title;
+  const details = document.createElement('p');
+  details.textContent = proposal.detail;
+  const actions = document.createElement('div');
+  actions.className = 'row';
+  const confirmButton = document.createElement('button');
+  confirmButton.className = 'btn';
+  confirmButton.textContent = 'Confirmer ce souvenir';
+  const cancelButton = document.createElement('button');
+  cancelButton.className = 'btn secondary';
+  cancelButton.textContent = 'Ne pas conserver';
+  confirmButton.addEventListener('click', async () => {
+    if (activeId !== characterId) { details.textContent = 'Le personnage actif a changé. Aucune donnée n’a été modifiée.'; actions.remove(); return; }
+    confirmButton.disabled = true;
+    try {
+      const character = active();
+      const memory = ensureCampaignMemory(character);
+      const entry = { id: crypto.randomUUID(), category: proposal.category || 'event', title: String(proposal.title).slice(0,160), detail: String(proposal.detail).slice(0,2000), createdAt: new Date().toISOString() };
+      memory.memories.push(entry);
+      const cloudSaved = await saveCampaignMemory(character);
+      details.textContent = cloudSaved ? 'Souvenir confirmé et conservé dans les archives de ce personnage.' : 'Souvenir conservé sur cet appareil. Renseigne le jeton de session pour le synchroniser dans les archives en ligne.';
+      actions.remove();
+      archivisteStatus.textContent = cloudSaved ? 'Mémoire de campagne synchronisée.' : 'Mémoire conservée localement ; synchronisation en attente.';
+    } catch (error) {
+      confirmButton.disabled = false;
+      details.textContent = 'Échec de synchronisation : ' + error.message + ' Le souvenir reste en attente sur cet appareil.';
+      saveCharacters();
+    }
+  });
+  cancelButton.addEventListener('click', () => { details.textContent = 'Proposition refusée. Aucun souvenir n’a été ajouté.'; actions.remove(); });
+  actions.append(confirmButton, cancelButton);
+  card.append(heading, details, actions);
+  bubble.appendChild(card);
+}
+
 const archivisteMessages = $('archivisteMessages');
 const archivisteForm = $('archivisteForm');
 const archivisteInput = $('archivisteInput');
@@ -842,6 +957,16 @@ const characterContext = {
   archivisteStatus.textContent = "L'Archiviste réfléchit…";
   setArchivisteMood('reflexion');
   try {
+    // Recharge les souvenirs du personnage actif avant chaque échange pour éviter les mélanges.
+    const campaignCharacter = active();
+    try {
+      await loadCampaignMemory(campaignCharacter);
+    } catch (memoryError) {
+      archivisteStatus.textContent = 'Archives en ligne inaccessibles : utilisation de la mémoire locale.';
+    }
+    if (activeId !== campaignCharacter.id) throw new Error('Le personnage actif a changé. Relance ton message.');
+    characterContext.campaignMemory = ensureCampaignMemory(campaignCharacter);
+    characterContext.adventure = campaignCharacter.adventure;
     const response = await fetch(ARCHIVISTE_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -857,6 +982,7 @@ const characterContext = {
     }
     const replyBubble = addArchivisteMessage(data.reply, 'assistant');
     if (data.proposal) showArchivisteProposal(replyBubble, data.proposal);
+    if (data.memoryProposal) showMemoryProposal(replyBubble, data.memoryProposal, currentCharacter.id);
     if (archivisteAutoRead) speakArchiviste(data.reply);
     if (data.illustration) generateArchivisteIllustration(replyBubble, data.illustration);
     setArchivisteMood(detectArchivisteMood(message, data.reply));
