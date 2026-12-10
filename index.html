@@ -24,6 +24,31 @@
 .atlas-symbol-group{margin:12px 0 5px;color:var(--gold);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
 .atlas-place small{display:inline-block}
 
+
+/* V7 — bibliothèque visuelle illustrée : encre, lavis, hachures et volumes */
+.atlas-stack svg.atlas-illustration{overflow:visible;filter:drop-shadow(0 2px 1px rgba(45,31,17,.42)) drop-shadow(0 0 1px rgba(255,244,215,.55));}
+.atlas-illustration .atlas-ground{fill:none;stroke:var(--wash,#b8a17b);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:.82}
+.atlas-illustration .atlas-ink{fill:none;stroke:var(--ink,#554331);stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round}
+.atlas-illustration .atlas-detail{fill:none;stroke:var(--detail,#ead6a9);stroke-width:.62;stroke-linecap:round;stroke-linejoin:round;opacity:.88}
+.atlas-illustration .atlas-shadow{fill:var(--shadow,#554331);opacity:.2;stroke:none}
+.atlas-illustration.atlas-vegetation{--ink:#294b36;--detail:#b4c18a;--shadow:#1e3528;--wash:#799568}
+.atlas-illustration.atlas-water{--ink:#285e78;--detail:#d7e8dc;--shadow:#326d83;--wash:#78aebe}
+.atlas-illustration.atlas-infrastructure{--ink:#63452e;--detail:#e5c99a;--shadow:#39291f;--wash:#b38b5d}
+.atlas-illustration.atlas-structure{--ink:#59402f;--detail:#e8c99a;--shadow:#35251d;--wash:#c09a6b}
+.atlas-illustration.atlas-relief{--ink:#625744;--detail:#e9dfc5;--shadow:#514936;--wash:#b9ad91}
+.atlas-illustration.atlas-colostle{--ink:#4e405f;--detail:#e3c994;--shadow:#342c40;--wash:#9581a7}
+.atlas-illustration.atlas-other{--ink:#5c4a36;--detail:#ead7b3;--shadow:#3d3023;--wash:#b8a17b}
+.atlas-symbol-item{min-height:54px;background:linear-gradient(145deg,#292117,#17130f)}
+.atlas-symbol-item svg{width:42px;height:42px;flex-basis:42px;filter:drop-shadow(0 1px 1px #080604)}
+.atlas-symbol-item .atlas-illustration .atlas-ground{opacity:.7}
+.atlas-cell.has-forest{background:radial-gradient(ellipse at 50% 55%,rgba(81,116,69,.20),transparent 72%),rgba(106,128,76,.06)}
+.atlas-cell.has-water{background:radial-gradient(ellipse at 50% 50%,rgba(70,143,169,.25),transparent 75%),rgba(72,127,150,.07)}
+.atlas-cell.has-mountain{background:radial-gradient(ellipse at 50% 55%,rgba(130,117,91,.18),transparent 75%)}
+.atlas-cell.has-ruins,.atlas-cell.has-settlement{background:radial-gradient(ellipse at 50% 55%,rgba(155,111,68,.16),transparent 75%)}
+.atlas-stack .atlas-place-symbol{z-index:6!important}
+.atlas-stack .atlas-network-symbol.river{z-index:2!important}
+.atlas-stack .atlas-network-symbol.road{z-index:4!important}
+
 </style>
 <style>
 .archiviste-portrait-frame{width:150px;height:190px;flex-shrink:0;border-radius:12px;background:radial-gradient(ellipse at 50% 35%,#59432d,#171310 65%);overflow:hidden;border:1px solid #80613d;box-shadow:0 0 22px #0008}
@@ -352,9 +377,37 @@ const ATLAS_SYMBOLS = {
   sealed_door:{label:'Porte / seuil',group:'Colostle',terrain:'other',art:'<path d="M7 29V4h18v25zM11 29V8h10v21M18 18h1"/>'},
   wall:{label:'Mur colossal',group:'Colostle',terrain:'other',art:'<path d="M2 7h28v20H2zM2 14h28M2 21h28M9 7v7m14 0v7M9 21v6"/>'},
   sea_tower:{label:'Tour émergée',group:'Colostle',terrain:'water',art:'<path d="M8 18V7l3-4h10l3 4v11M5 18h22M3 23q5-4 10 0t10 0 7 0M3 29q5-4 10 0t10 0 7 0"/>'},
-  within_gate:{label:'Seuil de The Within',group:'Colostle',terrain:'other',art:'<path d="M4 29V4h24v25M9 29V9h14v20M12 18q4-8 8 0t-8 0"/>'}
+  within_gate:{label:'Seuil de The Within',group:'Colostle',terrain:'other',art:'<path d="M4 29V4h24v25M9 29V9h14v20M12 18q4-8 8 0t-8 0"/>'},
+
+  tree_oak:{label:'Chêne ancien',group:'Végétation',terrain:'forest',art:'<path d="M16 13v17m-4-1 4-4 4 4"/><path d="M16 4q-5-4-8 2-7 0-5 8 0 6 8 5 2 5 8 1 7 3 9-4 5-7-2-10-2-7-8-5z"/><path d="M7 11q4-5 8-2m-5 8q5-4 9-1m1-8q4 1 5 5"/>'},
+  tree_dead:{label:'Arbre mort',group:'Végétation',terrain:'forest',art:'<path d="M16 29V9m0 7L8 9 5 4m11 10 7-7 4-5M9 10l-4 1m18-4 4 2M16 18l-6 4-4-1m10-2 6 5 4-1"/>'},
+  grove_pines:{label:'Bosquet de pins',group:'Végétation',terrain:'forest',art:'<path d="M7 5 2 15h4l-3 5h8l-3-5h4zM23 2l-7 13h4l-4 6h13l-4-6h4zM15 12 9 22h4l-3 5h10l-3-5h4zM7 20v9m16-8v8m-8-2v3"/>'},
+  grove_autumn:{label:'Bosquet automnal',group:'Végétation',terrain:'forest',art:'<path d="M7 7q-7 4-3 11 4 5 9 0 4-7-2-11-2-3-4 0zm16-4q-7 4-3 12 5 6 10 0 3-8-4-12-2-2-3 0zM15 14q-7 4-3 11 5 5 10 0 3-7-4-11-2-2-3 0zM7 18v11m16-10v10m-8-3v5"/>'},
+  hedge:{label:'Haie',group:'Végétation',terrain:'forest',art:'<path d="M2 23q-2-8 5-9 1-8 8-5 5-6 9 1 7-1 6 8l-2 7H4zM5 22q4-4 7 0m3-7q4-4 7 0m1 8q3-4 6-1"/>'},
+  reeds:{label:'Roseaux',group:'Végétation',terrain:'water',art:'<path d="M5 29 7 8m4 21L10 3m7 26 2-19m4 19 1-14m4 14 1-21M4 13l3-5 3 5m-2-4 2-6 3 6m5 5 2-6 2 6m3 1 2-7 2 7"/>'},
+  stream_bend:{label:'Rivière — méandre',group:'Eaux',terrain:'water',art:'<path d="M5 1q17 4 7 12T12 29M23 1q-15 6-5 13t-1 15"/><path d="M8 5q5 3 8 1m-4 17q5-3 8 1"/>'},
+  stream_fork:{label:'Rivière — confluence',group:'Eaux',terrain:'water',art:'<path d="M5 1q7 8 11 15t11 15M27 1q-7 8-11 15M16 16v15"/>'},
+  stream_mouth:{label:'Rivière — embouchure',group:'Eaux',terrain:'water',art:'<path d="M15 1q4 8 0 14t-1 15M8 1q-2 8 4 14t-4 15M22 1q8 8 1 15t5 14M3 25q5-4 10 0t10 0 7 0"/>'},
+  pond:{label:'Étang',group:'Eaux',terrain:'water',art:'<path d="M5 8q8-7 19-2 9 6 2 16-8 9-20 3Q-2 19 5 8zM7 13q7-4 16 0m-15 6q8-3 15 0"/>'},
+  ford:{label:'Gué',group:'Eaux',terrain:'water',art:'<path d="M1 8q5-4 10 0t10 0 10 0M1 24q5-4 10 0t10 0 10 0M7 12l4 8m7-8 4 8"/>'},
+  stone_house:{label:'Maison de pierre',group:'Constructions',terrain:'settlement',art:'<path d="M4 14 16 4l12 10v15H4zM2 14h28M9 18h5v6H9zm10 0h5v6h-5zM13 29v-7h6v7"/>'},
+  manor:{label:'Manoir',group:'Constructions',terrain:'settlement',art:'<path d="M3 13 16 4l13 9v17H3zM1 13h30M7 17h4v5H7zm8 0h4v5h-4zm8 0h4v5h-4zM13 30v-8h6v8M6 9l2-4h5l2 4m4 0 2-4h5l2 4"/>'},
+  watchtower:{label:'Tour de guet',group:'Constructions',terrain:'ruins',art:'<path d="M9 29V10l3-5h8l3 5v19zM6 10h20M12 5V2h8v3M12 14h8v6h-8zM14 29v-7h4v7"/>'},
+  windmill:{label:'Moulin',group:'Constructions',terrain:'settlement',art:'<path d="M11 29V14h10v15M8 14h16M16 14V4m0 0L7 9m9-5 9 5m-9-5-1 10m1-10 1 10M13 29h6"/>'},
+  lighthouse:{label:'Phare',group:'Constructions',terrain:'water',art:'<path d="M10 29 13 8h6l3 21zM11 8h10l-2-5h-6zM9 13h14M14 12V8m4 4V8M5 4l7 3m15-3-7 3"/>'},
+  gatehouse:{label:'Porte fortifiée',group:'Constructions',terrain:'settlement',art:'<path d="M2 29V8h8V4h5v25M17 29V4h5v4h8v21zM2 12h13m2 0h13M9 29V18q0-5 4-5t4 5v11"/>'},
+  stone_arch:{label:'Arche de pierre',group:'Infrastructures',terrain:'plain',art:'<path d="M2 28V14q0-12 14-12t14 12v14M7 28V14q0-7 9-7t9 7v14M2 28h28M5 14h4m14 0h4"/>'},
+  bridge_broken:{label:'Pont effondré',group:'Infrastructures',terrain:'plain',art:'<path d="M2 17h8l3-5 5 5h12M5 17v9m22-9v9M2 26h8m12 0h8M4 13l4-5 4 5m9 2 4-6 4 6"/>'},
+  stair_path:{label:'Sentier en escalier',group:'Infrastructures',terrain:'plain',art:'<path d="M4 28h7v-6h6v-6h6v-6h5M4 24h7m0-6h6m0-6h6m0-6h5"/>'},
+  standing_stones:{label:'Pierres dressées',group:'Exploration',terrain:'other',art:'<path d="M4 29 5 8l5-4 4 5 1 20zM18 29l1-17 5-5 5 6v16zM7 12l5 2m9 3 8 1"/>'},
+  obelisk:{label:'Obélisque',group:'Exploration',terrain:'other',art:'<path d="M16 2 23 10 21 27H11L9 10zM9 10h14M11 27h10M16 5v19m-4-11h8"/>'},
+  ruins_wall:{label:'Muraille en ruine',group:'Constructions',terrain:'ruins',art:'<path d="M2 29V12l5-5 4 5 4-8 4 8 4-4 7 5v16zM2 18h8v5H2m11-5h7v5h-7m10-5h7M8 12v5m12-5v5"/>'},
+  rook_gate:{label:'Porte de Rook',group:'Colostle',terrain:'other',art:'<path d="M3 29V8l13-6 13 6v21M8 29V13l8-3 8 3v16M12 29v-8h8v8M3 8l13 7 13-7"/>'},
+  rook_hall:{label:'Grande salle de Rook',group:'Colostle',terrain:'other',art:'<path d="M2 29V7l14-5 14 5v22M6 29V12l10-4 10 4v17M11 29v-8h10v8M2 14h4m20 0h4"/>'},
+  rookling_nest:{label:'Nid de Rooklings',group:'Colostle',terrain:'other',art:'<path d="M3 24q4-9 13-7 9-2 13 7l-4 5H7zM9 19l-2-7 7 4m9 3 2-7-7 4M12 24h2m5 0h2"/>'}
+
 };
-function atlasSvg(id,extra=''){const s=ATLAS_SYMBOLS[id];if(!s)return '';const group=String(s.group||'').toLowerCase();const family=group.includes('végétation')?'vegetation':group.includes('eau')?'water':group.includes('relief')?'relief':group.includes('infrastructure')?'infrastructure':group.includes('structure')?'structure':group.includes('colostle')?'colostle':'other';return `<svg class="atlas-illustration atlas-${family} ${extra}" viewBox="0 0 32 32" role="img" aria-label="${s.label}" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><g>${s.art}</g><g class="atlas-engraving" opacity=".42">${s.art}</g></svg>`}
+function atlasSvg(id,extra=''){const s=ATLAS_SYMBOLS[id];if(!s)return '';const group=String(s.group||'').toLowerCase();const family=group.includes('végétation')?'vegetation':group.includes('eau')?'water':group.includes('relief')?'relief':group.includes('infrastructure')?'infrastructure':group.includes('construction')?'structure':group.includes('colostle')?'colostle':'other';const art=s.art;return `<svg class="atlas-illustration atlas-${family} ${extra}" viewBox="0 0 32 32" role="img" aria-label="${s.label}" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grain-${id}" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 2l1-1m1 2 1-1" stroke="var(--detail)" stroke-width=".35" opacity=".55"/></pattern></defs><g class="atlas-shadow" transform="translate(1 1.2)">${art}</g><g class="atlas-ground">${art}</g><g fill="url(#grain-${id})" stroke="none">${art}</g><g class="atlas-ink">${art}</g><g class="atlas-detail" transform="translate(-.45 -.35)">${art}</g></svg>`}
 function atlasSymbolForTile(tile){if(tile?.symbol&&ATLAS_SYMBOLS[tile.symbol])return tile.symbol;const t=tile?.terrain||'other';return ({forest:'forest',mountain:'mountain',water:'river',ruins:'ruins',settlement:'village',plain:'hill',other:'rook'})[t]||'hill'}
 function atlasRouteCells(route){const x0=Number(route.x)||0,y0=Number(route.y)||0,x1=Number(route.toX)||0,y1=Number(route.toY)||0,dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let err=dx-dy,x=x0,y=y0;const out=[];for(let guard=0;guard<40;guard++){out.push({x,y});if(x===x1&&y===y1)break;const e2=2*err;if(e2>-dy){err-=dy;x+=sx}if(e2<dx){err+=dx;y+=sy}}return out}
 function atlasNetworkSvg(kind,dirs){const c={N:[16,0],E:[32,16],S:[16,32],W:[0,16]},paths=[];dirs.forEach(d=>{const [x,y]=c[d];paths.push(`M16 16L${x} ${y}`)});if(dirs.length===0)paths.push('M16 16L16 2');const stroke=kind==='river'?'#78a9b5':'#c6a878',width=kind==='river'?5:3.2;return `<svg class="atlas-network-symbol ${kind}" viewBox="0 0 32 32" aria-hidden="true"><path d="${paths.join(' ')}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round"/><path d="${paths.join(' ')}" fill="none" stroke="${kind==='river'?'#c5e1e4':'#f0dfc0'}" stroke-width="${kind==='river'?1.1:.8}" stroke-linecap="round" stroke-dasharray="${kind==='river'?'2 3':'1 3'}"/></svg>`}
