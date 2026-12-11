@@ -6,152 +6,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<meta name="atlas-build" content="V13.0-multibiome-cartography-engine"/><title>Les Chroniques de l'Infini</title>
+<meta name="atlas-build" content="V15.0-oblique-depth-renderer"/><title>Les Chroniques de l'Infini — Atlas V15</title>
 <style>
 :root{--bg:#11100e;--panel:#1d1a16;--panel2:#28221b;--gold:#c7a36a;--gold2:#e1c28e;--text:#eee3d1;--muted:#a99b85;--line:#463a2b;--red:#9f6856}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#2b241c 0,#11100e 55%);color:var(--text);font:15px/1.5 Georgia,serif;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{max-width:980px;margin:auto;padding:20px 16px 100px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:10px 0 18px}.brand small{letter-spacing:.25em;color:var(--gold);font:11px Arial,sans-serif}.brand h1{font-size:clamp(23px,5vw,36px);line-height:1.05;margin:5px 0;color:#f1dfbf;letter-spacing:.04em}.sigil{width:48px;height:48px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-size:26px;box-shadow:0 0 24px #c7a36a22}.intro{margin:22px 0 18px;padding:24px 20px;border:1px solid #55432e;border-radius:16px;background:linear-gradient(120deg,#30271e,#171512 70%);position:relative;overflow:hidden}.intro:after{content:'✧';position:absolute;right:24px;top:10px;font-size:90px;color:#c7a36a16}.eyebrow{color:var(--gold);font:11px Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase}.intro h2{font-size:26px;margin:6px 0 8px;color:#f0dfc1}.intro p{max-width:620px;color:#c7b9a2;margin:0}.nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px;scrollbar-width:none}.nav button{white-space:nowrap;border:1px solid var(--line);background:#1b1814;color:var(--muted);border-radius:30px;padding:10px 14px}.nav button.active{background:#463722;color:#f4dfb8;border-color:var(--gold)}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#252019,#191613);border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:12px}.card h3{margin:0 0 12px;color:var(--gold2);font-size:18px}.tile{min-height:116px;display:flex;flex-direction:column;justify-content:space-between}.tile .glyph{font-size:25px;color:var(--gold)}.tile strong{font-size:17px}.tile span{font:12px Arial,sans-serif;color:var(--muted)}label{display:block;color:var(--muted);font:12px Arial,sans-serif;margin:12px 0 5px}input,textarea,select{width:100%;border:1px solid #554735;background:#110f0d;color:var(--text);border-radius:9px;padding:11px;outline:none}textarea{min-height:100px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:1px solid var(--gold);background:linear-gradient(135deg,#59452b,#35291d);color:#f7e6c6;border-radius:9px;padding:11px 15px;margin-top:12px}.btn.secondary{background:#211c16;border-color:var(--line);color:var(--muted)}.muted{color:var(--muted)}.notice{border-left:3px solid var(--gold);background:#282117;padding:12px 14px;color:#d4c3a5;border-radius:0 9px 9px 0;font-size:13px}.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border-top:0}.entry time{display:block;color:var(--gold);font:11px Arial,sans-serif;margin-bottom:4px}.empty{color:#8f826f;font-style:italic;padding:12px 0}.footer{text-align:center;color:#756956;font:11px Arial,sans-serif;margin-top:28px}.table-result{margin-top:12px;padding:14px;border:1px solid #6b5638;border-radius:10px;background:#282117}.table-result strong{color:var(--gold2)}.rule-list{display:grid;gap:8px}.rule-row{padding:10px;border:1px solid var(--line);border-radius:9px;background:#171410}.rule-row small{display:block;color:var(--gold);font:11px Arial,sans-serif;margin-bottom:3px}.pill{display:inline-block;border:1px solid #645037;border-radius:20px;padding:2px 7px;color:var(--gold2);font:10px Arial,sans-serif;margin-right:5px}.wizard-step{border-left:2px solid var(--gold);padding-left:12px;margin:14px 0}.status{display:inline-block;border:1px solid #645037;color:var(--gold2);padding:4px 8px;border-radius:20px;font:10px Arial,sans-serif;letter-spacing:.08em}.hide{display:none!important}button:disabled{cursor:not-allowed;opacity:.45}@media(max-width:540px){.shell{padding:14px 12px 90px}.grid{gap:9px}.card{padding:14px}.intro{padding:20px 16px}.row{grid-template-columns:1fr}}
-
-/* Bibliothèque de symboles vectoriels de l'Atlas */
-.atlas-cell{position:relative;isolation:isolate}
-.atlas-stack{position:absolute;inset:5%;width:90%;height:90%;overflow:visible;pointer-events:none}
-.atlas-stack svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 1px #090806)}
-.atlas-stack .atlas-terrain-symbol{z-index:1;opacity:.92}
-.atlas-stack .atlas-route-symbol{z-index:2;opacity:.95}
-.atlas-stack .atlas-place-symbol{z-index:3}.atlas-stack .atlas-network-symbol{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible}.atlas-stack .atlas-network-symbol.river{z-index:1}.atlas-stack .atlas-network-symbol.road{z-index:2}
-.atlas-cell.origin:after{content:'✧';position:absolute;right:2px;bottom:0;color:#e4c58e;font-size:9px;z-index:4}
-.atlas-symbol-library{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;margin-top:12px}
-.atlas-symbol-item{display:flex;align-items:center;gap:8px;padding:7px;border:1px solid var(--line);border-radius:8px;background:#171410;color:var(--text);font-size:12px}
-.atlas-symbol-item svg{width:30px;height:30px;flex:0 0 30px;color:#e3c28d}
-.atlas-symbol-group{margin:12px 0 5px;color:var(--gold);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
-.atlas-place small{display:inline-block}
-
-
-/* V7 — bibliothèque visuelle illustrée : encre, lavis, hachures et volumes */
-.atlas-stack svg.atlas-illustration{overflow:visible;filter:drop-shadow(0 2px 1px rgba(45,31,17,.42)) drop-shadow(0 0 1px rgba(255,244,215,.55));}
-.atlas-illustration .atlas-ground{fill:none;stroke:var(--wash,#b8a17b);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:.82}
-.atlas-illustration .atlas-ink{fill:none;stroke:var(--ink,#554331);stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round}
-.atlas-illustration .atlas-detail{fill:none;stroke:var(--detail,#ead6a9);stroke-width:.62;stroke-linecap:round;stroke-linejoin:round;opacity:.88}
-.atlas-illustration .atlas-shadow{fill:var(--shadow,#554331);opacity:.2;stroke:none}
-.atlas-illustration.atlas-vegetation{--ink:#294b36;--detail:#b4c18a;--shadow:#1e3528;--wash:#799568}
-.atlas-illustration.atlas-water{--ink:#285e78;--detail:#d7e8dc;--shadow:#326d83;--wash:#78aebe}
-.atlas-illustration.atlas-infrastructure{--ink:#63452e;--detail:#e5c99a;--shadow:#39291f;--wash:#b38b5d}
-.atlas-illustration.atlas-structure{--ink:#59402f;--detail:#e8c99a;--shadow:#35251d;--wash:#c09a6b}
-.atlas-illustration.atlas-relief{--ink:#625744;--detail:#e9dfc5;--shadow:#514936;--wash:#b9ad91}
-.atlas-illustration.atlas-colostle{--ink:#4e405f;--detail:#e3c994;--shadow:#342c40;--wash:#9581a7}
-.atlas-illustration.atlas-other{--ink:#5c4a36;--detail:#ead7b3;--shadow:#3d3023;--wash:#b8a17b}
-.atlas-symbol-item{min-height:54px;background:linear-gradient(145deg,#292117,#17130f)}
-.atlas-symbol-item svg{width:42px;height:42px;flex-basis:42px;filter:drop-shadow(0 1px 1px #080604)}
-.atlas-symbol-item .atlas-illustration .atlas-ground{opacity:.7}
-.atlas-cell.has-forest{background:radial-gradient(ellipse at 50% 55%,rgba(81,116,69,.20),transparent 72%),rgba(106,128,76,.06)}
-.atlas-cell.has-water{background:radial-gradient(ellipse at 50% 50%,rgba(70,143,169,.25),transparent 75%),rgba(72,127,150,.07)}
-.atlas-cell.has-mountain{background:radial-gradient(ellipse at 50% 55%,rgba(130,117,91,.18),transparent 75%)}
-.atlas-cell.has-ruins,.atlas-cell.has-settlement{background:radial-gradient(ellipse at 50% 55%,rgba(155,111,68,.16),transparent 75%)}
-.atlas-stack .atlas-place-symbol{z-index:6!important}
-.atlas-stack .atlas-network-symbol.river{z-index:2!important}
-.atlas-stack .atlas-network-symbol.road{z-index:4!important}
-
-
-/* ATLAS V10.6 — typologie, échelles et intégrité des ressources */
-.atlas-map{touch-action:pan-y;user-select:none;grid-auto-rows:1fr;min-height:320px;}
-.atlas-cell{isolation:isolate;overflow:hidden!important;}
-.atlas-cell.atlas-unknown{background:#c9b68e!important;background-image:radial-gradient(#5b49301b .8px,transparent 1.8px),linear-gradient(135deg,#d9c79d,#bba77e 60%,#cbb88d)!important;}
-.atlas-cell.atlas-region-area{background:linear-gradient(145deg,#b7a982,#9c906c)!important;box-shadow:inset 0 0 0 1px #6b604655,inset 0 0 8px #51442d55!important;}
-.atlas-cell .atlas-v9-stack{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5;}
-.atlas-cell .atlas-v9-image{width:94%;height:94%;object-fit:contain;filter:drop-shadow(0 1px 2px #30241499);pointer-events:none;}
-.atlas-cell .atlas-v9-image.region-image{width:100%;height:100%;object-fit:contain;}
-.atlas-cell .atlas-region-label{position:absolute;left:2px;right:2px;bottom:1px;font:8px Arial,sans-serif;color:#2e2418;background:#eadbb8dd;border:1px solid #6f5a3d;border-radius:3px;padding:1px 2px;z-index:7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.atlas-symbol-library{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));}
-.atlas-v9-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px;border:1px solid #756348;border-radius:7px;background:linear-gradient(145deg,#302719,#17130f);color:#ead9b8;text-align:center;cursor:pointer;min-height:112px;}
-.atlas-v9-card img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 1px 2px #090706);}
-.atlas-v9-card small{font-size:10px;color:#c5b18d;}
-.atlas-v9-card.selected{outline:2px solid #d6b46f;background:#493a25;}
-.atlas-selected-preview{min-height:4px;margin:4px 0 8px;color:#cdb98f;font-size:12px;}
-.atlas-selected-preview img{width:68px;height:68px;object-fit:contain;vertical-align:middle;margin-right:8px;}
-.atlas-region-area.has-forest{background:linear-gradient(135deg,#83916b,#596e50)!important;}
-.atlas-region-area.has-water{background:linear-gradient(135deg,#87aeb2,#527b89)!important;}
-.atlas-region-area.has-mountain{background:linear-gradient(135deg,#c0b9a7,#898577)!important;}
-.atlas-region-area.has-ruins,.atlas-region-area.has-settlement{background:linear-gradient(135deg,#c7a77e,#907153)!important;}
-@media(max-width:540px){.atlas-map{min-height:260px}.atlas-v9-card{min-height:96px}.atlas-v9-card img{width:62px;height:62px}}
-/* ATLAS V11 — surface cartographique continue, sans cellules visibles */
-.atlas-map{display:block!important;position:relative;width:min(100%,1100px)!important;max-width:1100px!important;aspect-ratio:16/10!important;min-height:360px!important;margin:12px auto!important;padding:0!important;overflow:hidden!important;border:2px solid #806b4c!important;border-radius:12px!important;background:#252a31!important;box-shadow:inset 0 0 35px #0008,0 8px 24px #0008!important;touch-action:none!important;cursor:grab!important}
-.atlas-map.is-dragging{cursor:grabbing!important}.atlas-map{overscroll-behavior:contain;-webkit-user-select:none;user-select:none}.atlas-map svg{touch-action:none}
-.atlas-map svg{display:block;width:100%;height:100%;overflow:hidden}
-.atlas-map .atlas-land{fill:#b9b083;stroke:#857b58;stroke-width:2;opacity:.72}
-.atlas-map .atlas-water{fill:#7fa8aa;stroke:#557f87;stroke-width:3}
-.atlas-map .atlas-forest{fill:#657d57;stroke:#435d43;stroke-width:2;opacity:.88}
-.atlas-map .atlas-relief{fill:#aaa18a;stroke:#756b5a;stroke-width:2}
-.atlas-map .atlas-place-hit{cursor:pointer;pointer-events:all}
-.atlas-map .atlas-place-hit:hover .atlas-marker-halo{stroke:#f6d58f;stroke-width:4;opacity:1}
-.atlas-map .atlas-map-label{font: bold 13px Georgia,serif;fill:#33291d;paint-order:stroke;stroke:#e6d5ad;stroke-width:4px;stroke-linejoin:round}
-.atlas-map .atlas-feature-image{pointer-events:none;filter:drop-shadow(0 3px 3px #241b1299)}
-.atlas-map .atlas-region-label{font:italic 18px Georgia,serif;fill:#4c4936;letter-spacing:1px;paint-order:stroke;stroke:#d9c99f;stroke-width:5px}
-.atlas-map .atlas-route{fill:none;stroke:#9b7044;stroke-width:5;stroke-linecap:round;stroke-dasharray:2 2;opacity:.9}
-.atlas-map .atlas-unknown-haze{fill:#5c5145;opacity:.18;filter:url(#atlasSoftBlur)}
-@media(max-width:540px){.atlas-map{min-height:300px!important;aspect-ratio:4/3!important}}
-
-/* ATLAS V12 — direction artistique illustrée, lisibilité prioritaire */
-.atlas-map{background:#d7bd86!important;border:2px solid #8a7049!important;box-shadow:inset 0 0 24px #70522a33,0 12px 30px #0008!important}
-.atlas-map .atlas-region-label{font:italic 18px Georgia,serif;letter-spacing:1.2px;fill:#69502f;opacity:.9;paint-order:stroke;stroke:#ead8ae;stroke-width:5px;stroke-linejoin:round}
-.atlas-map .atlas-route-shadow{fill:none;stroke:#8d6538;stroke-width:11;stroke-linecap:round;opacity:.22}
-.atlas-map .atlas-route{fill:none;stroke:#b58a50;stroke-width:7;stroke-linecap:round;opacity:.85}
-.atlas-map .atlas-route-highlight{fill:none;stroke:#f4dfb1;stroke-width:2;stroke-linecap:round;stroke-dasharray:1 7;opacity:.9}
-.atlas-map .atlas-place-hit{cursor:pointer;outline:none}
-.atlas-map .atlas-place-ground{fill:#4c3922;opacity:.2;filter:blur(4px)}
-.atlas-map .atlas-feature-image{pointer-events:none;filter:drop-shadow(0 4px 3px #3a291b77)}
-.atlas-map .atlas-map-label{font:600 13px Georgia,serif;fill:#382a1b;paint-order:stroke;stroke:#f1dfb8;stroke-width:4px;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #fff4)}
-.atlas-map .atlas-place-hit:hover .atlas-feature-image{filter:drop-shadow(0 5px 5px #24170fcc) brightness(1.08)}
-.atlas-map .atlas-place-hit:hover .atlas-map-label{fill:#1e160e;stroke:#fff0c9;stroke-width:5px}
-.atlas-map .atlas-place-hitbox{fill:transparent;stroke:transparent;pointer-events:all}
-.atlas-map .atlas-place-hit:focus-visible .atlas-place-hitbox{stroke:#fff0c9;stroke-width:2;stroke-dasharray:4 3}
-.atlas-map .atlas-player-marker circle{fill:#f4d18a;stroke:#5a351d;stroke-width:3;filter:drop-shadow(0 2px 3px #24170f99)}
-.atlas-map .atlas-player-marker path{fill:#5a351d}
-@media(max-width:540px){.atlas-map .atlas-map-label{font-size:11px}.atlas-map .atlas-region-label{font-size:15px}}
-
-
-/* ATLAS V12.2 — désert vivant, composition sans collision */
-.atlas-map{background:#d9bd82!important;border:2px solid #8a7049!important;box-shadow:inset 0 0 34px #70522a26,0 12px 30px #0008!important}
-.atlas-map .atlas-region-label{font:italic 18px Georgia,serif;letter-spacing:1.5px;fill:#745633;opacity:.92;paint-order:stroke;stroke:#f0dfb8;stroke-width:5px;stroke-linejoin:round}
-.atlas-map .atlas-biome-title .atlas-region-label{font-size:20px;letter-spacing:2px}
-.atlas-map .atlas-route-shadow{fill:none;stroke:#87633a;stroke-width:8;stroke-linecap:round;opacity:.12}
-.atlas-map .atlas-route{fill:none;stroke:#b58a50;stroke-width:4;stroke-linecap:round;opacity:.62}
-.atlas-map .atlas-route-highlight{fill:none;stroke:#f4dfb1;stroke-width:1.2;stroke-linecap:round;stroke-dasharray:1 6;opacity:.75}
-.atlas-map .atlas-place-hit{cursor:pointer;outline:none}
-.atlas-map .atlas-place-ground{fill:#4c3922;opacity:.22;filter:blur(4px)}
-.atlas-map .atlas-feature-image{pointer-events:none;filter:drop-shadow(0 5px 4px #3a291b80)}
-.atlas-map .atlas-map-label{font:600 13px Georgia,serif;fill:#382a1b;paint-order:stroke;stroke:#f3e5c7;stroke-width:4.5px;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #fff5)}
-.atlas-map .atlas-place-hit:hover .atlas-feature-image{filter:drop-shadow(0 6px 6px #24170fcc) brightness(1.08)}
-.atlas-map .atlas-place-hit:hover .atlas-map-label{fill:#1e160e;stroke:#fff0c9;stroke-width:5px}
-.atlas-map .atlas-place-hitbox{fill:transparent;stroke:transparent;pointer-events:all}
-.atlas-map .atlas-place-hit:focus-visible .atlas-place-hitbox{stroke:#fff0c9;stroke-width:2;stroke-dasharray:4 3}
-.atlas-map .atlas-player-marker circle{fill:#f4d18a;stroke:#5a351d;stroke-width:3;filter:drop-shadow(0 2px 3px #24170f99)}
-.atlas-map .atlas-player-marker path{fill:#5a351d}
-@media(max-width:540px){.atlas-map .atlas-map-label{font-size:11px}.atlas-map .atlas-region-label{font-size:15px}}
-
-
-/* ATLAS V12.3 — véritable fond illustré dédié au Grand Désert */
-.atlas-map{background:#d6ad6d!important;overflow:hidden!important}
-.atlas-map>svg{display:block;width:100%;height:100%;min-height:100%;background:#d6ad6d}
-.atlas-map .atlas-region-boundary,.atlas-map .atlas-region-outline,.atlas-map .atlas-region-ring{display:none!important}
-.atlas-map .atlas-place-hit{isolation:isolate}
-.atlas-map .atlas-map-label{font-size:13px;stroke:#f6e8ca;stroke-width:5px}
-
-
-/* ATLAS V13 — moteur cartographique multicouche et multi-biome */
-.atlas-engine-controls{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:8px 0 12px;padding:9px 12px;border:1px solid #554735;border-radius:9px;background:linear-gradient(120deg,#211c16,#171410);font:12px Arial,sans-serif;color:#d9c49e}
-.atlas-engine-controls strong{color:#e5c58e;letter-spacing:.04em}
-.atlas-engine-controls label{display:flex;align-items:center;gap:5px;margin:0;color:#cbb99b;cursor:pointer}
-.atlas-engine-controls input{width:auto;margin:0;accent-color:#c7a36a}
-.atlas-map{background:#c8bea5!important;overflow:hidden!important}
-.atlas-map>svg{display:block;width:100%;height:100%;background:#c8bea5}
-.atlas-map .atlas-region-label{font:italic 17px Georgia,serif;letter-spacing:1.2px;fill:#51432e;paint-order:stroke;stroke:#e9dfc9;stroke-width:5px;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #fff8)}
-.atlas-map .atlas-map-label{font:600 12px Georgia,serif;fill:#302719;paint-order:stroke;stroke:#f3e8d0;stroke-width:4.5px;stroke-linejoin:round}
-.atlas-map .atlas-feature-image{pointer-events:none;filter:drop-shadow(0 4px 3px #241b1299)}
-.atlas-map .atlas-place-hit{cursor:pointer;outline:none}
-.atlas-map .atlas-place-hitbox{fill:transparent;stroke:transparent;pointer-events:all}
-.atlas-map .atlas-place-hit:focus-visible .atlas-place-hitbox{stroke:#fff0c9;stroke-width:2;stroke-dasharray:4 3}
-.atlas-map .atlas-player-marker circle{fill:#f4d18a;stroke:#5a351d;stroke-width:3;filter:drop-shadow(0 2px 3px #24170f99)}
-.atlas-map .atlas-player-marker path{fill:#5a351d}
-.atlas-map .atlas-cluster{pointer-events:none;filter:drop-shadow(0 2px 3px #21170d88)}
-@media(max-width:540px){.atlas-engine-controls{gap:8px 11px}.atlas-map .atlas-region-label{font-size:14px}.atlas-map .atlas-map-label{font-size:10px}}
 
 </style>
 <style>
@@ -221,83 +78,10 @@
 @media(max-width:540px){.rook-type-grid{grid-template-columns:1fr}}
 
 
-.atlas-legend{display:flex;flex-wrap:wrap;gap:8px 14px;font:11px Arial,sans-serif;color:var(--muted);margin:10px 0}
-.atlas-map{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;background:#0d0c0a;padding:6px;border:1px solid #554735;border-radius:9px;max-width:680px;margin:12px auto;aspect-ratio:1/1}
-.atlas-cell{min-width:0;aspect-ratio:1;border:1px solid #29231b;background:#100f0d;border-radius:2px;display:grid;place-items:center;font:clamp(8px,2vw,15px) Arial,sans-serif;color:#e9d4ad;overflow:hidden}
-.atlas-cell.terrain-plain{background:#65583b}.atlas-cell.terrain-forest{background:#304333}.atlas-cell.terrain-mountain{background:#77736b}.atlas-cell.terrain-water{background:#304c5b}.atlas-cell.terrain-ruins{background:#66513e}.atlas-cell.terrain-settlement{background:#78603b}.atlas-cell.terrain-other{background:#51445d}.atlas-cell.origin{outline:1px dashed #c7a36a;outline-offset:-2px}.atlas-cell .atlas-mark{font-size:clamp(8px,2vw,14px)}
-.atlas-place{border-top:1px solid var(--line);padding:10px 0}.atlas-place small{color:var(--gold);font:11px Arial,sans-serif}
-@media(max-width:540px){.atlas-map{gap:1px;padding:3px}}
 
-/* Atlas illustré : gravure à l'encre, pigments aquarellés et papier ancien */
-.atlas-map{position:relative;isolation:isolate;gap:1px!important;padding:9px!important;max-width:820px!important;background:#17130f!important;border:1px solid #806b4c!important;box-shadow:inset 0 0 35px #080706,0 8px 24px #0008!important}
-.atlas-cell{position:relative!important;overflow:visible!important;border:1px solid #756348!important;border-radius:0!important;background-color:#c8b58c!important;background-image:radial-gradient(ellipse at 22% 25%,#f0dfb322 0 1px,transparent 2px),radial-gradient(ellipse at 76% 68%,#5a452522 0 1px,transparent 2px),linear-gradient(135deg,#d9c79d 0%,#bca77d 48%,#d1bd91 100%)!important;box-shadow:inset 0 0 8px #6d573333!important}
-.atlas-cell.has-forest{background-color:#81906a!important;background-image:radial-gradient(#314c3440 1px,transparent 1.8px),linear-gradient(135deg,#a5a77b,#697e5d 55%,#89916b)!important}
-.atlas-cell.has-water{background-color:#7398a0!important;background-image:repeating-linear-gradient(165deg,transparent 0 5px,#d2e6df55 6px 7px,transparent 8px 13px),linear-gradient(135deg,#8fb5b5,#527d89)!important}
-.atlas-cell.has-mountain{background-color:#aaa49a!important;background-image:repeating-linear-gradient(135deg,transparent 0 6px,#4e4b4650 7px 8px,transparent 9px 14px),linear-gradient(135deg,#c7c0ae,#8e8a82)!important}
-.atlas-cell.has-ruins,.atlas-cell.has-settlement{background-image:radial-gradient(#614b3544 .8px,transparent 1.5px),linear-gradient(135deg,#c8a77c,#98785c)!important}
-.atlas-stack{position:absolute!important;inset:2%!important;width:96%!important;height:96%!important;overflow:visible!important;pointer-events:none!important}
-.atlas-stack svg.atlas-illustration{overflow:visible;filter:drop-shadow(0 1px 1px #21190f99) drop-shadow(0 0 1px #f4e4c1aa);vector-effect:non-scaling-stroke}
-.atlas-stack .atlas-vegetation{color:#31583c;stroke-width:1.9}
-.atlas-stack .atlas-water{color:#286b83;stroke-width:2.1}
-.atlas-stack .atlas-relief{color:#655e58;stroke-width:1.9}
-.atlas-stack .atlas-infrastructure{color:#795536;stroke-width:2.1}
-.atlas-stack .atlas-structure{color:#75472f;stroke-width:1.95}
-.atlas-stack .atlas-colostle{color:#58456e;stroke-width:1.9}
-.atlas-stack .atlas-other{color:#6b5639}
-.atlas-stack .atlas-place-symbol{z-index:5;transform:scale(.88);transform-origin:center;filter:drop-shadow(0 1px 1px #f2dfb8)!important}
-.atlas-stack .atlas-terrain-symbol{z-index:2;opacity:.98}
-.atlas-stack .atlas-network-symbol.river{z-index:1;filter:drop-shadow(0 1px 1px #e4eee0)}
-.atlas-stack .atlas-network-symbol.road{z-index:3}
-.atlas-symbol-item svg.atlas-vegetation{color:#52734a}.atlas-symbol-item svg.atlas-water{color:#548da3}.atlas-symbol-item svg.atlas-infrastructure{color:#a17a4f}.atlas-symbol-item svg.atlas-colostle{color:#8e79a7}
-.atlas-legend{font-size:12px!important;color:#d4c3a5!important}
-@media(max-width:540px){.atlas-map{padding:4px!important}.atlas-stack{inset:0!important;width:100%!important;height:100%!important}}
 
 </style>
-<style>
 
-/* V5 — cartographie plus organique : symboles agrandis, grille discrète, parchemin texturé */
-.atlas-map{
-  gap:0!important;padding:12px!important;max-width:920px!important;
-  background-color:#b9a47b!important;
-  background-image:radial-gradient(ellipse at 18% 22%,#f3e5c322 0 2px,transparent 42%),radial-gradient(ellipse at 78% 72%,#5a442522 0 2px,transparent 48%),linear-gradient(135deg,#d2bf96 0%,#bca77e 48%,#cbb68b 100%)!important;
-  border:2px solid #806b4c!important;box-shadow:inset 0 0 45px #604a2d44,0 8px 24px #0008!important;
-}
-.atlas-cell{
-  border:1px solid #75634866!important;background-color:transparent!important;
-  background-image:radial-gradient(#5b472018 .7px,transparent 1.5px),linear-gradient(135deg,#f1e2bd12,#6f57300b)!important;
-  box-shadow:inset 0 0 5px #6d573311!important;
-}
-.atlas-cell.has-forest{background-color:#78906b55!important;background-image:radial-gradient(#315c3830 1px,transparent 2px),linear-gradient(135deg,#b4bd8b88,#597c5b66)!important}
-.atlas-cell.has-water{background-color:#6e9eae66!important;background-image:repeating-linear-gradient(165deg,transparent 0 7px,#e0f0e055 8px 9px,transparent 10px 16px),linear-gradient(135deg,#9cc8ce77,#4f829466)!important}
-.atlas-cell.has-mountain{background-color:#aaa49a55!important;background-image:repeating-linear-gradient(135deg,transparent 0 7px,#4e4b4630 8px 9px,transparent 10px 16px),linear-gradient(135deg,#d0c8b488,#8e8a8266)!important}
-.atlas-cell.has-ruins,.atlas-cell.has-settlement{background-color:#b58d6455!important;background-image:radial-gradient(#614b3533 .8px,transparent 1.5px),linear-gradient(135deg,#d8bb8b77,#98785c66)!important}
-.atlas-stack{inset:-3%!important;width:106%!important;height:106%!important}
-.atlas-stack svg.atlas-illustration{transform:scale(1.13);transform-origin:center;filter:drop-shadow(0 1px 1px #21190fcc) drop-shadow(0 0 2px #f4e4c1cc)!important}
-.atlas-stack .atlas-place-symbol{transform:scale(1.02)!important}
-.atlas-stack .atlas-network-symbol.river path:first-child{stroke-width:7!important}
-.atlas-stack .atlas-network-symbol.river path:last-child{stroke-width:1.6!important;stroke-dasharray:2 3}
-.atlas-stack .atlas-network-symbol.road path:first-child{stroke-width:3.8!important}
-.atlas-stack .atlas-network-symbol.river{z-index:1;filter:drop-shadow(0 1px 1px #e8f1e8)!important}
-.atlas-stack .atlas-network-symbol.river path:first-child{stroke:#397f9a!important;stroke-width:7!important;stroke-linecap:round!important}
-.atlas-stack .atlas-network-symbol.river path:last-child{stroke:#c6e4e6!important;stroke-width:2!important;stroke-dasharray:3 4!important}
-.atlas-stack .atlas-place-symbol{z-index:5!important}
-@media(max-width:540px){.atlas-map{padding:5px!important}.atlas-stack{inset:-1%!important;width:102%!important;height:102%!important}.atlas-stack svg.atlas-illustration{transform:scale(1.06)}}
-
-
-/* Atlas V10.2 — viewport multi-échelle */
-.atlas-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;margin:12px 0;padding:10px;border:1px solid #80613d;border-radius:10px;background:#1b1712}
-.atlas-levels,.atlas-navtools,.atlas-pan,.atlas-pan span{display:flex;align-items:center;gap:5px}.atlas-toolbar .btn{padding:7px 10px;font-size:12px}.atlas-level.active{background:#9b7545;color:#fff}.atlas-navtools span{font-size:11px;color:var(--gold2);min-width:88px;text-align:center}.atlas-pan{flex-direction:column}.atlas-pan span{gap:5px}
-.atlas-map{display:grid!important;grid-template-columns:repeat(17,minmax(0,1fr))!important;grid-template-rows:repeat(17,minmax(0,1fr))!important;width:min(100%,920px);aspect-ratio:1/1;touch-action:pan-y;user-select:none;overflow:hidden!important;cursor:grab}
-.atlas-map.is-dragging{cursor:grabbing}.atlas-cell{min-width:0!important;min-height:0!important;aspect-ratio:auto!important;overflow:hidden!important;cursor:default}.atlas-cell.atlas-clickable{cursor:pointer;outline:1px solid #9a7748;outline-offset:-2px}.atlas-cell.atlas-clickable:focus,.atlas-cell.atlas-clickable:hover{filter:brightness(1.16);outline:2px solid #e5c28a;z-index:3}.atlas-cell.atlas-region-area{background-image:linear-gradient(135deg,#a88c5a22,#d7bd8055),radial-gradient(#705b3430 .8px,transparent 1.5px)!important;border-color:#9c794c!important}.atlas-cell.atlas-region-area .atlas-region-marker{color:#4b3420;font-weight:bold}.atlas-cell .atlas-stack{pointer-events:none}
-.atlas-cell.atlas-unknown{opacity:.52;filter:saturate(.35)}.atlas-region-marker,.atlas-route-marker{position:absolute;z-index:6;left:2px;top:1px;color:#61452b;font-size:clamp(8px,1.4vw,16px);text-shadow:0 1px 2px #f4e3bf}.atlas-route-marker{left:auto;right:2px;top:auto;bottom:0;color:#7a4b2c}
-@media(max-width:540px){.atlas-toolbar{justify-content:center}.atlas-levels,.atlas-navtools{width:100%;justify-content:center}.atlas-map{padding:3px!important;gap:0!important}.atlas-cell{border-width:.5px!important}}
-
-/* Atlas V10.1 — fondation du monde spatial */
-.atlas-v10-foundation{margin:10px 0;padding:12px;border:1px solid #80613d;border-radius:10px;background:linear-gradient(135deg,#282117,#171410)}
-.atlas-v10-foundation strong{color:var(--gold2)}
-.atlas-world-coordinates{font:12px Arial,sans-serif;color:var(--muted)}
-
-</style>
 <style id="atlas-v11-5-svg-layout-fix">
 /* V11.5 — le moteur SVG continu remplace définitivement l'ancien conteneur en grille */
 .atlas-map{
@@ -326,31 +110,52 @@
   max-height:none!important;
   z-index:1!important;
 }
-</style></head>
+</style>
+<style id="atlas-v15-oblique-renderer">
+/* ATLAS V15 — couche de rendu unifiée : projection oblique, profondeur simulée, style gravé/aquarelle. */
+.atlas-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;margin:12px 0;padding:10px;border:1px solid #80613d;border-radius:10px;background:#1b1712}
+.atlas-levels,.atlas-navtools,.atlas-pan,.atlas-pan span{display:flex;align-items:center;gap:5px}
+.atlas-toolbar .btn{padding:7px 10px;font-size:12px}
+.atlas-level.active{background:#9b7545;color:#fff}
+.atlas-navtools span{font-size:11px;color:var(--gold2);min-width:88px;text-align:center}
+.atlas-pan{flex-direction:column}
+.atlas-v10-foundation{margin:10px 0;padding:12px;border:1px solid #80613d;border-radius:10px;background:linear-gradient(135deg,#282117,#171410)}
+.atlas-v10-foundation strong{color:var(--gold2)}
+.atlas-world-coordinates{font:12px Arial,sans-serif;color:var(--muted)}
+.atlas-legend{display:flex;flex-wrap:wrap;gap:8px 14px;font:12px Arial,sans-serif;color:#d4c3a5;margin:10px 0}
+
+.atlas-map{display:block!important;position:relative!important;width:min(100%,1100px)!important;max-width:1100px!important;aspect-ratio:16/10!important;min-height:360px!important;padding:0!important;overflow:hidden!important;isolation:isolate!important;border:2px solid #806b4c!important;border-radius:12px!important;background:#c8bea5!important;box-shadow:inset 0 0 34px #5b472733,0 12px 30px #0008!important;touch-action:none!important;cursor:grab!important}
+.atlas-map.is-dragging{cursor:grabbing!important}
+.atlas-map>svg{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:hidden!important;background:#c8bea5}
+.atlas-map .atlas-biome-background{opacity:1;filter:saturate(.98) contrast(1.03)}
+.atlas-map .atlas-feature-image{pointer-events:none;filter:drop-shadow(0 5px 4px rgba(48,34,19,.42))}
+.atlas-map .atlas-terrain-image{opacity:.98}
+.atlas-map .atlas-place-hit{cursor:pointer;outline:none}
+.atlas-map .atlas-place-hitbox{fill:transparent;stroke:transparent;pointer-events:all}
+.atlas-map .atlas-place-hit:focus-visible .atlas-place-hitbox{stroke:#fff0c9;stroke-width:2;stroke-dasharray:4 3}
+.atlas-map .atlas-label-bg{fill:#f1e2c4;fill-opacity:.92;stroke:#80613d;stroke-width:.8}
+.atlas-map .atlas-map-label{font:600 11px Georgia,serif;fill:#352719;stroke:none;paint-order:normal}
+.atlas-map .atlas-region-label{font:italic 17px Georgia,serif;letter-spacing:1.2px;fill:#51432e;paint-order:stroke;stroke:#e9dfc9;stroke-width:5px;stroke-linejoin:round}
+.atlas-map .atlas-player-marker circle{fill:#f4d18a;stroke:#5a351d;stroke-width:3;filter:drop-shadow(0 2px 3px #24170f99)}
+.atlas-map .atlas-player-marker path{fill:#5a351d}
+@media(max-width:540px){.atlas-map{min-height:300px!important;aspect-ratio:4/3!important}.atlas-map .atlas-map-label{font-size:10px}.atlas-map .atlas-region-label{font-size:14px}}
+</style>
+</head>
 <body>
-<style>
-/* V8 — bibliothèque illustrée organique */
+<style id="atlas-v9-library-ui">
 .atlas-library-controls{display:grid;grid-template-columns:minmax(160px,1fr) minmax(150px,.65fr) auto;gap:8px;align-items:center;margin:12px 0}
 .atlas-library-controls input,.atlas-library-controls select{margin:0;min-width:0}
-.atlas-symbol-library{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));align-items:stretch}
-.atlas-symbol-group{grid-column:1/-1;margin:16px 0 2px;padding-bottom:5px;border-bottom:1px solid #806b4c;color:#e0bf88}
-.atlas-symbol-item{min-height:70px;padding:8px;background:linear-gradient(145deg,#30271d,#17130f);border-color:#6b563b}
-.atlas-symbol-item span{line-height:1.25}
-.atlas-symbol-item svg{width:48px;height:48px;flex-basis:48px}
-.atlas-stack svg.atlas-illustration{filter:drop-shadow(0 2px 1.2px rgba(34,24,15,.5)) drop-shadow(0 0 1px rgba(255,244,215,.6))}
-.atlas-stack .atlas-place-symbol{z-index:7!important}
-.atlas-stack .atlas-network-symbol.river{z-index:1!important;filter:drop-shadow(0 1px 1px #e4eee0)}
-.atlas-stack .atlas-network-symbol.road{z-index:4!important}
-@media(max-width:540px){.atlas-library-controls{grid-template-columns:1fr}.atlas-symbol-library{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-/* ATLAS V14 — fonds de biomes illustrés et étiquettes sans collision */
-.atlas-map .atlas-biome-background{opacity:1;filter:saturate(.96) contrast(1.02)}
-.atlas-map .atlas-label-bg{fill:#f1e2c4;fill-opacity:.9;stroke:#80613d;stroke-width:.8}
-.atlas-map .atlas-map-label{font:600 11px Georgia,serif;fill:#352719;stroke:none;paint-order:normal}
-.atlas-map .atlas-label-group{pointer-events:none}
-.atlas-map .atlas-place-hitbox{pointer-events:all}
+.atlas-symbol-library{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));align-items:stretch;gap:7px;margin-top:12px}
+.atlas-symbol-group{grid-column:1/-1;margin:16px 0 2px;padding-bottom:5px;border-bottom:1px solid #806b4c;color:#e0bf88;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.atlas-v9-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px;border:1px solid #756348;border-radius:7px;background:linear-gradient(145deg,#302719,#17130f);color:#ead9b8;text-align:center;cursor:pointer;min-height:112px}
+.atlas-v9-card img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 1px 2px #090706)}
+.atlas-v9-card small{font-size:10px;color:#c5b18d}
+.atlas-v9-card.selected{outline:2px solid #d6b46f;background:#493a25}
+.atlas-selected-preview{min-height:4px;margin:4px 0 8px;color:#cdb98f;font-size:12px}
+.atlas-selected-preview img{width:68px;height:68px;object-fit:contain;vertical-align:middle;margin-right:8px}
+@media(max-width:540px){.atlas-library-controls{grid-template-columns:1fr}.atlas-symbol-library{grid-template-columns:repeat(2,minmax(0,1fr))}.atlas-v9-card{min-height:96px}.atlas-v9-card img{width:62px;height:62px}}
 </style>
-<!-- V8 non chargée : les rendus utilisent exclusivement le catalogue graphique V9. -->
+<!-- Atlas V15 : rendu unifié ; catalogue graphique V9 conservé, bibliothèque V8 désactivée. -->
 <main class="shell">
 <header class="top"><div class="brand"><small>UN COMPAGNON POUR COLOSTLE</small><h1>LES CHRONIQUES<br>DE L'INFINI</h1></div><div class="sigil">✧</div></header>
 <section class="intro"><div class="eyebrow">Carnet d'exploration personnel</div><h2>Les mondes attendent.</h2><p>Un espace pour préparer ton aventurier, suivre tes explorations et conserver la mémoire de tes découvertes.</p></section>
@@ -384,7 +189,7 @@
 </section>
 
 <nav class="nav" aria-label="Navigation"><button class="active" data-tab="accueil">⌂ Accueil</button><button data-tab="personnage">♙ Personnage</button><button data-tab="tables">▦ Tables</button><button data-tab="equipement">⚒ Équipement</button><button data-tab="marches">⚖ Marchés</button><button data-tab="explorer">✧ Explorer</button><button data-tab="chronique">▤ Chronique</button><button data-tab="atlas">⌖ Atlas</button><button data-tab="sauvegarde">⬇ Sauvegarde</button></nav>
-<section id="accueil" class="view active"><div class="grid"><div class="card tile" data-go="personnage"><div class="glyph">♙</div><strong>Mon personnage</strong><span>Identité, profil et équipement</span></div><div class="card tile" data-go="tables"><div class="glyph">▦</div><strong>Tables de règles</strong><span>Consulter et gérer les tables</span></div><div class="card tile" data-go="equipement"><div class="glyph">⚒</div><strong>Équipement</strong><span>Inventaire et catalogue maison</span></div><div class="card tile" data-go="explorer"><div class="glyph">✧</div><strong>Explorer</strong><span>Préparer un tirage et ses résultats</span></div><div class="card tile" data-go="chronique"><div class="glyph">▤</div><strong>Ma chronique</strong><span>Garder une trace des aventures</span></div><div class="card tile" data-go="atlas"><div class="glyph">⌖</div><strong>Mon atlas</strong><span>Lieux et découvertes</span></div></div><div class="card"><h3>Application mobile</h3><p class="muted">Installe Les Chroniques de l’Infini sur ton écran d’accueil pour l’ouvrir comme une application.</p><button class="btn" id="installApp" hidden>Installer l’application</button><p class="muted" id="installHelp" aria-live="polite">Sur Android, ouvre cette application dans Chrome puis utilise le menu ⋮ → Installer l’application ou Ajouter à l’écran d’accueil.</p></div><div class="card"><h3>À propos de cette version</h3><span class="status">VERSION 0.9 · PROTOTYPE ATLAS V11.3</span><p class="muted">Cette version ajoute une fiche structurée, un inventaire distinct et le premier catalogue d'objets maison. Les effets détaillés et les procédures officielles seront intégrés après vérification de tes livres et cartes.</p></div></section>
+<section id="accueil" class="view active"><div class="grid"><div class="card tile" data-go="personnage"><div class="glyph">♙</div><strong>Mon personnage</strong><span>Identité, profil et équipement</span></div><div class="card tile" data-go="tables"><div class="glyph">▦</div><strong>Tables de règles</strong><span>Consulter et gérer les tables</span></div><div class="card tile" data-go="equipement"><div class="glyph">⚒</div><strong>Équipement</strong><span>Inventaire et catalogue maison</span></div><div class="card tile" data-go="explorer"><div class="glyph">✧</div><strong>Explorer</strong><span>Préparer un tirage et ses résultats</span></div><div class="card tile" data-go="chronique"><div class="glyph">▤</div><strong>Ma chronique</strong><span>Garder une trace des aventures</span></div><div class="card tile" data-go="atlas"><div class="glyph">⌖</div><strong>Mon atlas</strong><span>Lieux et découvertes</span></div></div><div class="card"><h3>Application mobile</h3><p class="muted">Installe Les Chroniques de l’Infini sur ton écran d’accueil pour l’ouvrir comme une application.</p><button class="btn" id="installApp" hidden>Installer l’application</button><p class="muted" id="installHelp" aria-live="polite">Sur Android, ouvre cette application dans Chrome puis utilise le menu ⋮ → Installer l’application ou Ajouter à l’écran d’accueil.</p></div><div class="card"><h3>À propos de cette version</h3><span class="status">VERSION 0.9 · MOTEUR ATLAS V15</span><p class="muted">Cette version ajoute une fiche structurée, un inventaire distinct et le premier catalogue d'objets maison. Les effets détaillés et les procédures officielles seront intégrés après vérification de tes livres et cartes.</p></div></section>
 <section id="personnage" class="view"><div class="card"><h3>Mes aventuriers</h3><div class="row"><div><label>Personnage actif</label><select id="characterSelect"></select></div><div style="display:flex;align-items:end;gap:8px"><button class="btn" id="newCharacter" style="flex:1">＋ Nouveau</button><button class="btn secondary" id="deleteCharacter">Supprimer</button></div></div><h3 style="margin-top:22px">Création guidée de personnage</h3><div class="notice">Renseigne les étapes ci-dessous. Les scores connus de la classe sont proposés automatiquement ; tu peux les ajuster avant d’enregistrer. Les informations inconnues restent libres, sans génération de règle non vérifiée.</div><div class="wizard-step"><strong>Étape 1 · Identité</strong><p class="muted">Donne un nom et décris l’apparence de ton aventurier.</p></div>
 <label>Nom du personnage</label><input id="charName" placeholder="Le nom de ton aventurier">
 <div><label>Classe</label><select id="charClass"><option value="">Choisir une classe…</option><option>Armed</option><option>Followed</option><option>Helmed</option><option>Mounted</option></select></div>
@@ -492,10 +297,10 @@
 <div class="card"><h3>Restaurer une sauvegarde</h3><label for="importBackupFile">Choisir un fichier de sauvegarde (.json)</label><input id="importBackupFile" type="file" accept=".json,application/json"><button class="btn secondary" id="importBackup">Importer cette sauvegarde…</button><p class="muted">L'import remplacera les données locales actuelles. Fais un export avant si tu souhaites les conserver.</p><span id="backupStatus" class="muted" aria-live="polite"></span></div>
 </section>
 <section id="atlas" class="view">
-<div class="card"><h3>Atlas personnel — terres connues</h3><p class="muted">Cette carte appartient au personnage actif. Les zones inconnues restent voilées ; seuls les lieux et territoires découverts ou confirmés apparaissent.</p><div class="atlas-v10-foundation"><strong>Prototype cartographique V11.6 — test sans parchemin</strong><p class="muted" style="margin:5px 0">Test de diagnostic : fond parchemin retiré pour vérifier la visibilité des éléments cartographiques.</p><div class="atlas-world-coordinates" id="atlasWorldInfo">Référentiel spatial…</div></div><div class="atlas-toolbar" role="group" aria-label="Navigation cartographique"><div class="atlas-levels"><button type="button" class="btn secondary atlas-level" data-atlas-level="continent">Monde</button><button type="button" class="btn secondary atlas-level" data-atlas-level="region">Région</button><button type="button" class="btn atlas-level" data-atlas-level="local">Local</button></div><div class="atlas-navtools"><button type="button" class="btn secondary" id="atlasZoomOut" aria-label="Dézoomer">−</button><span id="atlasZoomLabel">Échelle locale</span><button type="button" class="btn secondary" id="atlasZoomIn" aria-label="Zoomer">+</button><button type="button" class="btn secondary" id="atlasCenter">⌖ Recentrer</button></div><div class="atlas-pan" aria-label="Déplacer la carte"><button type="button" class="btn secondary" data-pan="0,1">↑</button><span><button type="button" class="btn secondary" data-pan="-1,0">←</button><button type="button" class="btn secondary" data-pan="1,0">→</button></span><button type="button" class="btn secondary" data-pan="0,-1">↓</button></div></div><div class="atlas-engine-controls" id="atlasEngineControls" aria-label="Calques cartographiques"><strong>Composition</strong><label><input type="checkbox" data-atlas-layer="biome" checked> Biomes</label><label><input type="checkbox" data-atlas-layer="terrain" checked> Reliefs</label><label><input type="checkbox" data-atlas-layer="routes" checked> Routes & eaux</label><label><input type="checkbox" data-atlas-layer="places" checked> Lieux</label><label><input type="checkbox" data-atlas-layer="interactions" checked> Interactions</label></div><div class="atlas-legend"><span>⬛ Inconnu</span><span>🌲 Végétation</span><span>〰 Eau</span><span>⌂ Construction</span><span>⚒ Infrastructure</span><span>✧ Origine de la grille</span></div><div id="atlasMap" class="atlas-map" aria-label="Carte interactive des terres connues, navigation multi-échelle"></div><details class="card" style="margin-top:12px"><summary>Bibliothèque graphique V9 — 174 ressources PNG</summary><p class="muted">Bibliothèque V9 : 174 illustrations PNG transparentes, classées en 9 collections. Recherche, filtres et sélection des ressources.</p><div class="atlas-library-controls"><input id="atlasLibrarySearch" type="search" placeholder="Rechercher une illustration…" aria-label="Rechercher une illustration"><select id="atlasLibraryFilter" aria-label="Filtrer par famille"><option value="">Toutes les familles</option></select><span id="atlasLibraryCount" class="muted" aria-live="polite"></span></div><div id="atlasSymbolLibrary" class="atlas-symbol-library"></div></details><p id="atlasStatus" class="muted" aria-live="polite">Carte personnelle prête.</p></div>
+<div class="card"><h3>Atlas personnel — terres connues</h3><p class="muted">Cette carte appartient au personnage actif. Les zones inconnues restent voilées ; seuls les lieux et territoires découverts ou confirmés apparaissent.</p><div class="atlas-v10-foundation"><strong>Atlas V15 — rendu 2D oblique à profondeur simulée</strong><p class="muted" style="margin:5px 0">Projection oblique, fonds de biomes et ressources V9 superposés sans modifier les coordonnées sauvegardées.</p><div class="atlas-world-coordinates" id="atlasWorldInfo">Référentiel spatial…</div></div><div class="atlas-toolbar" role="group" aria-label="Navigation cartographique"><div class="atlas-levels"><button type="button" class="btn secondary atlas-level" data-atlas-level="continent">Monde</button><button type="button" class="btn secondary atlas-level" data-atlas-level="region">Région</button><button type="button" class="btn atlas-level" data-atlas-level="local">Local</button></div><div class="atlas-navtools"><button type="button" class="btn secondary" id="atlasZoomOut" aria-label="Dézoomer">−</button><span id="atlasZoomLabel">Échelle locale</span><button type="button" class="btn secondary" id="atlasZoomIn" aria-label="Zoomer">+</button><button type="button" class="btn secondary" id="atlasCenter">⌖ Recentrer</button></div><div class="atlas-pan" aria-label="Déplacer la carte"><button type="button" class="btn secondary" data-pan="0,1">↑</button><span><button type="button" class="btn secondary" data-pan="-1,0">←</button><button type="button" class="btn secondary" data-pan="1,0">→</button></span><button type="button" class="btn secondary" data-pan="0,-1">↓</button></div></div><div class="atlas-engine-controls" id="atlasEngineControls" aria-label="Calques cartographiques"><strong>Composition</strong><label><input type="checkbox" data-atlas-layer="biome" checked> Biomes</label><label><input type="checkbox" data-atlas-layer="terrain" checked> Reliefs</label><label><input type="checkbox" data-atlas-layer="routes" checked> Routes & eaux</label><label><input type="checkbox" data-atlas-layer="places" checked> Lieux</label><label><input type="checkbox" data-atlas-layer="interactions" checked> Interactions</label></div><div class="atlas-legend"><span>⬛ Inconnu</span><span>🌲 Végétation</span><span>〰 Eau</span><span>⌂ Construction</span><span>⚒ Infrastructure</span><span>✧ Repère du monde</span></div><div id="atlasMap" class="atlas-map" aria-label="Carte interactive des terres connues, navigation multi-échelle"></div><details class="card" style="margin-top:12px"><summary>Bibliothèque graphique V9 — 174 ressources PNG</summary><p class="muted">Bibliothèque V9 : 174 illustrations PNG transparentes, classées en 9 collections. Recherche, filtres et sélection des ressources.</p><div class="atlas-library-controls"><input id="atlasLibrarySearch" type="search" placeholder="Rechercher une illustration…" aria-label="Rechercher une illustration"><select id="atlasLibraryFilter" aria-label="Filtrer par famille"><option value="">Toutes les familles</option></select><span id="atlasLibraryCount" class="muted" aria-live="polite"></span></div><div id="atlasSymbolLibrary" class="atlas-symbol-library"></div></details><p id="atlasStatus" class="muted" aria-live="polite">Carte personnelle prête.</p></div>
 <div class="card"><h3>Ajouter une découverte</h3><p class="muted">Tu peux consigner toi-même un lieu déjà découvert. Les coordonnées sont des repères cartographiques, pas des règles officielles.</p><div class="row"><div><label for="placeName">Nom du lieu</label><input id="placeName" placeholder="Nom du lieu"></div><div><label for="placeTerrain">Type de terrain</label><select id="placeTerrain"><option value="settlement">Ville / village</option><option value="ruins">Ruines</option><option value="forest">Forêt</option><option value="mountain">Montagnes</option><option value="water">Eau / lac</option><option value="plain">Plaine</option><option value="other">Autre</option></select></div></div><div class="row"><div><label for="placeX">Coordonnée mondiale X</label><input id="placeX" type="number" value="0" step="1"></div><div><label for="placeY">Coordonnée mondiale Y</label><input id="placeY" type="number" value="0" step="1"></div></div><label for="placeAsset">Illustration cartographique associée</label><select id="placeAsset"><option value="">Sélection automatique selon le terrain</option></select><div id="atlasSelectedAssetPreview" class="atlas-selected-preview" aria-live="polite"></div><label for="placeDesc">Description / repères</label><textarea id="placeDesc" placeholder="Ce que tu as découvert, vu ou entendu..."></textarea><button class="btn" id="addPlace">Confirmer la découverte</button></div>
 <div class="card"><h3>Lieux connus</h3><div id="placeList" class="empty">Ton atlas est encore vierge.</div></div></section>
-<div class="footer">LES CHRONIQUES DE L'INFINI · VERSION 0.9 · PRÉPARATION MOBILE</div>
+<div class="footer">LES CHRONIQUES DE L'INFINI · VERSION 0.9 · ATLAS V15</div>
 </main><script>
 const $=id=>document.getElementById(id);
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('ci_'+k))??d}catch{return d}};
@@ -631,23 +436,39 @@ function atlasSymbolForPlace(place){if(place?.symbol&&ATLAS_SYMBOLS[place.symbol
 function renderAtlasSymbolLibrary(){const root=$('atlasSymbolLibrary');if(!root)return;const search=($('atlasLibrarySearch')?.value||'').trim().toLocaleLowerCase('fr');const filter=$('atlasLibraryFilter')?.value||'';const entries=ATLAS_V9_ASSETS.filter(a=>(!filter||a.category===filter)&&(!search||`${a.id} ${a.name} ${a.category} ${a.type}`.toLocaleLowerCase('fr').includes(search)));root.innerHTML='';let group='';entries.forEach(a=>{if(a.category!==group){group=a.category;const h=document.createElement('div');h.className='atlas-symbol-group';h.textContent=group;root.appendChild(h)}const item=document.createElement('button');item.type='button';item.className='atlas-v9-card'+(atlasSelectedAssetId===a.id?' selected':'');item.innerHTML=`${atlasV9Image(a.id)}<strong>${esc(a.name)}</strong><small>${a.id}</small>`;item.addEventListener('click',()=>{atlasSelectedAssetId=a.id;const sel=$('placeAsset');if(sel)sel.value=a.id;atlasRenderSelectedAsset();renderAtlasSymbolLibrary()});root.appendChild(item)});const count=$('atlasLibraryCount');if(count)count.textContent=`${entries.length} / ${ATLAS_V9_ASSETS.length} ressources graphiques`;const select=$('atlasLibraryFilter');if(select&&!select.dataset.ready){[...new Set(ATLAS_V9_ASSETS.map(a=>a.category))].forEach(g=>{const option=document.createElement('option');option.value=g;option.textContent=g;select.appendChild(option)});select.dataset.ready='1'}}
 $('atlasLibrarySearch')?.addEventListener('input',renderAtlasSymbolLibrary);$('atlasLibraryFilter')?.addEventListener('change',renderAtlasSymbolLibrary);
 const ATLAS_LEVELS={continent:{step:32,label:'Vue continentale'},region:{step:8,label:'Vue régionale'},local:{step:1,label:'Vue locale'}};
-function atlasViewport(atlas){atlas.worldModel=atlas.worldModel||{};atlas.worldModel.viewport=atlas.worldModel.viewport||{level:'local',centerX:0,centerY:0,zoomFactor:1};const v=atlas.worldModel.viewport;if(!ATLAS_LEVELS[v.level])v.level='local';v.centerX=atlasInteger(v.centerX);v.centerY=atlasInteger(v.centerY);v.zoomFactor=Number.isFinite(Number(v.zoomFactor))?Math.max(.35,Math.min(4,Number(v.zoomFactor))):1;return v}
+function atlasViewport(atlas){atlas.worldModel=atlas.worldModel||{};atlas.worldModel.viewport=atlas.worldModel.viewport||{level:'region',centerX:0,centerY:0,zoomFactor:1};const v=atlas.worldModel.viewport;if(!ATLAS_LEVELS[v.level])v.level='local';v.centerX=atlasInteger(v.centerX);v.centerY=atlasInteger(v.centerY);v.zoomFactor=Number.isFinite(Number(v.zoomFactor))?Math.max(.35,Math.min(4,Number(v.zoomFactor))):1;return v}
 function atlasSetLevel(level){const a=ensureAtlas(active()),v=atlasViewport(a);if(!ATLAS_LEVELS[level])return;v.level=level;v.zoomFactor=1;saveCharacters();renderAtlasMap()}
 function atlasPan(dx,dy){const a=ensureAtlas(active()),v=atlasViewport(a),step=ATLAS_LEVELS[v.level].step/Math.sqrt(v.zoomFactor);v.centerX=atlasInteger(v.centerX+dx*step*4);v.centerY=atlasInteger(v.centerY+dy*step*4);saveCharacters();renderAtlasMap()}
 function atlasZoom(direction){const a=ensureAtlas(active()),v=atlasViewport(a);v.zoomFactor=Math.max(.35,Math.min(4,v.zoomFactor*(direction>0?1.22:1/1.22)));saveCharacters();renderAtlasMap()}
 function atlasFocus(x,y,level='local'){const a=ensureAtlas(active()),v=atlasViewport(a);v.centerX=atlasInteger(x);v.centerY=atlasInteger(y);v.level=ATLAS_LEVELS[level]?level:'local';saveCharacters();renderAtlasMap()}
 function atlasAskAbout(entity,x,y){const prompt=`Je consulte l’Atlas au sujet de « ${entity.name||entity.label||entity.terrain||'ce repère'} », situé aux coordonnées mondiales (${x}, ${y}). Peux-tu me rappeler ce que nous savons de cet endroit, me proposer de reprendre une aventure déjà vécue ici ou, si c’est une nouvelle découverte, de commencer une nouvelle aventure ? Ne modifie pas l’Atlas et ne déplace pas mon personnage sans me présenter une proposition et attendre ma confirmation.`;tab('accueil');const input=$('archivisteInput');input.value=prompt;$('archivisteForm').requestSubmit()}
 function atlasMapScale(viewport){const v=typeof viewport==='string'?{level:viewport,zoomFactor:1}:viewport;const base=v.level==='continent'?2.2:v.level==='region'?7.5:22;return base*(Number(v.zoomFactor)||1)}
-function atlasMapPoint(x,y,v,scale,w=1000,h=625){return {x:w/2+(Number(x)-v.centerX)*scale,y:h/2-(Number(y)-v.centerY)*scale}}
+// ATLAS V15 — projection oblique 3/4 : les coordonnées du monde restent X/Y.
+// La transformation ne touche jamais aux données sauvegardées ; elle ne concerne que le rendu.
+function atlasMapPoint(x,y,v,scale,w=1000,h=625){
+ const dx=(Number(x)||0)-v.centerX,dy=(Number(y)||0)-v.centerY;
+ const c=Math.SQRT1_2;
+ return {x:w/2+(dx-dy)*scale*c,y:h/2+(dx+dy)*scale*c*.5};
+}
+function atlasScreenDeltaToWorld(dx,dy,scale){
+ const c=Math.SQRT1_2, a=dx/(scale*c), b=dy/(scale*c*.5);
+ return {x:(a+b)*.5,y:(b-a)*.5};
+}
 function atlasMapPath(points){if(points.length<2)return '';return points.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ')}
 function atlasBiomeProfile(region){
- const explicit=[region?.biomeId,region?.biome,region?.regionType].map(x=>String(x||'').toLocaleLowerCase('fr')).find(x=>x&&!['unknown','region','other'].includes(x));
+ const candidates=[region?.regionType,region?.biome,region?.biomeId].map(x=>String(x||'').toLocaleLowerCase('fr'));
+ const explicit=candidates.find(x=>x&&!['unknown','region','other','water','plain'].includes(x))||candidates.find(x=>x&&!['unknown','region','other'].includes(x));
  const raw=String(explicit||region?.name||'').toLocaleLowerCase('fr');
  if(/désert|desert|sable|dunaire|aride/.test(raw))return {id:'desert',label:'Désert',base:'#d9bd82',light:'#f1dfb1',dark:'#a77c49',accent:'#ead09a',ink:'#80613d'};
  if(/forêt|foret|bois|jungle|sylve/.test(raw))return {id:'forest',label:'Forêt',base:'#82906a',light:'#b5bd86',dark:'#40583e',accent:'#6d8155',ink:'#344a36'};
  if(/montagne|montagneux|alpin|pic|haute terre/.test(raw))return {id:'mountain',label:'Montagne',base:'#a9a394',light:'#ded7c3',dark:'#625f59',accent:'#89877d',ink:'#55534c'};
+ if(/glace|glacier|gel|neige|givre|ice/.test(raw))return {id:'ice',label:'Terres de glace',base:'#b6c8c9',light:'#edf2e8',dark:'#617f91',accent:'#9ebdc4',ink:'#506b7b'};
+ if(/volcan|lave|magmatique|volcanic/.test(raw))return {id:'volcanic',label:'Terres volcaniques',base:'#8c6250',light:'#d7a16e',dark:'#493b3b',accent:'#ad6547',ink:'#49342f'};
  if(/marais|marécage|marecage|tourbière|tourbiere|humide/.test(raw))return {id:'marsh',label:'Marais',base:'#879080',light:'#b5b79a',dark:'#465b52',accent:'#718b7b',ink:'#3f514a'};
- if(/eau|lac|mer|océan|ocean|côte|cote|rivage/.test(raw))return {id:'water',label:'Eaux',base:'#83a6a4',light:'#c0d3c4',dark:'#426d79',accent:'#6c9698',ink:'#385b67'};
+ if(/ramparts?|rempart|au-dessus des nuages|au dessus des nuages|nuage|céleste|celeste/.test(raw))return {id:'ramparts',label:'Les Remparts',base:'#b9b7b0',light:'#eee3cf',dark:'#777b83',accent:'#a6a7a5',ink:'#555967'};
+ if(/lakes?|lac|eau douce|lacustre/.test(raw))return {id:'lakes',label:'Les Lacs',base:'#83aeb0',light:'#d0e3d8',dark:'#416f7b',accent:'#6f9fa2',ink:'#365e6b'};
+ if(/oceans?|océan|mer ouverte|abyss|haute mer/.test(raw))return {id:'ocean',label:'Les Océans',base:'#477f91',light:'#a8d0d0',dark:'#204d67',accent:'#39758b',ink:'#24495b'};
+ if(/eau|côte|cote|rivage/.test(raw))return {id:'water',label:'Eaux et littoraux',base:'#83a6a4',light:'#c0d3c4',dark:'#426d79',accent:'#6c9698',ink:'#385b67'};
  if(/plaine|prairie|herbe|vallée|vallee/.test(raw))return {id:'plain',label:'Plaines',base:'#b2aa78',light:'#d7d09b',dark:'#747b4f',accent:'#9ca36b',ink:'#626a46'};
  if(/ruine|ancien|désolé|desole/.test(raw))return {id:'ruins',label:'Terres anciennes',base:'#aa9479',light:'#d3bd96',dark:'#665440',accent:'#987e61',ink:'#584632'};
  return {id:'unknown',label:'Terres inexplorées',base:'#c2b69a',light:'#d9ceb3',dark:'#92866e',accent:'#b5a789',ink:'#756a57'};
@@ -683,11 +504,26 @@ function atlasBiomeDecor(profile,clipId,cx,cy,rx,ry,index){
  if(profile.id==='mountain')return `<g clip-path="url(#${clipId})" opacity=".78">
   ${Array.from({length:7},(_,i)=>{const x=cx-rx*.9+i*rx*.3,y=cy+((i%3)-1)*ry*.18,h=ry*(.28+(i%3)*.08);return `<path d="M${x-h*.65} ${y+h*.5} L${x} ${y-h} L${x+h*.75} ${y+h*.5}Z" fill="${i%2?'#77766d':'#8c897e'}" stroke="${palette.dark}" stroke-width="2"/><path d="M${x} ${y-h} L${x-h*.12} ${y-h*.3} L${x+h*.18} ${y-h*.08}" fill="none" stroke="${palette.light}" stroke-width="3"/>`}).join('')}
  </g>`;
- if(profile.id==='marsh'||profile.id==='water')return `<g clip-path="url(#${clipId})" opacity=".8">
+ if(profile.id==='ramparts')return `<g clip-path="url(#${clipId})" opacity=".8">
+  ${Array.from({length:6},(_,i)=>{const x=cx-rx*.82+i*rx*.31,y=cy+((i%2)-.5)*ry*.22;return `<path d="M${x-ry*.12} ${y+ry*.22}v-${ry*.48}h${ry*.24}v${ry*.48}m-${ry*.3} -${ry*.48}h${ry*.36}" fill="none" stroke="${palette.dark}" stroke-width="${Math.max(2,ry*.018)}" opacity=".55"/>`}).join('')}
+  <path d="M${cx-rx} ${cy+ry*.48} Q${cx} ${cy+ry*.34} ${cx+rx} ${cy+ry*.48}" fill="none" stroke="${palette.light}" stroke-width="${Math.max(5,ry*.05)}" opacity=".55"/>
+ </g>`;
+ if(profile.id==='lakes'||profile.id==='ocean'||profile.id==='marsh'||profile.id==='water')return `<g clip-path="url(#${clipId})" opacity=".8">
   ${Array.from({length:6},(_,i)=>{const y=cy-ry*.55+i*ry*.2;return `<path d="M${cx-rx} ${y} Q${cx-rx*.45} ${y-ry*.12} ${cx} ${y} T${cx+rx} ${y}" fill="none" stroke="${i%2?'#d0dfc7':'#4d8190'}" stroke-width="${i%2?3:7}" opacity=".45"/>`}).join('')}
  </g>`;
  return `<g clip-path="url(#${clipId})" opacity=".55"><path d="M${cx-rx} ${cy-ry*.2} Q${cx-rx*.25} ${cy-ry*.5} ${cx+rx} ${cy-ry*.15} M${cx-rx} ${cy+ry*.45} Q${cx} ${cy+ry*.1} ${cx+rx} ${cy+ry*.38}" fill="none" stroke="${palette.light}" stroke-width="5"/></g>`;
 }
+// Fonds individuels validés pour l'Atlas. Les autres profils utilisent un fond peint de secours.
+const ATLAS_BIOME_BACKGROUNDS={
+ desert:'./atlas-biomes/biome-desert.webp',
+ forest:'./atlas-biomes/biome-forest.webp',
+ mountain:'./atlas-biomes/biome-mountain.webp',
+ marsh:'./atlas-biomes/biome-marsh.webp',
+ water:'./atlas-biomes/biome-water.webp',
+ ice:'./atlas-biomes/biome-glace.webp',
+ volcanic:'./atlas-biomes/biome-volcan.webp'
+};
+function atlasBiomeBackground(profile){return ATLAS_BIOME_BACKGROUNDS[profile?.id]||''}
 function renderAtlasMap(){
  const atlas=active().atlas||blankAtlas(activeId),root=$('atlasMap');if(!root)return;
  const v=atlasViewport(atlas),cfg=ATLAS_LEVELS[v.level],scale=atlasMapScale(v),W=1000,H=625;
@@ -708,15 +544,16 @@ function renderAtlasMap(){
    bits.push(`<defs><clipPath id="${clip}"><path d="${shape.path}"/></clipPath></defs>`);
    bits.push(`<path d="${shape.path}" fill="${profile.base}" stroke="${profile.ink}" stroke-width="2.2" opacity=".96"/>`);
    bits.push(`<g clip-path="url(#${clip})">`);
-   if(profile.id==='desert'){
-     bits.push(`<image class="atlas-biome-background" href="./atlas-biomes/grand-desert-v12.webp" x="${p.x-rx}" y="${p.y-ry}" width="${rx*2}" height="${ry*2}" preserveAspectRatio="xMidYMid slice"/>`);
-     bits.push(`<rect x="${p.x-rx}" y="${p.y-ry}" width="${rx*2}" height="${ry*2}" fill="#d99d4d" opacity=".055"/>`);
+   const biomeBackground=atlasBiomeBackground(profile);
+   if(biomeBackground){
+     bits.push(`<image class="atlas-biome-background" href="${biomeBackground}" x="${p.x-rx}" y="${p.y-ry}" width="${rx*2}" height="${ry*2}" preserveAspectRatio="xMidYMid slice"/>`);
+     bits.push(`<rect x="${p.x-rx}" y="${p.y-ry}" width="${rx*2}" height="${ry*2}" fill="${profile.accent}" opacity=".045"/>`);
    }else{
      bits.push(`<rect x="${p.x-rx}" y="${p.y-ry}" width="${rx*2}" height="${ry*2}" fill="${profile.base}"/>`);
      bits.push(`<rect x="${p.x-rx}" y="${p.y-ry}" width="${rx*2}" height="${ry*2}" fill="url(#atlasPaperGrain)" opacity=".8"/>`);
    }
    bits.push(`</g>`);
-   if(profile.id!=='desert')bits.push(atlasBiomeDecor(profile,clip,p.x,p.y,rx*.5,ry*.5,i));
+   if(!biomeBackground)bits.push(atlasBiomeDecor(profile,clip,p.x,p.y,rx*.5,ry*.5,i));
    bits.push(`<path d="${shape.path}" fill="none" stroke="${profile.light}" stroke-width="5" opacity=".2" stroke-linejoin="round"/>`);
    const titleY=Math.max(34,Math.min(590,p.y-ry*.72));
    if(v.level!=='local'||v.zoomFactor>.8)bits.push(`<text class="atlas-region-label" x="${p.x}" y="${titleY}" text-anchor="middle">${escAttr(r.name||profile.label)}</text>`);
@@ -724,7 +561,7 @@ function renderAtlasMap(){
  }
  // Terrain and relief layer: visual scale adapts to map level and zoom.
  if(layers.terrain){
-  tiles.forEach((t,i)=>{
+  tiles.slice().sort((a,b)=>{const pa=atlasMapPoint(a.worldX??a.x,a.worldY??a.y,v,scale,W,H),pb=atlasMapPoint(b.worldX??b.x,b.worldY??b.y,v,scale,W,H);return pa.y-pb.y||pa.x-pb.x}).forEach((t,i)=>{
    const p=atlasMapPoint(t.worldX??t.x,t.worldY??t.y,v,scale,W,H);if(p.x<-50||p.x>W+50||p.y<-50||p.y>H+50)return;
    const biome=regions.find(r=>r.id===t.regionId),profile=atlasBiomeProfile(biome||{regionType:t.terrain}),z=Math.max(5,Math.min(23,(v.level==='continent'?8:v.level==='region'?13:18)*Math.sqrt(v.zoomFactor)));
    const assetId=t.assetId&&ATLAS_V9_BY_ID[t.assetId]?t.assetId:atlasV9Default(null,t.terrain),url=assetId?atlasV9Url(assetId):'';
@@ -748,7 +585,7 @@ function renderAtlasMap(){
  const candidates=(layers.places?places:[]).map((f,i)=>{
   const p=atlasMapPoint(f.worldX??f.x,f.worldY??f.y,v,scale,W,H);
   return {...f,_index:i,_base:p,_asset:atlasV9AssetFor(f,'constructions')};
- }).filter(f=>f._base.x>-100&&f._base.x<W+100&&f._base.y>-100&&f._base.y<H+100);
+ }).filter(f=>f._base.x>-100&&f._base.x<W+100&&f._base.y>-100&&f._base.y<H+100).sort((a,b)=>a._base.y-b._base.y||a._base.x-b._base.x);
  const iconBase=v.level==='continent'?24:v.level==='region'?38:54;
  const iconSize=Math.max(18,Math.min(68,iconBase*Math.sqrt(v.zoomFactor)));
  const placed=[];
@@ -795,7 +632,7 @@ function renderAtlasMap(){
  const info=$('atlasWorldInfo');if(info)info.textContent=`${cfg.label} · ${regions.length} région(s) · ${places.length} lieu(x) · ${tiles.length} terrain(s) · ${routes.length} itinéraire(s)`;
 }
 function initAtlasControls(){atlasInitV9Controls();renderAtlasSymbolLibrary();
- document.querySelectorAll('[data-atlas-layer]').forEach(input=>{const atlas=ensureAtlas(active()),layer=(atlas.composition.layers||[]).find(x=>x.id===input.dataset.atlasLayer);if(layer)input.checked=layer.visible!==false;input.addEventListener('change',()=>{const a=ensureAtlas(active()),id=input.dataset.atlasLayer;let l=a.composition.layers.find(x=>x.id===id);if(!l){l={id,label:id,order:10,visible:true};a.composition.layers.push(l)}l.visible=input.checked;saveCharacterAtlas(active()).catch(e=>console.warn('Atlas layer sync',e));renderAtlasMap()})});document.querySelectorAll('[data-atlas-level]').forEach(b=>b.addEventListener('click',()=>atlasSetLevel(b.dataset.atlasLevel)));$('atlasZoomIn')?.addEventListener('click',()=>atlasZoom(1));$('atlasZoomOut')?.addEventListener('click',()=>atlasZoom(-1));$('atlasCenter')?.addEventListener('click',()=>atlasFocus(0,0,'continent'));document.querySelectorAll('[data-pan]').forEach(b=>b.addEventListener('click',()=>{const [x,y]=b.dataset.pan.split(',').map(Number);atlasPan(x,y)}));const map=$('atlasMap');let drag=null;map?.addEventListener('pointerdown',e=>{if(e.target.closest('[data-atlas-entity]'))return;const v=atlasViewport(ensureAtlas(active()));drag={pointerId:e.pointerId,x:e.clientX,y:e.clientY,cx:v.centerX,cy:v.centerY,moved:false};map.setPointerCapture?.(e.pointerId);map.classList.add('is-dragging')});map?.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pointerId)return;const v=atlasViewport(ensureAtlas(active())),scale=atlasMapScale(v),rect=map.getBoundingClientRect();if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>3)drag.moved=true;v.centerX=atlasInteger(drag.cx-(e.clientX-drag.x)/rect.width*1000/scale);v.centerY=atlasInteger(drag.cy+(e.clientY-drag.y)/rect.height*625/scale);renderAtlasMap()});const finishDrag=e=>{if(!drag|| (e&&e.pointerId!==drag.pointerId))return;drag=null;map.classList.remove('is-dragging');saveCharacters()};map?.addEventListener('pointerup',finishDrag);map?.addEventListener('pointercancel',finishDrag);map?.addEventListener('lostpointercapture',finishDrag);map?.addEventListener('wheel',e=>{e.preventDefault();const amount=Math.max(-3,Math.min(3,-e.deltaY/120));if(amount){const a=ensureAtlas(active()),v=atlasViewport(a);v.zoomFactor=Math.max(.35,Math.min(4,v.zoomFactor*Math.pow(1.16,amount)));saveCharacters();renderAtlasMap()}},{passive:false})}
+ document.querySelectorAll('[data-atlas-layer]').forEach(input=>{const atlas=ensureAtlas(active()),layer=(atlas.composition.layers||[]).find(x=>x.id===input.dataset.atlasLayer);if(layer)input.checked=layer.visible!==false;input.addEventListener('change',()=>{const a=ensureAtlas(active()),id=input.dataset.atlasLayer;let l=a.composition.layers.find(x=>x.id===id);if(!l){l={id,label:id,order:10,visible:true};a.composition.layers.push(l)}l.visible=input.checked;saveCharacterAtlas(active()).catch(e=>console.warn('Atlas layer sync',e));renderAtlasMap()})});document.querySelectorAll('[data-atlas-level]').forEach(b=>b.addEventListener('click',()=>atlasSetLevel(b.dataset.atlasLevel)));$('atlasZoomIn')?.addEventListener('click',()=>atlasZoom(1));$('atlasZoomOut')?.addEventListener('click',()=>atlasZoom(-1));$('atlasCenter')?.addEventListener('click',()=>atlasFocus(0,0,'continent'));document.querySelectorAll('[data-pan]').forEach(b=>b.addEventListener('click',()=>{const [x,y]=b.dataset.pan.split(',').map(Number);atlasPan(x,y)}));const map=$('atlasMap');let drag=null;map?.addEventListener('pointerdown',e=>{if(e.target.closest('[data-atlas-entity]'))return;const v=atlasViewport(ensureAtlas(active()));drag={pointerId:e.pointerId,x:e.clientX,y:e.clientY,cx:v.centerX,cy:v.centerY,moved:false};map.setPointerCapture?.(e.pointerId);map.classList.add('is-dragging')});map?.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pointerId)return;const v=atlasViewport(ensureAtlas(active())),scale=atlasMapScale(v),rect=map.getBoundingClientRect();if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>3)drag.moved=true;const worldDelta=atlasScreenDeltaToWorld((e.clientX-drag.x)/rect.width*1000,(e.clientY-drag.y)/rect.height*625,scale);v.centerX=atlasInteger(drag.cx-worldDelta.x);v.centerY=atlasInteger(drag.cy-worldDelta.y);renderAtlasMap()});const finishDrag=e=>{if(!drag|| (e&&e.pointerId!==drag.pointerId))return;drag=null;map.classList.remove('is-dragging');saveCharacters()};map?.addEventListener('pointerup',finishDrag);map?.addEventListener('pointercancel',finishDrag);map?.addEventListener('lostpointercapture',finishDrag);map?.addEventListener('wheel',e=>{e.preventDefault();const amount=Math.max(-3,Math.min(3,-e.deltaY/120));if(amount){const a=ensureAtlas(active()),v=atlasViewport(a);v.zoomFactor=Math.max(.35,Math.min(4,v.zoomFactor*Math.pow(1.16,amount)));saveCharacters();renderAtlasMap()}},{passive:false})}
 
 
 const EQUIPMENT_SLOTS = [
