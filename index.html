@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>Les Chroniques de l'Infini</title>
+<meta name="atlas-build" content="V12.1-grand-desert-renderer"/><title>Les Chroniques de l'Infini</title>
 <style>
 :root{--bg:#11100e;--panel:#1d1a16;--panel2:#28221b;--gold:#c7a36a;--gold2:#e1c28e;--text:#eee3d1;--muted:#a99b85;--line:#463a2b;--red:#9f6856}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#2b241c 0,#11100e 55%);color:var(--text);font:15px/1.5 Georgia,serif;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{max-width:980px;margin:auto;padding:20px 16px 100px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:10px 0 18px}.brand small{letter-spacing:.25em;color:var(--gold);font:11px Arial,sans-serif}.brand h1{font-size:clamp(23px,5vw,36px);line-height:1.05;margin:5px 0;color:#f1dfbf;letter-spacing:.04em}.sigil{width:48px;height:48px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-size:26px;box-shadow:0 0 24px #c7a36a22}.intro{margin:22px 0 18px;padding:24px 20px;border:1px solid #55432e;border-radius:16px;background:linear-gradient(120deg,#30271e,#171512 70%);position:relative;overflow:hidden}.intro:after{content:'✧';position:absolute;right:24px;top:10px;font-size:90px;color:#c7a36a16}.eyebrow{color:var(--gold);font:11px Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase}.intro h2{font-size:26px;margin:6px 0 8px;color:#f0dfc1}.intro p{max-width:620px;color:#c7b9a2;margin:0}.nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px;scrollbar-width:none}.nav button{white-space:nowrap;border:1px solid var(--line);background:#1b1814;color:var(--muted);border-radius:30px;padding:10px 14px}.nav button.active{background:#463722;color:#f4dfb8;border-color:var(--gold)}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#252019,#191613);border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:12px}.card h3{margin:0 0 12px;color:var(--gold2);font-size:18px}.tile{min-height:116px;display:flex;flex-direction:column;justify-content:space-between}.tile .glyph{font-size:25px;color:var(--gold)}.tile strong{font-size:17px}.tile span{font:12px Arial,sans-serif;color:var(--muted)}label{display:block;color:var(--muted);font:12px Arial,sans-serif;margin:12px 0 5px}input,textarea,select{width:100%;border:1px solid #554735;background:#110f0d;color:var(--text);border-radius:9px;padding:11px;outline:none}textarea{min-height:100px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:1px solid var(--gold);background:linear-gradient(135deg,#59452b,#35291d);color:#f7e6c6;border-radius:9px;padding:11px 15px;margin-top:12px}.btn.secondary{background:#211c16;border-color:var(--line);color:var(--muted)}.muted{color:var(--muted)}.notice{border-left:3px solid var(--gold);background:#282117;padding:12px 14px;color:#d4c3a5;border-radius:0 9px 9px 0;font-size:13px}.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border-top:0}.entry time{display:block;color:var(--gold);font:11px Arial,sans-serif;margin-bottom:4px}.empty{color:#8f826f;font-style:italic;padding:12px 0}.footer{text-align:center;color:#756956;font:11px Arial,sans-serif;margin-top:28px}.table-result{margin-top:12px;padding:14px;border:1px solid #6b5638;border-radius:10px;background:#282117}.table-result strong{color:var(--gold2)}.rule-list{display:grid;gap:8px}.rule-row{padding:10px;border:1px solid var(--line);border-radius:9px;background:#171410}.rule-row small{display:block;color:var(--gold);font:11px Arial,sans-serif;margin-bottom:3px}.pill{display:inline-block;border:1px solid #645037;border-radius:20px;padding:2px 7px;color:var(--gold2);font:10px Arial,sans-serif;margin-right:5px}.wizard-step{border-left:2px solid var(--gold);padding-left:12px;margin:14px 0}.status{display:inline-block;border:1px solid #645037;color:var(--gold2);padding:4px 8px;border-radius:20px;font:10px Arial,sans-serif;letter-spacing:.08em}.hide{display:none!important}button:disabled{cursor:not-allowed;opacity:.45}@media(max-width:540px){.shell{padding:14px 12px 90px}.grid{gap:9px}.card{padding:14px}.intro{padding:20px 16px}.row{grid-template-columns:1fr}}
 
@@ -1542,7 +1542,22 @@ window.addEventListener('appinstalled', () => {
   installButton.hidden = true;
   installHelp.textContent = 'Les Chroniques de l’Infini est installée sur cet appareil.';
 });
+// Atlas V12.1 — purge de l'ancien shell mis en cache.
+// Le service worker historique peut continuer à servir l'ancien index et
+// l'ancien moteur cartographique. On le désactive temporairement pour vérifier
+// le nouveau rendu sur une version réseau propre.
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker indisponible', err)));
+  window.addEventListener('load', async () => {
+    try {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      if (registrations.length && !sessionStorage.getItem('atlas_v121_sw_reset')) {
+        sessionStorage.setItem('atlas_v121_sw_reset', '1');
+        await Promise.all(registrations.map(registration => registration.unregister()));
+        location.reload();
+      }
+    } catch (error) {
+      console.warn('Nettoyage du cache applicatif ignoré', error);
+    }
+  }, { once: true });
 }
 </script></body></html>
