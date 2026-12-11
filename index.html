@@ -232,7 +232,35 @@
 .atlas-world-coordinates{font:12px Arial,sans-serif;color:var(--muted)}
 
 </style>
-</head>
+<style id="atlas-v11-5-svg-layout-fix">
+/* V11.5 — le moteur SVG continu remplace définitivement l'ancien conteneur en grille */
+.atlas-map{
+  display:block!important;
+  grid-template:none!important;
+  grid-template-columns:none!important;
+  grid-template-rows:none!important;
+  grid-auto-rows:auto!important;
+  gap:0!important;
+  padding:0!important;
+  width:min(100%,1100px)!important;
+  max-width:1100px!important;
+  aspect-ratio:16/10!important;
+  min-height:360px!important;
+  overflow:hidden!important;
+  position:relative!important;
+  isolation:isolate!important;
+}
+.atlas-map>svg{
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  z-index:1!important;
+}
+</style></head>
 <body>
 <style>
 /* V8 — bibliothèque illustrée organique */
