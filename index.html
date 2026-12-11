@@ -112,7 +112,7 @@
 }
 </style>
 <style id="atlas-v15-oblique-renderer">
-/* ATLAS V15 — couche de rendu unifiée : projection oblique, profondeur simulée, style gravé/aquarelle. */
+/* ATLAS V15.1 — objets ancrés au sol, profondeur triée, étiquettes reliées et projection oblique cohérente. */
 .atlas-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;margin:12px 0;padding:10px;border:1px solid #80613d;border-radius:10px;background:#1b1712}
 .atlas-levels,.atlas-navtools,.atlas-pan,.atlas-pan span{display:flex;align-items:center;gap:5px}
 .atlas-toolbar .btn{padding:7px 10px;font-size:12px}
@@ -129,6 +129,12 @@
 .atlas-map>svg{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:hidden!important;background:#c8bea5}
 .atlas-map .atlas-biome-background{opacity:1;filter:saturate(.98) contrast(1.03)}
 .atlas-map .atlas-feature-image{pointer-events:none;filter:drop-shadow(0 5px 4px rgba(48,34,19,.42))}
+.atlas-map .atlas-place-image{filter:drop-shadow(0 7px 5px rgba(35,24,13,.38)) drop-shadow(0 1px 1px rgba(255,235,190,.18))}
+.atlas-map .atlas-ground-shadow{fill:#302115;opacity:.24;filter:blur(3px);pointer-events:none}
+.atlas-map .atlas-label-leader{fill:none;stroke:#59452c;stroke-width:1.15;stroke-dasharray:2 2;opacity:.78;pointer-events:none}
+.atlas-map .atlas-label-bg{fill:#f4e7ca;fill-opacity:.96;stroke:#765a37;stroke-width:1}
+.atlas-map .atlas-map-label{font:600 11px Georgia,serif;fill:#352719;stroke:#f4e7ca;stroke-width:.35px;paint-order:stroke;pointer-events:none}
+.atlas-map .atlas-place-hitbox{pointer-events:all}
 .atlas-map .atlas-terrain-image{opacity:.98}
 .atlas-map .atlas-place-hit{cursor:pointer;outline:none}
 .atlas-map .atlas-place-hitbox{fill:transparent;stroke:transparent;pointer-events:all}
@@ -297,7 +303,7 @@
 <div class="card"><h3>Restaurer une sauvegarde</h3><label for="importBackupFile">Choisir un fichier de sauvegarde (.json)</label><input id="importBackupFile" type="file" accept=".json,application/json"><button class="btn secondary" id="importBackup">Importer cette sauvegarde…</button><p class="muted">L'import remplacera les données locales actuelles. Fais un export avant si tu souhaites les conserver.</p><span id="backupStatus" class="muted" aria-live="polite"></span></div>
 </section>
 <section id="atlas" class="view">
-<div class="card"><h3>Atlas personnel — terres connues</h3><p class="muted">Cette carte appartient au personnage actif. Les zones inconnues restent voilées ; seuls les lieux et territoires découverts ou confirmés apparaissent.</p><div class="atlas-v10-foundation"><strong>Atlas V15 — rendu 2D oblique à profondeur simulée</strong><p class="muted" style="margin:5px 0">Projection oblique, fonds de biomes et ressources V9 superposés sans modifier les coordonnées sauvegardées.</p><div class="atlas-world-coordinates" id="atlasWorldInfo">Référentiel spatial…</div></div><div class="atlas-toolbar" role="group" aria-label="Navigation cartographique"><div class="atlas-levels"><button type="button" class="btn secondary atlas-level" data-atlas-level="continent">Monde</button><button type="button" class="btn secondary atlas-level" data-atlas-level="region">Région</button><button type="button" class="btn atlas-level" data-atlas-level="local">Local</button></div><div class="atlas-navtools"><button type="button" class="btn secondary" id="atlasZoomOut" aria-label="Dézoomer">−</button><span id="atlasZoomLabel">Échelle locale</span><button type="button" class="btn secondary" id="atlasZoomIn" aria-label="Zoomer">+</button><button type="button" class="btn secondary" id="atlasCenter">⌖ Recentrer</button></div><div class="atlas-pan" aria-label="Déplacer la carte"><button type="button" class="btn secondary" data-pan="0,1">↑</button><span><button type="button" class="btn secondary" data-pan="-1,0">←</button><button type="button" class="btn secondary" data-pan="1,0">→</button></span><button type="button" class="btn secondary" data-pan="0,-1">↓</button></div></div><div class="atlas-engine-controls" id="atlasEngineControls" aria-label="Calques cartographiques"><strong>Composition</strong><label><input type="checkbox" data-atlas-layer="biome" checked> Biomes</label><label><input type="checkbox" data-atlas-layer="terrain" checked> Reliefs</label><label><input type="checkbox" data-atlas-layer="routes" checked> Routes & eaux</label><label><input type="checkbox" data-atlas-layer="places" checked> Lieux</label><label><input type="checkbox" data-atlas-layer="interactions" checked> Interactions</label></div><div class="atlas-legend"><span>⬛ Inconnu</span><span>🌲 Végétation</span><span>〰 Eau</span><span>⌂ Construction</span><span>⚒ Infrastructure</span><span>✧ Repère du monde</span></div><div id="atlasMap" class="atlas-map" aria-label="Carte interactive des terres connues, navigation multi-échelle"></div><details class="card" style="margin-top:12px"><summary>Bibliothèque graphique V9 — 174 ressources PNG</summary><p class="muted">Bibliothèque V9 : 174 illustrations PNG transparentes, classées en 9 collections. Recherche, filtres et sélection des ressources.</p><div class="atlas-library-controls"><input id="atlasLibrarySearch" type="search" placeholder="Rechercher une illustration…" aria-label="Rechercher une illustration"><select id="atlasLibraryFilter" aria-label="Filtrer par famille"><option value="">Toutes les familles</option></select><span id="atlasLibraryCount" class="muted" aria-live="polite"></span></div><div id="atlasSymbolLibrary" class="atlas-symbol-library"></div></details><p id="atlasStatus" class="muted" aria-live="polite">Carte personnelle prête.</p></div>
+<div class="card"><h3>Atlas personnel — terres connues</h3><p class="muted">Cette carte appartient au personnage actif. Les zones inconnues restent voilées ; seuls les lieux et territoires découverts ou confirmés apparaissent.</p><div class="atlas-v10-foundation"><strong>Atlas V15.1 — objets ancrés au sol et profondeur simulée</strong><p class="muted" style="margin:5px 0">Projection oblique, fonds de biomes et ressources V9 superposés sans modifier les coordonnées sauvegardées.</p><div class="atlas-world-coordinates" id="atlasWorldInfo">Référentiel spatial…</div></div><div class="atlas-toolbar" role="group" aria-label="Navigation cartographique"><div class="atlas-levels"><button type="button" class="btn secondary atlas-level" data-atlas-level="continent">Monde</button><button type="button" class="btn secondary atlas-level" data-atlas-level="region">Région</button><button type="button" class="btn atlas-level" data-atlas-level="local">Local</button></div><div class="atlas-navtools"><button type="button" class="btn secondary" id="atlasZoomOut" aria-label="Dézoomer">−</button><span id="atlasZoomLabel">Échelle locale</span><button type="button" class="btn secondary" id="atlasZoomIn" aria-label="Zoomer">+</button><button type="button" class="btn secondary" id="atlasCenter">⌖ Recentrer</button></div><div class="atlas-pan" aria-label="Déplacer la carte"><button type="button" class="btn secondary" data-pan="0,1">↑</button><span><button type="button" class="btn secondary" data-pan="-1,0">←</button><button type="button" class="btn secondary" data-pan="1,0">→</button></span><button type="button" class="btn secondary" data-pan="0,-1">↓</button></div></div><div class="atlas-engine-controls" id="atlasEngineControls" aria-label="Calques cartographiques"><strong>Composition</strong><label><input type="checkbox" data-atlas-layer="biome" checked> Biomes</label><label><input type="checkbox" data-atlas-layer="terrain" checked> Reliefs</label><label><input type="checkbox" data-atlas-layer="routes" checked> Routes & eaux</label><label><input type="checkbox" data-atlas-layer="places" checked> Lieux</label><label><input type="checkbox" data-atlas-layer="interactions" checked> Interactions</label></div><div class="atlas-legend"><span>⬛ Inconnu</span><span>🌲 Végétation</span><span>〰 Eau</span><span>⌂ Construction</span><span>⚒ Infrastructure</span><span>✧ Repère du monde</span></div><div id="atlasMap" class="atlas-map" aria-label="Carte interactive des terres connues, navigation multi-échelle"></div><details class="card" style="margin-top:12px"><summary>Bibliothèque graphique V9 — 174 ressources PNG</summary><p class="muted">Bibliothèque V9 : 174 illustrations PNG transparentes, classées en 9 collections. Recherche, filtres et sélection des ressources.</p><div class="atlas-library-controls"><input id="atlasLibrarySearch" type="search" placeholder="Rechercher une illustration…" aria-label="Rechercher une illustration"><select id="atlasLibraryFilter" aria-label="Filtrer par famille"><option value="">Toutes les familles</option></select><span id="atlasLibraryCount" class="muted" aria-live="polite"></span></div><div id="atlasSymbolLibrary" class="atlas-symbol-library"></div></details><p id="atlasStatus" class="muted" aria-live="polite">Carte personnelle prête.</p></div>
 <div class="card"><h3>Ajouter une découverte</h3><p class="muted">Tu peux consigner toi-même un lieu déjà découvert. Les coordonnées sont des repères cartographiques, pas des règles officielles.</p><div class="row"><div><label for="placeName">Nom du lieu</label><input id="placeName" placeholder="Nom du lieu"></div><div><label for="placeTerrain">Type de terrain</label><select id="placeTerrain"><option value="settlement">Ville / village</option><option value="ruins">Ruines</option><option value="forest">Forêt</option><option value="mountain">Montagnes</option><option value="water">Eau / lac</option><option value="plain">Plaine</option><option value="other">Autre</option></select></div></div><div class="row"><div><label for="placeX">Coordonnée mondiale X</label><input id="placeX" type="number" value="0" step="1"></div><div><label for="placeY">Coordonnée mondiale Y</label><input id="placeY" type="number" value="0" step="1"></div></div><label for="placeAsset">Illustration cartographique associée</label><select id="placeAsset"><option value="">Sélection automatique selon le terrain</option></select><div id="atlasSelectedAssetPreview" class="atlas-selected-preview" aria-live="polite"></div><label for="placeDesc">Description / repères</label><textarea id="placeDesc" placeholder="Ce que tu as découvert, vu ou entendu..."></textarea><button class="btn" id="addPlace">Confirmer la découverte</button></div>
 <div class="card"><h3>Lieux connus</h3><div id="placeList" class="empty">Ton atlas est encore vierge.</div></div></section>
 <div class="footer">LES CHRONIQUES DE L'INFINI · VERSION 0.9 · ATLAS V15</div>
@@ -476,14 +482,17 @@ function atlasBiomeProfile(region){
 function atlasBiomePath(region,index,scale,W,H,v){
  const cx=Number(region.worldX??region.x)||0,cy=Number(region.worldY??region.y)||0;
  const p=atlasMapPoint(cx,cy,v,scale,W,H);
- const rx=Math.max(70,Math.min(900,(Number(region.width)||Number(region.radius)*2||90)*scale/2));
- const ry=Math.max(58,Math.min(560,(Number(region.height)||Number(region.radius)*2||70)*scale/2));
+ // La forme du biome est construite dans les coordonnées du monde, puis projetée
+ // avec la même transformation oblique que les lieux et les routes.
+ const worldRX=Math.max(3,(Number(region.width)||Number(region.radius)*2||90)/2);
+ const worldRY=Math.max(3,(Number(region.height)||Number(region.radius)*2||70)/2);
  const seed=(String(region.id||region.name||index).split('').reduce((a,c)=>a+c.charCodeAt(0),index*31)>>>0);
  const points=[];
- for(let i=0;i<20;i++){
-  const a=(Math.PI*2*i)/20;
-  const n=.82+(((seed*9301+i*49297+233280)%997)/997)*.32;
-  points.push([p.x+Math.cos(a)*rx*n,p.y+Math.sin(a)*ry*n]);
+ for(let i=0;i<28;i++){
+  const a=(Math.PI*2*i)/28;
+  const n=.88+(((seed*9301+i*49297+233280)%997)/997)*.22;
+  const q=atlasMapPoint(cx+Math.cos(a)*worldRX*n,cy+Math.sin(a)*worldRY*n,v,scale,W,H);
+  points.push([q.x,q.y]);
  }
  const mids=points.map((q,i)=>{const n=points[(i+1)%points.length];return [(q[0]+n[0])/2,(q[1]+n[1])/2]});
  const path=`M${mids[mids.length-1][0].toFixed(1)} ${mids[mids.length-1][1].toFixed(1)} `+
@@ -563,11 +572,13 @@ function renderAtlasMap(){
  if(layers.terrain){
   tiles.slice().sort((a,b)=>{const pa=atlasMapPoint(a.worldX??a.x,a.worldY??a.y,v,scale,W,H),pb=atlasMapPoint(b.worldX??b.x,b.worldY??b.y,v,scale,W,H);return pa.y-pb.y||pa.x-pb.x}).forEach((t,i)=>{
    const p=atlasMapPoint(t.worldX??t.x,t.worldY??t.y,v,scale,W,H);if(p.x<-50||p.x>W+50||p.y<-50||p.y>H+50)return;
-   const biome=regions.find(r=>r.id===t.regionId),profile=atlasBiomeProfile(biome||{regionType:t.terrain}),z=Math.max(5,Math.min(23,(v.level==='continent'?8:v.level==='region'?13:18)*Math.sqrt(v.zoomFactor)));
-   const assetId=t.assetId&&ATLAS_V9_BY_ID[t.assetId]?t.assetId:atlasV9Default(null,t.terrain),url=assetId?atlasV9Url(assetId):'';
+   const biome=regions.find(r=>r.id===t.regionId),profile=atlasBiomeProfile(biome||{regionType:t.terrain});
+   const assetId=t.assetId&&ATLAS_V9_BY_ID[t.assetId]?t.assetId:atlasV9Default(null,t.terrain),asset=assetId?ATLAS_V9_BY_ID[assetId]:null,url=assetId?atlasV9Url(assetId):'';
+   const category=String(asset?.category||'reliefs'),factor=category==='vegetation'?1.2:category==='ruines'?1.15:1;
+   const z=Math.max(24,Math.min(76,(v.level==='continent'?28:v.level==='region'?42:54)*Math.sqrt(v.zoomFactor)*factor));
    if(url){
-     bits.push(`<ellipse cx="${p.x}" cy="${p.y+z*.28}" rx="${z*.52}" ry="${z*.17}" fill="#382817" opacity=".16"/>`);
-     bits.push(`<image class="atlas-feature-image atlas-terrain-image" href="${escAttr(url)}" x="${p.x-z}" y="${p.y-z}" width="${z*2}" height="${z*2}" preserveAspectRatio="xMidYMid meet" filter="url(#atlasDrop)"/>`);
+     bits.push(`<ellipse class="atlas-ground-shadow" cx="${p.x}" cy="${p.y-1}" rx="${z*.34}" ry="${z*.105}"/>`);
+     bits.push(`<image class="atlas-feature-image atlas-terrain-image" href="${escAttr(url)}" x="${p.x-z/2}" y="${p.y-z}" width="${z}" height="${z}" preserveAspectRatio="xMidYMax meet" filter="url(#atlasDrop)"/>`);
    }
   });
  }
@@ -581,40 +592,46 @@ function renderAtlasMap(){
    bits.push(water?`<path d="${d}" fill="none" stroke="#d7e4d2" stroke-width="10" stroke-linecap="round" opacity=".7"/><path d="${d}" fill="none" stroke="#54899a" stroke-width="6" stroke-linecap="round"/>`:`<path d="${d}" fill="none" stroke="#765638" stroke-width="7" stroke-linecap="round" opacity=".28"/><path d="${d}" fill="none" stroke="#c19b65" stroke-width="4.2" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f0dfc0" stroke-width="1" stroke-dasharray="2 7" stroke-linecap="round"/>`);
   });
  }
- // PLACE LAYER: icon size changes by zoom; only visual offsets are applied, never world coordinates.
+ // PLACE LAYER: les coordonnées mondiales désignent désormais le point de contact au sol.
+ // Les illustrations sont dessinées au-dessus de ce point et triées par profondeur écran.
  const candidates=(layers.places?places:[]).map((f,i)=>{
   const p=atlasMapPoint(f.worldX??f.x,f.worldY??f.y,v,scale,W,H);
-  return {...f,_index:i,_base:p,_asset:atlasV9AssetFor(f,'constructions')};
- }).filter(f=>f._base.x>-100&&f._base.x<W+100&&f._base.y>-100&&f._base.y<H+100).sort((a,b)=>a._base.y-b._base.y||a._base.x-b._base.x);
- const iconBase=v.level==='continent'?24:v.level==='region'?38:54;
- const iconSize=Math.max(18,Math.min(68,iconBase*Math.sqrt(v.zoomFactor)));
- const placed=[];
- const continentGroups=[];
+  const assetId=atlasV9AssetFor(f,'constructions');
+  const asset=assetId?ATLAS_V9_BY_ID[assetId]:null;
+  const category=String(asset?.category||'constructions');
+  const factor=({constructions:1.22,rooks:1.24,vegetation:1.18,reliefs:1.08,ruines:1.16,infrastructures:1.02,eaux:.96,exploration:.92,decorations:.82})[category]||1;
+  const base=v.level==='continent'?34:v.level==='region'?62:88;
+  const size=Math.max(24,Math.min(132,base*Math.sqrt(v.zoomFactor)*factor));
+  return {...f,_index:i,_base:p,_asset:assetId,_assetData:asset,_width:size,_height:size};
+ }).filter(f=>f._base.x>-180&&f._base.x<W+180&&f._base.y>-180&&f._base.y<H+180)
+   .sort((a,b)=>a._base.y-b._base.y||a._base.x-b._base.x);
+ const labelBoxes=[];
+ const overlaps=(a,b)=>a.x<b.x+b.w+8&&a.x+a.w+8>b.x&&a.y<b.y+b.h+6&&a.y+a.h+6>b.y;
  if(v.level==='continent'){
-  candidates.forEach(f=>{let g=continentGroups.find(g=>Math.hypot(g.x-f._base.x,g.y-f._base.y)<48);if(!g){g={x:f._base.x,y:f._base.y,items:[]};continentGroups.push(g)}g.items.push(f);g.x=g.items.reduce((a,q)=>a+q._base.x,0)/g.items.length;g.y=g.items.reduce((a,q)=>a+q._base.y,0)/g.items.length});
-  continentGroups.forEach(g=>{if(g.items.length===1){const f=g.items[0];bits.push(`<g class="atlas-place-hit" tabindex="0" role="button" aria-label="${escAttr(f.name||'Lieu')}" data-atlas-entity="${escAttr(f.id||'')}" data-atlas-x="${Number(f.worldX??f.x)||0}" data-atlas-y="${Number(f.worldY??f.y)||0}" data-atlas-kind="place"><circle cx="${g.x}" cy="${g.y}" r="8" fill="#765737" stroke="#f0d7a4" stroke-width="2"/></g>`)}else{bits.push(`<g class="atlas-cluster" tabindex="0" role="button" aria-label="${g.items.length} lieux connus, zoomer" data-atlas-kind="cluster" data-atlas-x="${Math.round(g.items.reduce((a,q)=>a+(Number(q.worldX??q.x)||0),0)/g.items.length)}" data-atlas-y="${Math.round(g.items.reduce((a,q)=>a+(Number(q.worldY??q.y)||0),0)/g.items.length)}" transform="translate(${g.x} ${g.y})"><circle r="19" fill="#493923" stroke="#f0d7a4" stroke-width="2.5"/><text y="5" text-anchor="middle" fill="#fff0cf" font-size="13" font-weight="bold">${g.items.length}</text></g>`)}}); 
+  const groups=[];
+  candidates.forEach(f=>{let g=groups.find(g=>Math.hypot(g.x-f._base.x,g.y-f._base.y)<54);if(!g){g={x:f._base.x,y:f._base.y,items:[]};groups.push(g)}g.items.push(f);g.x=g.items.reduce((a,q)=>a+q._base.x,0)/g.items.length;g.y=g.items.reduce((a,q)=>a+q._base.y,0)/g.items.length});
+  groups.forEach(g=>{if(g.items.length===1){const f=g.items[0];bits.push(`<g class="atlas-place-hit" tabindex="0" role="button" aria-label="${escAttr(f.name||'Lieu')}" data-atlas-entity="${escAttr(f.id||'')}" data-atlas-x="${Number(f.worldX??f.x)||0}" data-atlas-y="${Number(f.worldY??f.y)||0}" data-atlas-kind="place"><circle cx="${g.x}" cy="${g.y}" r="8" fill="#765737" stroke="#f0d7a4" stroke-width="2"/></g>`)}else{bits.push(`<g class="atlas-cluster" tabindex="0" role="button" aria-label="${g.items.length} lieux connus, zoomer" data-atlas-kind="cluster" data-atlas-x="${Math.round(g.items.reduce((a,q)=>a+(Number(q.worldX??q.x)||0),0)/g.items.length)}" data-atlas-y="${Math.round(g.items.reduce((a,q)=>a+(Number(q.worldY??q.y)||0),0)/g.items.length)}" transform="translate(${g.x} ${g.y})"><circle r="19" fill="#493923" stroke="#f0d7a4" stroke-width="2.5"/><text y="5" text-anchor="middle" fill="#fff0cf" font-size="13" font-weight="bold">${g.items.length}</text></g>`)}});
  }else{
-  const labelBoxes=[];
-  const overlaps=(a,b)=>a.x<b.x+b.w+7&&a.x+a.w+7>b.x&&a.y<b.y+b.h+5&&a.y+a.h+5>b.y;
-  candidates.forEach((f,i)=>{
-   let x=f._base.x,y=f._base.y;
-   for(let pass=0;pass<16;pass++){let moved=false;for(const q of placed){const dx=x-q.x,dy=y-q.y,d=Math.hypot(dx,dy),min=(iconSize+q.size)*.43+12;if(d>0&&d<min){const push=(min-d)*.56;x+=dx/d*push;y+=dy/d*push;moved=true}}if(!moved)break}
-   placed.push({x,y,size:iconSize});
+  candidates.forEach(f=>{
+   const x=f._base.x,groundY=f._base.y,w=f._width,h=f._height;
    const rawLabel=String(f.name||'Lieu connu'),label=escAttr(rawLabel),url=f._asset?atlasV9Url(f._asset):'';
    const showLabel=v.level==='local'||(v.level==='region'&&v.zoomFactor>=1.15);
-   const labelW=Math.max(54,Math.min(190,rawLabel.length*6.4+16)),labelH=21;
-   const offsets=[[0,iconSize*.72+12],[0,-iconSize*.72-12],[-(iconSize*.5+labelW/2+9),0],[iconSize*.5+labelW/2+9,0],[-labelW*.38,iconSize*.8+15],[labelW*.38,-iconSize*.8-15]];
+   const labelW=Math.max(64,Math.min(210,rawLabel.length*6.6+18)),labelH=22;
+   // Etiquettes attachées au point d'ancrage, avec un petit trait de rappel.
+   const offsets=[[0,h*.5+labelH*.5+8],[0,-h*.5-labelH*.5-8],[-(w*.5+labelW*.5+12),0],[w*.5+labelW*.5+12,0]];
    let chosen=null;
    if(showLabel){
     for(const [ox,oy] of offsets){
-     const bx=x+ox-labelW/2,by=y+oy-labelH/2,box={x:bx,y:by,w:labelW,h:labelH};
+     const bx=x+ox-labelW/2,by=groundY+oy-labelH/2,box={x:bx,y:by,w:labelW,h:labelH};
      if(bx>=4&&bx+labelW<=W-4&&by>=4&&by+labelH<=H-4&&!labelBoxes.some(q=>overlaps(box,q))){chosen={x:bx,y:by,box};break}
     }
     if(chosen)labelBoxes.push(chosen.box);
    }
-   const title=chosen?`<g class="atlas-label-group"><rect class="atlas-label-bg" x="${chosen.x}" y="${chosen.y}" width="${labelW}" height="${labelH}" rx="5"/><text class="atlas-map-label" x="${chosen.x+labelW/2}" y="${chosen.y+14}" text-anchor="middle">${label}</text></g>`:'';
-   const hitW=Math.max(iconSize*1.5,chosen?labelW:iconSize*1.5),hitH=iconSize*(chosen?1.8:1.3);
-   bits.push(`<g class="atlas-place-hit" tabindex="0" role="button" aria-label="${label}" data-atlas-entity="${escAttr(f.id||'')}" data-atlas-x="${Number(f.worldX??f.x)||0}" data-atlas-y="${Number(f.worldY??f.y)||0}" data-atlas-kind="place"><title>${label}</title><ellipse cx="${x}" cy="${y+iconSize*.36}" rx="${iconSize*.36}" ry="${iconSize*.12}" fill="#302417" opacity=".18"/>${url?`<image class="atlas-feature-image" href="${escAttr(url)}" x="${x-iconSize/2}" y="${y-iconSize/2}" width="${iconSize}" height="${iconSize}" preserveAspectRatio="xMidYMid meet"/>`:`<circle cx="${x}" cy="${y}" r="${iconSize*.34}" fill="#bda77c" stroke="#685438" stroke-width="2"/>`}${title}<rect class="atlas-place-hitbox" x="${x-hitW/2}" y="${y-iconSize*.65}" width="${hitW}" height="${hitH}" rx="8"/></g>`);
+   const labelMarkup=chosen?`<path class="atlas-label-leader" d="M${x} ${groundY+2} L${chosen.x+labelW/2} ${chosen.y+(chosen.y>groundY?0:labelH)}"/><g class="atlas-label-group"><rect class="atlas-label-bg" x="${chosen.x}" y="${chosen.y}" width="${labelW}" height="${labelH}" rx="6"/><text class="atlas-map-label" x="${chosen.x+labelW/2}" y="${chosen.y+14.5}" text-anchor="middle">${label}</text></g>`:'';
+   const hitX=x-w*.58,hitY=groundY-h*1.04,hitW=w*1.16,hitH=h*1.12+(chosen?labelH+14:0);
+   const shadow=`<ellipse class="atlas-ground-shadow" cx="${x}" cy="${groundY-1}" rx="${w*.34}" ry="${Math.max(4,w*.105)}"/>`;
+   const image=url?`<image class="atlas-feature-image atlas-place-image" href="${escAttr(url)}" x="${x-w/2}" y="${groundY-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"/>`:`<circle cx="${x}" cy="${groundY-8}" r="${Math.max(8,w*.18)}" fill="#bda77c" stroke="#685438" stroke-width="2"/>`;
+   bits.push(`<g class="atlas-place-hit" tabindex="0" role="button" aria-label="${label}" data-atlas-entity="${escAttr(f.id||'')}" data-atlas-x="${Number(f.worldX??f.x)||0}" data-atlas-y="${Number(f.worldY??f.y)||0}" data-atlas-kind="place"><title>${label}</title>${shadow}${image}${labelMarkup}<rect class="atlas-place-hitbox" x="${hitX}" y="${hitY}" width="${hitW}" height="${hitH}" rx="8"/></g>`);
   });
  }
  // Region labels remain clickable even when the background is not interactive.
