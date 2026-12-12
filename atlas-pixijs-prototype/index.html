@@ -222,46 +222,62 @@ function selectPlace(place){selected=place;$('selectedName').textContent=place.n
 function updateLayerVisibility(){for(const [id,layer] of Object.entries(layers))layer.visible=layerState[id]!==false}
 function updateTransform(){const r=stage.getBoundingClientRect();const sx=Math.min(r.width/1000,r.height/650)*zoom;world.scale.set(sx);world.position.set(r.width/2+panX,r.height/2+panY);world.pivot.set(500,325)}
 function addMask(texture){
- // Fond isolé : le masque est un frère du calque de biome dans le monde Pixi,
- // et non un enfant du même conteneur que le sprite.
+ // IMPORTANT : le masque doit rester dans le même conteneur local que le sprite.
+ // C'est la structure qui fonctionnait dans la version PixiJS précédemment validée.
  bgLayer.removeChildren();
- if(biomeMask){world.removeChild(biomeMask);biomeMask.destroy({children:true});biomeMask=null}
  biomeTexture=texture;
- biomeSprite=new Sprite(texture);
- biomeSprite.anchor.set(.5);
- biomeSprite.x=500;biomeSprite.y=325;
- // Le fond remplit la région avec une marge de sécurité, sans étirement extrême.
+ const sprite=new Sprite(texture);
+ sprite.anchor.set(.5);
+ sprite.x=500;
+ sprite.y=325;
  const scale=Math.max(810/texture.width,470/texture.height);
- biomeSprite.scale.set(scale);
- bgLayer.addChild(biomeSprite);
- const poly=pathToScreen(region.boundary).flatMap(p=>[p.x,p.y]);
- biomeMask=new Graphics().poly(poly).fill({color:0xffffff});
- biomeMask.renderable=false;
- world.addChild(biomeMask);
- biomeSprite.mask=biomeMask;
- // Replacer le masque au-dessus dans l'arbre de scène tout en le gardant non rendu.
- world.setChildIndex(biomeMask,world.children.length-1);
+ sprite.scale.set(scale);
+
+ const mask=new Graphics()
+  .poly(pathToScreen(region.boundary).flatMap(p=>[p.x,p.y]))
+  .fill({color:0xffffff});
+ mask.renderable=false;
+
+ bgLayer.addChild(sprite,mask);
+ sprite.mask=mask;
+ biomeSprite=sprite;
+ biomeMask=mask;
  bgLayer.visible=layerState.biome!==false;
 }
+
 async function loadVariant(n){
  const url=`./assets/biomes/forest-0${n}.webp`;
+ const absoluteUrl=new URL(url,document.baseURI).href;
  try{
-  const texture=await Assets.load(url);
+  const response=await fetch(absoluteUrl,{cache:'no-store'});
+  if(!response.ok) throw new Error(`HTTP ${response.status} — ${absoluteUrl}`);
+  const texture=await Assets.load(absoluteUrl);
   addMask(texture);
-  $('engineStatus').textContent=`Fond forest-0${n}.webp chargé · masque régional indépendant appliqué`;
+  $('engineStatus').textContent=`Fond forest-0${n}.webp chargé (${texture.width}×${texture.height}) · masque régional appliqué`;
+  return true;
  }catch(err){
-  // Secours visuel : afficher le fond sans masque plutôt qu'un canevas vide.
-  console.error('Échec du masque/fond du biome :',err);
+  console.error('Échec du chargement du fond du biome :',err);
+  // Secours : si la texture existe mais que le masque pose problème, on l'affiche entière.
   try{
-   const texture=biomeTexture || await Assets.load(url);
+   const texture=biomeTexture || await Assets.load(absoluteUrl);
    bgLayer.removeChildren();
-   if(biomeMask){world.removeChild(biomeMask);biomeMask.destroy({children:true});biomeMask=null}
-   const sprite=new Sprite(texture);sprite.anchor.set(.5);sprite.x=500;sprite.y=325;
-   const scale=Math.max(810/texture.width,470/texture.height);sprite.scale.set(scale);
-   bgLayer.addChild(sprite);bgLayer.visible=true;
-   $('engineStatus').textContent='Fond chargé en mode secours (sans découpe régionale).';
+   const sprite=new Sprite(texture);
+   sprite.anchor.set(.5);
+   sprite.x=500;
+   sprite.y=325;
+   sprite.scale.set(Math.max(810/texture.width,470/texture.height));
+   bgLayer.addChild(sprite);
+   biomeSprite=sprite;
+   biomeMask=null;
+   bgLayer.visible=true;
+   $('engineStatus').textContent=`Fond chargé sans masque régional · ${texture.width}×${texture.height}`;
+   return true;
   }catch(fallbackError){
-   $('engineStatus').textContent='Fond du biome introuvable : '+fallbackError.message;
+   biomeTexture=null;
+   biomeSprite=null;
+   biomeMask=null;
+   $('engineStatus').textContent=`FOND INTROUVABLE : ${fallbackError.message}`;
+   return false;
   }
  }
 }
