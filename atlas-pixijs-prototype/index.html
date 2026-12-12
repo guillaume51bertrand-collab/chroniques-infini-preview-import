@@ -42,7 +42,7 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
  <div class="card"><h3>Région de test</h3><p><b>Forêt d'Émeraude</b></p><p>Biome : Forêt · Taille : moyenne</p><p>Projection : oblique 2D libre, sans grille imposée.</p><p id="wallSummary" class="status">Remparts : génération en cours…</p></div>
  <div class="card"><h3>Éléments affichés</h3><div class="legend"><span><i class="dot" style="background:#78934d"></i>Végétation</span><span><i class="dot" style="background:#b88b4e"></i>Chemins</span><span><i class="dot" style="background:#4b9aaa"></i>Eau</span><span><i class="dot" style="background:#d7b875"></i>Lieux</span></div><p class="status" id="engineStatus">Initialisation du moteur…</p></div>
  <div class="card"><h3>Lieu sélectionné</h3><p id="selectedName">Aucun lieu sélectionné.</p><p id="selectedDescription" class="status">Clique sur un repère de la carte.</p></div>
- <div class="card"><h3>Test de compatibilité</h3><ul><li>Coordonnées mondiales X/Y libres.</li><li>Fonds de biome découpés par un masque de région.</li><li>Calques indépendants.</li><li>Sprites monumentaux Remparts V1 assemblés autour des ouvertures.</li><li>Export JSON de la région de test.</li></ul><button id="export">Exporter la région JSON</button></div>
+ <div class="card"><h3>Test de compatibilité</h3><ul><li>Coordonnées mondiales X/Y libres.</li><li>Fonds de biome découpés par un masque de région.</li><li>Calques indépendants.</li><li>Sprites monumentaux Remparts V1 · orientations isométriques contraintes.</li><li>Export JSON de la région de test.</li></ul><button id="export">Exporter la région JSON</button></div>
  <div class="card"><h3>État du prototype</h3><p class="status">Cette démonstration ne modifie ni l'index principal, ni le Worker, ni les sauvegardes. Elle utilise un sous-ensemble des ressources V9 disponibles dans le dossier de test.</p><p class="status danger">PixiJS est chargé depuis un CDN : une connexion Internet est nécessaire.</p></div>
 </aside>
 </main>
@@ -169,10 +169,10 @@ function makeWallGeometry(){
 function drawWalls(){
  wallLayer.removeChildren();
  const ordered=[];
- const wallIds=['R02','R03','R04','R01'];
+ const wallIds=['R02','R03','R04'];
  const ruinIds=['V01','V02','V03','V04'];
  const cornerIds=['A01','A02','A03','A04'];
- const passageIds=['P01','P02','P03','P04'];
+ const passageIds=['P02','P03','P04'];
  const rng=seededRandom((region.wallSeed||1)^0x5a17c9);
  const screenPoint=(p)=>project(p.x,p.y);
 
@@ -181,16 +181,20 @@ function drawWalls(){
   const a=screenPoint(piece.a),b=screenPoint(piece.b);
   const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
   if(len<18)return;
-  const useRuin=rng()<.13;
+  const useRuin=rng()<.10;
   const id=useRuin?ruinIds[Math.floor(rng()*ruinIds.length)]:wallIds[(piece.edgeIndex+i)%wallIds.length];
   const texture=wallTextures[id];
   if(!texture)return;
   const sprite=new Sprite(texture);
   sprite.anchor.set(.5,.92);
   sprite.position.set((a.x+b.x)/2,(a.y+b.y)/2);
-  sprite.rotation=Math.atan2(dy,dx);
-  const targetWidth=Math.max(24,len*1.08);
-  sprite.scale.set(targetWidth/texture.width);
+  const rawAngle=Math.atan2(dy,dx);
+  const isoAxis=Math.PI/2-Math.atan(0.5);
+  const candidates=[isoAxis,-isoAxis,Math.PI+isoAxis,Math.PI-isoAxis];
+  sprite.rotation=candidates.reduce((best,a)=>Math.abs(Math.atan2(Math.sin(rawAngle-a),Math.cos(rawAngle-a)))<Math.abs(Math.atan2(Math.sin(rawAngle-best),Math.cos(rawAngle-best)))?a:best,candidates[0]);
+  const targetWidth=Math.max(34,len*1.02);
+  const uniformScale=targetWidth/texture.width;
+  sprite.scale.set(uniformScale);
   ordered.push({y:sprite.y+sprite.height*.25,x:sprite.x,obj:sprite});
  });
 
