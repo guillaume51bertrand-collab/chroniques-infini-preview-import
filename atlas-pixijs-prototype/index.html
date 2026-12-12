@@ -42,7 +42,7 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
  <div class="card"><h3>Région de test</h3><p><b>Forêt d'Émeraude</b></p><p>Biome : Forêt · Taille : moyenne</p><p>Projection : oblique 2D libre, sans grille imposée.</p><p id="wallSummary" class="status">Remparts : génération en cours…</p></div>
  <div class="card"><h3>Éléments affichés</h3><div class="legend"><span><i class="dot" style="background:#78934d"></i>Végétation</span><span><i class="dot" style="background:#b88b4e"></i>Chemins</span><span><i class="dot" style="background:#4b9aaa"></i>Eau</span><span><i class="dot" style="background:#d7b875"></i>Lieux</span></div><p class="status" id="engineStatus">Initialisation du moteur…</p></div>
  <div class="card"><h3>Lieu sélectionné</h3><p id="selectedName">Aucun lieu sélectionné.</p><p id="selectedDescription" class="status">Clique sur un repère de la carte.</p></div>
- <div class="card"><h3>Test de compatibilité</h3><ul><li>Coordonnées mondiales X/Y libres.</li><li>Fonds de biome découpés par un masque de région.</li><li>Calques indépendants.</li><li>Objets V9 transparents chargés comme sprites.</li><li>Export JSON de la région de test.</li></ul><button id="export">Exporter la région JSON</button></div>
+ <div class="card"><h3>Test de compatibilité</h3><ul><li>Coordonnées mondiales X/Y libres.</li><li>Fonds de biome découpés par un masque de région.</li><li>Calques indépendants.</li><li>Sprites monumentaux Remparts V1 assemblés autour des ouvertures.</li><li>Export JSON de la région de test.</li></ul><button id="export">Exporter la région JSON</button></div>
  <div class="card"><h3>État du prototype</h3><p class="status">Cette démonstration ne modifie ni l'index principal, ni le Worker, ni les sauvegardes. Elle utilise un sous-ensemble des ressources V9 disponibles dans le dossier de test.</p><p class="status danger">PixiJS est chargé depuis un CDN : une connexion Internet est nécessaire.</p></div>
 </aside>
 </main>
@@ -107,80 +107,132 @@ function perimeterData(points){const edges=[];let total=0;for(let i=0;i<points.l
 function pointOnPerimeter(data,d){d=((d%data.total)+data.total)%data.total;const e=data.edges.find(x=>d>=x.start&&d<=x.start+x.len)||data.edges[data.edges.length-1];const t=e.len?(d-e.start)/e.len:0;return {x:e.a[0]+(e.b[0]-e.a[0])*t,y:e.a[1]+(e.b[1]-e.a[1])*t}}
 function makeWallGeometry(){
  const rng=seededRandom(region.wallSeed||1),data=perimeterData(region.boundary);
- const count=1+Math.floor(rng()*5),margin=Math.min(3,data.total/(count*3));
- const offsets=[];for(let i=0;i<count;i++){const base=(i+.5)*data.total/count;const jitter=(rng()-.5)*data.total/count*.42;offsets.push((base+jitter+data.total)%data.total)}offsets.sort((a,b)=>a-b);
+ const count=1+Math.floor(rng()*5);
+ const offsets=[];
+ for(let i=0;i<count;i++){
+  const base=(i+.5)*data.total/count;
+  const jitter=(rng()-.5)*data.total/count*.42;
+  offsets.push((base+jitter+data.total)%data.total);
+ }
+ offsets.sort((a,b)=>a-b);
  const gateWidth=Math.min(2.8,data.total/(count*7));
- const gates=offsets.map((d,i)=>{const p=pointOnPerimeter(data,d);const before=pointOnPerimeter(data,d-gateWidth/2),after=pointOnPerimeter(data,d+gateWidth/2);return {id:`gate-${i+1}`,x:+p.x.toFixed(2),y:+p.y.toFixed(2),width:+gateWidth.toFixed(2),before,after}});
- const cuts=[];for(const g of gates)cuts.push([offsets[gates.indexOf(g)]-gateWidth/2,offsets[gates.indexOf(g)]+gateWidth/2]);
- const segments=[];for(let i=0;i<count;i++){const end=offsets[i]-gateWidth/2,start=offsets[(i+1)%count]+gateWidth/2;let from=offsets[i]+gateWidth/2,to=offsets[(i+1)%count]-gateWidth/2;if(i===count-1)to+=data.total;let d=from;while(d<to){const a=pointOnPerimeter(data,d),b=pointOnPerimeter(data,Math.min(d+Math.max(1.8,data.total/90),to));segments.push([[a.x,a.y],[b.x,b.y]]);d+=Math.max(1.8,data.total/90)}}
- region.walls={gateCount:count,gates:gates.map(g=>({id:g.id,x:g.x,y:g.y,width:g.width})),gateOffsets:offsets,segments};
- // Chaque porte reçoit un chemin depuis le lieu habité le plus proche.
- region.gatePaths=gates.map(g=>{const nearest=[...region.places].sort((a,b)=>Math.hypot(a.x-g.x,a.y-g.y)-Math.hypot(b.x-g.x,b.y-g.y))[0];const mid={x:(nearest.x+g.x)/2,y:(nearest.y+g.y)/2};return {id:`path-${g.id}`,from:nearest.id,to:g.id,kind:'gate-connection',points:[[nearest.x,nearest.y],[mid.x,mid.y],[g.x,g.y]]}});
+ const gates=offsets.map((d,i)=>{
+  const p=pointOnPerimeter(data,d);
+  return {id:`gate-${i+1}`,x:+p.x.toFixed(2),y:+p.y.toFixed(2),width:+gateWidth.toFixed(2),offset:d};
+ });
+ const cuts=offsets.map(d=>[d-gateWidth/2,d+gateWidth/2]);
+ const pieces=[];
+ // Découpe chaque arête du périmètre autour des ouvertures.
+ for(let ei=0;ei<data.edges.length;ei++){
+  const edge=data.edges[ei],edgeStart=edge.start,edgeEnd=edge.start+edge.len;
+  const localCuts=[];
+  for(const [ca,cb] of cuts){
+   for(const shift of [-data.total,0,data.total]){
+    const a=Math.max(edgeStart,ca+shift),b=Math.min(edgeEnd,cb+shift);
+    if(b>a)localCuts.push([a,b]);
+   }
+  }
+  localCuts.sort((a,b)=>a[0]-b[0]);
+  const merged=[];
+  for(const c of localCuts){
+   const last=merged[merged.length-1];
+   if(last&&c[0]<=last[1])last[1]=Math.max(last[1],c[1]);
+   else merged.push(c.slice());
+  }
+  let cursor=edgeStart;
+  for(const c of merged){
+   if(c[0]-cursor>.45){
+    const a=pointOnPerimeter(data,cursor),b=pointOnPerimeter(data,c[0]);
+    pieces.push({edgeIndex:ei,a:{x:a.x,y:a.y},b:{x:b.x,y:b.y}});
+   }
+   cursor=Math.max(cursor,c[1]);
+  }
+  if(edgeEnd-cursor>.45){
+   const a=pointOnPerimeter(data,cursor),b=pointOnPerimeter(data,edgeEnd);
+   pieces.push({edgeIndex:ei,a:{x:a.x,y:a.y},b:{x:b.x,y:b.y}});
+  }
+ }
+ region.walls={
+  gateCount:count,
+  gates:gates.map(({id,x,y,width})=>({id,x,y,width})),
+  gateOffsets:offsets,
+  pieces,
+  segments:pieces.map(p=>[[p.a.x,p.a.y],[p.b.x,p.b.y]])
+ };
+ // Un chemin rejoint chaque ouverture depuis le lieu habité le plus proche.
+ region.gatePaths=gates.map(g=>{
+  const nearest=[...region.places].sort((a,b)=>Math.hypot(a.x-g.x,a.y-g.y)-Math.hypot(b.x-g.x,b.y-g.y))[0];
+  const mid={x:(nearest.x+g.x)/2,y:(nearest.y+g.y)/2};
+  return {id:`path-${g.id}`,from:nearest.id,to:g.id,kind:'gate-connection',points:[[nearest.x,nearest.y],[mid.x,mid.y],[g.x,g.y]]};
+ });
 }
 function drawWalls(){
  wallLayer.removeChildren();
- const masonry = new Container();
- // Les segments sont dessinés en petits pans de maçonnerie avec une face verticale
- // et un couronnement décalé dans la profondeur de la projection oblique.
- for(let si=0;si<region.walls.segments.length;si++){
-  const seg=region.walls.segments[si],pts=pathToScreen(seg),a=pts[0],b=pts[1];
-  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
-  const nx=-dy/len,ny=dx/len;
-  const depth=5.5;
-  const g=new Graphics();
-  // Ombre portée
-  g.moveTo(a.x+2,a.y+depth+5).lineTo(b.x+2,b.y+depth+5)
-   .stroke({color:0x30271c,width:12,alpha:.30,cap:'square'});
-  // Face extérieure, légèrement plus sombre vers le bas
-  g.poly([a.x,a.y,b.x,b.y,b.x,b.y+depth,a.x,a.y+depth])
-   .fill({color:0x75664e}).stroke({color:0x403729,width:1,alpha:.8});
-  // Couronnement supérieur : dalle en relief
-  g.poly([a.x-nx*2,a.y-2-ny*2,b.x-nx*2,b.y-2-ny*2,b.x+nx*2,b.y+2+ny*2,a.x+nx*2,a.y+2+ny*2])
-   .fill({color:0xc2b18e}).stroke({color:0x594b37,width:1.1});
-  // Ligne de lumière sur l'arête
-  g.moveTo(a.x-nx*1.5,a.y-2-ny*1.5).lineTo(b.x-nx*1.5,b.y-2-ny*1.5)
-   .stroke({color:0xe0d0ad,width:1.2,alpha:.9});
-  // Joints de pierres, réguliers mais discrets
-  if(si%2===0){
-   const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
-   g.moveTo(mx,my+1).lineTo(mx,my+depth-1).stroke({color:0x4c4030,width:1,alpha:.7});
-  }
-  // Quelques créneaux bas, intégrés au profil du mur
-  if(si%7===2){
-   const t=.5, cx=a.x+dx*t,cy=a.y+dy*t;
-   g.roundRect(cx-3,cy-5,6,5,1).fill({color:0x8e7c5e}).stroke({color:0x594b37,width:.7});
-  }
-  masonry.addChild(g);
- }
- // Portes : véritables ouvertures, encadrées par deux piliers de pierre et un linteau.
- for(const gate of region.walls.gates){
-  const p=project(gate.x,gate.y),g=new Graphics();
+ const ordered=[];
+ const wallIds=['R02','R03','R04','R01'];
+ const ruinIds=['V01','V02','V03','V04'];
+ const cornerIds=['A01','A02','A03','A04'];
+ const passageIds=['P01','P02','P03','P04'];
+ const rng=seededRandom((region.wallSeed||1)^0x5a17c9);
+ const screenPoint=(p)=>project(p.x,p.y);
+
+ // Sections principales : un sprite par pan droit, ajusté sans déformation.
+ region.walls.pieces.forEach((piece,i)=>{
+  const a=screenPoint(piece.a),b=screenPoint(piece.b);
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+  if(len<18)return;
+  const useRuin=rng()<.13;
+  const id=useRuin?ruinIds[Math.floor(rng()*ruinIds.length)]:wallIds[(piece.edgeIndex+i)%wallIds.length];
+  const texture=wallTextures[id];
+  if(!texture)return;
+  const sprite=new Sprite(texture);
+  sprite.anchor.set(.5,.92);
+  sprite.position.set((a.x+b.x)/2,(a.y+b.y)/2);
+  sprite.rotation=Math.atan2(dy,dx);
+  const targetWidth=Math.max(24,len*1.08);
+  sprite.scale.set(targetWidth/texture.width);
+  ordered.push({y:sprite.y+sprite.height*.25,x:sprite.x,obj:sprite});
+ });
+
+ // Angles monumentaux aux sommets : raccord visuel, pas de tours de garde.
+ region.boundary.forEach((point,i)=>{
+  const p=project(point[0],point[1]),id=cornerIds[i%cornerIds.length],texture=wallTextures[id];
+  if(!texture)return;
+  const sprite=new Sprite(texture);
+  sprite.anchor.set(.5,.91);
+  sprite.position.set(p.x,p.y);
+  const scale=Math.min(.052,Math.max(.034,textureScaleForCorner(texture)));
+  sprite.scale.set(scale);
+  sprite.rotation=0;
+  ordered.push({y:sprite.y+sprite.height*.18,x:sprite.x,obj:sprite});
+ });
+
+ // Les passages sont des ouvertures architecturales monumentales.
+ region.walls.gates.forEach((gate,i)=>{
   const data=perimeterData(region.boundary);
-  const d=region.walls.gateOffsets?.[region.walls.gates.indexOf(gate)] ?? 0;
-  const tangentA=pointOnPerimeter(data,d-.4),tangentB=pointOnPerimeter(data,d+.4);
-  const ta=project(tangentA.x,tangentA.y),tb=project(tangentB.x,tangentB.y);
-  const angle=Math.atan2(tb.y-ta.y,tb.x-ta.x),ux=Math.cos(angle),uy=Math.sin(angle);
-  const px=-uy,py=ux;
-  // Deux montants de part et d'autre du passage
-  for(const side of [-1,1]){
-   const cx=p.x+ux*side*9,cy=p.y+uy*side*9;
-   g.ellipse(cx,cy+7,5,2.5).fill({color:0x30271d,alpha:.3});
-   g.poly([cx-3,cy-1,cx+3,cy-1,cx+3,cy+9,cx-3,cy+9])
-    .fill({color:0x6d5a40}).stroke({color:0x3e3326,width:1});
-   g.poly([cx-4,cy-3,cx+4,cy-3,cx+4,cy,cx-4,cy])
-    .fill({color:0xc5b18a}).stroke({color:0x574832,width:1});
-  }
-  // Arc en pierre au-dessus de la baie
-  g.moveTo(p.x-ux*7,p.y-2).lineTo(p.x-ux*7,p.y-9).quadraticCurveTo(p.x,p.y-17,p.x+ux*7,p.y-9).lineTo(p.x+ux*7,p.y-2)
-   .stroke({color:0xd0bd98,width:3,cap:'round'});
-  // Porte en bois reculée dans l'ouverture
-  g.moveTo(p.x-ux*4,p.y+1).lineTo(p.x-ux*4,p.y+7).lineTo(p.x+ux*4,p.y+7).lineTo(p.x+ux*4,p.y+1)
-   .stroke({color:0x5b3821,width:3});
-  g.moveTo(p.x,p.y+1).lineTo(p.x,p.y+7).stroke({color:0xb68b53,width:1});
-  masonry.addChild(g);
- }
- wallLayer.addChild(masonry);
- $('wallSummary').textContent=`Remparts fermés · ${region.walls.gateCount} ${region.walls.gateCount>1?'portes':'porte'} · passages reliés aux chemins`;
+  const d=region.walls.gateOffsets[i]||0;
+  const tangentA=pointOnPerimeter(data,d-.45); const ta=project(tangentA.x,tangentA.y);
+  const tangentB=pointOnPerimeter(data,d+.45); const tb=project(tangentB.x,tangentB.y);
+  const angle=Math.atan2(tb.y-ta.y,tb.x-ta.x);
+  const p=project(gate.x,gate.y);
+  const id=passageIds[i%passageIds.length],texture=wallTextures[id];
+  if(!texture)return;
+  const sprite=new Sprite(texture);
+  sprite.anchor.set(.5,.88);
+  sprite.position.set(p.x,p.y);
+  sprite.rotation=angle;
+  const targetWidth=Math.max(38,Math.min(58,gate.width*16));
+  sprite.scale.set(targetWidth/texture.width);
+  ordered.push({y:sprite.y+sprite.height*.25,x:sprite.x,obj:sprite});
+ });
+
+ ordered.sort((a,b)=>a.y-b.y||a.x-b.x);
+ for(const item of ordered)wallLayer.addChild(item.obj);
+
+ $('wallSummary').textContent=`Remparts monumentaux · ${region.walls.gateCount} ${region.walls.gateCount>1?'passages':'passage'} · sprites V1 assemblés · chemins raccordés`;
+}
+function textureScaleForCorner(texture){
+ return Math.min(0.052,78/Math.max(texture.width,texture.height));
 }
 function regenerateWalls(){region.wallSeed=(Math.floor(Math.random()*0x7fffffff)>>>0)||1;makeWallGeometry();drawWalls();drawPaths();$('engineStatus').textContent='Remparts régénérés · périmètre fermé et accès recalculés'}
 
@@ -258,13 +310,27 @@ async function loadVariant(n){
   }
  }
 }
+const wallTextures={};
+async function loadWallLibrary(){
+ const ids=['R01','R02','R03','R04','A01','A02','A03','A04','P01','P02','P03','P04','V01','V02','V03','V04','T01','T02','T03','T04'];
+ const manifest=await (await fetch('./assets/remparts-v1/manifest.json')).json();
+ const byId=Object.fromEntries(manifest.assets.map(a=>[a.id,a]));
+ await Promise.all(ids.map(async id=>{
+  const item=byId[id];
+  if(!item)throw new Error(`Sprite ${id} absent du manifeste Remparts V1`);
+  wallTextures[id]=await Assets.load(`./assets/remparts-v1/${item.file}`);
+ }));
+ return ids.length;
+}
 async function start(){
  await app.init({background:0xc9bea3,resizeTo:stage,antialias:true,autoDensity:true,resolution:Math.min(window.devicePixelRatio||1,2),preference:'webgl'});
  stage.appendChild(app.canvas);app.canvas.style.width='100%';app.canvas.style.height='100%';app.canvas.style.display='block';app.stage.addChild(world);
  layers.biome=bgLayer;layers.boundary=boundaryLayer;layers.walls=wallLayer;layers.routes=routeLayer;layers.water=waterLayer;layers.vegetation=vegLayer;layers.places=placeLayer;
+ world.setChildIndex(bgLayer,0);
  const [cottage,cottageAlt]=await Promise.all([Assets.load('./assets/v9/CON-002.webp'),Assets.load('./assets/v9/CON-004.webp')]);
+ const loadedWallCount=await loadWallLibrary();
  makeWallGeometry();await loadVariant(1);drawBoundary();drawWalls();drawPaths();drawRiver();drawVegetation();drawPlaces({cottage,cottageAlt});updateTransform();
- $('engineStatus').textContent='PixiJS 8.17.1 initialisé · textures locales chargées · remparts générés';
+ $('engineStatus').textContent=`PixiJS 8.17.1 · ${loadedWallCount} sprites Remparts V1 chargés · biome sans masque (version stable de test)`;
 }
 start().catch(err=>{$('engineStatus').textContent='Erreur de chargement : '+err.message;console.error(err)});
 
@@ -272,7 +338,7 @@ $('rerollWalls').onclick=()=>regenerateWalls();
 $('zoomIn').onclick=()=>{zoom=Math.min(2.2,zoom*1.15);updateTransform()};$('zoomOut').onclick=()=>{zoom=Math.max(.55,zoom/1.15);updateTransform()};$('reset').onclick=()=>{zoom=1;panX=0;panY=0;updateTransform()};
 $('variant').onchange=e=>loadVariant(Number(e.target.value)).catch(console.error);
 document.querySelectorAll('[data-layer]').forEach(input=>input.addEventListener('change',()=>{layerState[input.dataset.layer]=input.checked;updateLayerVisibility()}));
-$('export').onclick=()=>{const blob=new Blob([JSON.stringify(region,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='foret-emeraude-pixi-prototype.json';a.click();URL.revokeObjectURL(url)};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify({...region,wallLibrary:{version:'1.0.0',spriteCount:20,manifest:'./assets/remparts-v1/manifest.json'}},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='foret-emeraude-pixi-prototype.json';a.click();URL.revokeObjectURL(url)};
 stage.addEventListener('pointerdown',e=>{if(e.target!==app.canvas)return;dragging=true;dragStart={x:e.clientX,y:e.clientY,px:panX,py:panY};stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(!dragging||!dragStart)return;panX=dragStart.px+e.clientX-dragStart.x;panY=dragStart.py+e.clientY-dragStart.y;updateTransform()});
 stage.addEventListener('pointerup',()=>{dragging=false;dragStart=null});stage.addEventListener('pointercancel',()=>{dragging=false;dragStart=null});
