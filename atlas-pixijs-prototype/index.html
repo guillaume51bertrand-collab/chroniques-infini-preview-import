@@ -134,12 +134,35 @@ function drawPlaces(textures){
 function selectPlace(place){selected=place;$('selectedName').textContent=place.name;$('selectedDescription').textContent=place.description;$('engineStatus').textContent=`PixiJS actif · lieu sélectionné : ${place.name}`}
 function updateLayerVisibility(){for(const [id,layer] of Object.entries(layers))layer.visible=layerState[id]!==false}
 function updateTransform(){const r=stage.getBoundingClientRect();const sx=Math.min(r.width/1000,r.height/650)*zoom;world.scale.set(sx);world.position.set(r.width/2+panX,r.height/2+panY);world.pivot.set(500,325)}
-function addMask(texture){
- bgLayer.removeChildren();
- const sprite=new Sprite(texture);sprite.x=95;sprite.y=90;sprite.width=810;sprite.height=470;
- const mask=new Graphics().poly(pathToScreen(region.boundary).flatMap(p=>[p.x,p.y])).fill(0xffffff);mask.renderable=false;
- bgLayer.addChild(sprite,mask);sprite.mask=mask;
+
+function addMask(texture) {
+  bgLayer.removeChildren();
+
+  // 1. Construire le masque dans les coordonnées du monde
+  const points = pathToScreen(region.boundary);
+
+  const mask = new Graphics()
+    .poly(points.flatMap(p => [p.x, p.y]))
+    .fill(0xffffff);
+
+  mask.label = 'forest-region-mask';
+
+  // 2. Positionner le fond forestier
+  const sprite = new Sprite(texture);
+  sprite.x = 95;
+  sprite.y = 90;
+  sprite.width = 810;
+  sprite.height = 470;
+  sprite.label = 'forest-biome-background';
+
+  // 3. Ajouter le masque AVANT le sprite
+  bgLayer.addChild(mask);
+  bgLayer.addChild(sprite);
+
+  // 4. Appliquer le découpage régional
+  sprite.mask = mask;
 }
+
 async function loadVariant(n){const url=`./assets/biomes/forest-0${n}.webp`;const texture=await Assets.load(url);addMask(texture);$('engineStatus').textContent=`PixiJS actif · fond forest-0${n}.webp chargé · masque régional appliqué`}
 async function start(){
  await app.init({background:0xc9bea3,resizeTo:stage,antialias:true,autoDensity:true,resolution:Math.min(window.devicePixelRatio||1,2),preference:'webgl'});
