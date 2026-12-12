@@ -1,31 +1,211 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Les Chroniques de l'Infini — Prototype Atlas PixiJS</title>
+
 <style>
-:root{color-scheme:dark;--bg:#17130f;--panel:#211a13;--panel2:#2b2117;--gold:#c69a50;--gold2:#e1bd79;--ink:#f2e4c7;--muted:#b7a486;--line:#69502f}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#352719 0,#17130f 60%);color:var(--ink);font:15px Georgia,serif;min-height:100vh}
-header{padding:16px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;background:#120f0c}
-.brand{font-size:clamp(20px,3vw,30px);color:var(--gold2);letter-spacing:.02em}.sub{color:var(--muted);font:12px Arial,sans-serif;margin-top:4px}
-main{max-width:1450px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px}
-.panel{background:linear-gradient(145deg,#241c14,#17130f);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0007;overflow:hidden}
-.toolbar{padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #55412a}.toolbar strong{color:var(--gold2);margin-right:auto}
-button,select{background:#332719;color:var(--ink);border:1px solid #8a693b;border-radius:7px;padding:8px 11px;font:13px Georgia;cursor:pointer}button:hover,select:hover{background:#49351f;border-color:var(--gold2)}button.active{background:#76552a;color:#fff2d6}.toggle{display:inline-flex;gap:5px;align-items:center;font:12px Arial,sans-serif;color:var(--muted);padding:4px 7px}.toggle input{accent-color:#c69a50}
-#stageWrap{position:relative;background:#b9ad91;min-height:560px;height:min(70vh,760px);overflow:hidden}#pixiMount{width:100%;height:100%}#pixiMount canvas{display:block;width:100%;height:100%}.stage-note{position:absolute;left:12px;bottom:10px;background:#1a140dcc;border:1px solid #9a7946;border-radius:6px;padding:6px 9px;color:#e7d7b6;font:11px Arial,sans-serif;pointer-events:none}
-aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-size:20px;color:var(--gold2)}.card{background:#19140f;border:1px solid #55412a;border-radius:9px;padding:11px}.card h3{margin:0 0 7px;color:var(--gold2);font-size:15px}.card p,.card li{color:#d8c8a9;font-size:13px;line-height:1.45}.card p{margin:5px 0}.card ul{padding-left:18px;margin:6px 0}.status{font:12px Arial,sans-serif;color:#c9b895}.legend{display:grid;grid-template-columns:1fr 1fr;gap:7px;font:12px Arial,sans-serif;color:#d9c9a9}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.footer{max-width:1450px;margin:0 auto;padding:0 18px 20px;color:#a99470;font:12px Arial,sans-serif}.danger{color:#f0bb83}.good{color:#a7d49b}.hide{display:none!important}
-@media(max-width:900px){main{grid-template-columns:1fr}#stageWrap{height:62vh;min-height:430px}aside{display:grid;grid-template-columns:1fr 1fr}.side-title{grid-column:1/-1}}
-@media(max-width:560px){header{align-items:flex-start;flex-direction:column}main{padding:9px}#stageWrap{min-height:380px;height:58vh}aside{display:flex}}
+:root{
+ color-scheme:dark;
+ --bg:#17130f;
+ --panel:#211a13;
+ --gold:#c69a50;
+ --gold2:#e1bd79;
+ --ink:#f2e4c7;
+ --muted:#b7a486;
+ --line:#69502f;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:radial-gradient(ellipse at 50% 0,#352719 0,#17130f 60%);
+ color:var(--ink);
+ font:15px Georgia,serif;
+ min-height:100vh;
+}
+header{
+ padding:16px 22px;
+ border-bottom:1px solid var(--line);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:14px;
+ background:#120f0c;
+}
+.brand{
+ font-size:clamp(20px,3vw,30px);
+ color:var(--gold2);
+ letter-spacing:.02em;
+}
+.sub{
+ color:var(--muted);
+ font:12px Arial,sans-serif;
+ margin-top:4px;
+}
+main{
+ max-width:1450px;
+ margin:auto;
+ padding:18px;
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 290px;
+ gap:16px;
+}
+.panel{
+ background:linear-gradient(145deg,#241c14,#17130f);
+ border:1px solid var(--line);
+ border-radius:12px;
+ box-shadow:0 12px 32px #0007;
+ overflow:hidden;
+}
+.toolbar{
+ padding:12px;
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+ align-items:center;
+ border-bottom:1px solid #55412a;
+}
+.toolbar strong{
+ color:var(--gold2);
+ margin-right:auto;
+}
+button,select{
+ background:#332719;
+ color:var(--ink);
+ border:1px solid #8a693b;
+ border-radius:7px;
+ padding:8px 11px;
+ font:13px Georgia;
+ cursor:pointer;
+}
+button:hover,select:hover{
+ background:#49351f;
+ border-color:var(--gold2);
+}
+.toggle{
+ display:inline-flex;
+ gap:5px;
+ align-items:center;
+ font:12px Arial,sans-serif;
+ color:var(--muted);
+ padding:4px 7px;
+}
+.toggle input{accent-color:#c69a50}
+#stageWrap{
+ position:relative;
+ background:#b9ad91;
+ min-height:560px;
+ height:min(70vh,760px);
+ overflow:hidden;
+}
+#pixiMount{width:100%;height:100%}
+#pixiMount canvas{
+ display:block;
+ width:100%;
+ height:100%;
+}
+.stage-note{
+ position:absolute;
+ left:12px;
+ bottom:10px;
+ background:#1a140dcc;
+ border:1px solid #9a7946;
+ border-radius:6px;
+ padding:6px 9px;
+ color:#e7d7b6;
+ font:11px Arial,sans-serif;
+ pointer-events:none;
+}
+aside{
+ padding:15px;
+ display:flex;
+ flex-direction:column;
+ gap:13px;
+}
+.side-title{font-size:20px;color:var(--gold2)}
+.card{
+ background:#19140f;
+ border:1px solid #55412a;
+ border-radius:9px;
+ padding:11px;
+}
+.card h3{
+ margin:0 0 7px;
+ color:var(--gold2);
+ font-size:15px;
+}
+.card p,.card li{
+ color:#d8c8a9;
+ font-size:13px;
+ line-height:1.45;
+}
+.card p{margin:5px 0}
+.card ul{padding-left:18px;margin:6px 0}
+.status{font:12px Arial,sans-serif;color:#c9b895}
+.legend{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:7px;
+ font:12px Arial,sans-serif;
+ color:#d9c9a9;
+}
+.dot{
+ display:inline-block;
+ width:9px;
+ height:9px;
+ border-radius:50%;
+ margin-right:6px;
+}
+.footer{
+ max-width:1450px;
+ margin:0 auto;
+ padding:0 18px 20px;
+ color:#a99470;
+ font:12px Arial,sans-serif;
+}
+.danger{color:#f0bb83}
+.good{color:#a7d49b}
+@media(max-width:900px){
+ main{grid-template-columns:1fr}
+ #stageWrap{height:62vh;min-height:430px}
+ aside{display:grid;grid-template-columns:1fr 1fr}
+ .side-title{grid-column:1/-1}
+}
+@media(max-width:560px){
+ header{align-items:flex-start;flex-direction:column}
+ main{padding:9px}
+ #stageWrap{min-height:380px;height:58vh}
+ aside{display:flex}
+}
 </style>
 </head>
+
 <body>
-<header><div><div class="brand">✧ Les Chroniques de l'Infini</div><div class="sub">PROTOTYPE INDÉPENDANT · ATLAS PIXIJS 8.17.1 · TEST DE RENDU</div></div><div class="sub">Forêt d'Émeraude · Région de démonstration</div></header>
+<header>
+ <div>
+  <div class="brand">✧ Les Chroniques de l'Infini</div>
+  <div class="sub">PROTOTYPE INDÉPENDANT · ATLAS PIXIJS 8.17.1 · TEST DE RENDU</div>
+ </div>
+ <div class="sub">Forêt d'Émeraude · Région de démonstration</div>
+</header>
+
 <main>
 <section class="panel">
- <div class="toolbar"><strong>Atlas des Contrées — moteur PixiJS</strong>
-  <button id="zoomOut" title="Dézoomer">−</button><button id="zoomIn" title="Zoomer">+</button><button id="reset">Recentrer</button>
-  <select id="variant" aria-label="Variante de fond"><option value="1">Forêt · Variante 01</option><option value="2">Forêt · Variante 02</option><option value="3">Forêt · Variante 03</option><option value="4">Forêt · Variante 04</option></select>
+ <div class="toolbar">
+  <strong>Atlas des Contrées — moteur PixiJS</strong>
+  <button id="zoomOut" title="Dézoomer">−</button>
+  <button id="zoomIn" title="Zoomer">+</button>
+  <button id="reset">Recentrer</button>
+  <select id="variant" aria-label="Variante de fond">
+   <option value="1">Forêt · Variante 01</option>
+   <option value="2">Forêt · Variante 02</option>
+   <option value="3">Forêt · Variante 03</option>
+   <option value="4">Forêt · Variante 04</option>
+  </select>
  </div>
+
  <div class="toolbar">
   <label class="toggle"><input type="checkbox" data-layer="biome" checked> Fond du biome</label>
   <label class="toggle"><input type="checkbox" data-layer="boundary" checked> Limite région</label>
@@ -34,40 +214,125 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
   <label class="toggle"><input type="checkbox" data-layer="water" checked> Rivière</label>
   <label class="toggle"><input type="checkbox" data-layer="places" checked> Lieux</label>
  </div>
- <div id="stageWrap"><div id="pixiMount"></div><div class="stage-note">Glisser pour déplacer · Molette pour zoomer · Cliquer sur un lieu pour ses détails</div></div>
+
+ <div id="stageWrap">
+  <div id="pixiMount"></div>
+  <div class="stage-note">Glisser pour déplacer · Molette pour zoomer · Cliquer sur un lieu pour ses détails</div>
+ </div>
 </section>
+
 <aside class="panel">
  <div class="side-title">L'Archiviste de l'Infini</div>
- <div class="card"><h3>Région de test</h3><p><b>Forêt d'Émeraude</b></p><p>Biome : Forêt · Taille : moyenne</p><p>Projection : oblique 2D libre, sans grille imposée.</p></div>
- <div class="card"><h3>Éléments affichés</h3><div class="legend"><span><i class="dot" style="background:#78934d"></i>Végétation</span><span><i class="dot" style="background:#b88b4e"></i>Chemins</span><span><i class="dot" style="background:#4b9aaa"></i>Eau</span><span><i class="dot" style="background:#d7b875"></i>Lieux</span></div><p class="status" id="engineStatus">Initialisation du moteur…</p></div>
- <div class="card"><h3>Lieu sélectionné</h3><p id="selectedName">Aucun lieu sélectionné.</p><p id="selectedDescription" class="status">Clique sur un repère de la carte.</p></div>
- <div class="card"><h3>Test de compatibilité</h3><ul><li>Coordonnées mondiales X/Y libres.</li><li>Fonds de biome découpés par un masque de région.</li><li>Calques indépendants.</li><li>Objets V9 transparents chargés comme sprites.</li><li>Export JSON de la région de test.</li></ul><button id="export">Exporter la région JSON</button></div>
- <div class="card"><h3>État du prototype</h3><p class="status">Cette démonstration ne modifie ni l'index principal, ni le Worker, ni les sauvegardes. Elle utilise un sous-ensemble des ressources V9 disponibles dans le dossier de test.</p><p class="status danger">PixiJS est chargé depuis un CDN : une connexion Internet est nécessaire.</p></div>
+
+ <div class="card">
+  <h3>Région de test</h3>
+  <p><b>Forêt d'Émeraude</b></p>
+  <p>Biome : Forêt · Taille : moyenne</p>
+  <p>Projection : oblique 2D libre, sans grille imposée.</p>
+ </div>
+
+ <div class="card">
+  <h3>Éléments affichés</h3>
+  <div class="legend">
+   <span><i class="dot" style="background:#78934d"></i>Végétation</span>
+   <span><i class="dot" style="background:#b88b4e"></i>Chemins</span>
+   <span><i class="dot" style="background:#4b9aaa"></i>Eau</span>
+   <span><i class="dot" style="background:#d7b875"></i>Lieux</span>
+  </div>
+  <p class="status" id="engineStatus">Initialisation du moteur…</p>
+ </div>
+
+ <div class="card">
+  <h3>Lieu sélectionné</h3>
+  <p id="selectedName">Aucun lieu sélectionné.</p>
+  <p id="selectedDescription" class="status">Clique sur un repère de la carte.</p>
+ </div>
+
+ <div class="card">
+  <h3>Test de compatibilité</h3>
+  <ul>
+   <li>Coordonnées mondiales X/Y libres.</li>
+   <li>Fonds de biome découpés par un masque de région.</li>
+   <li>Calques indépendants.</li>
+   <li>Objets V9 transparents chargés comme sprites.</li>
+   <li>Export JSON de la région de test.</li>
+  </ul>
+  <button id="export">Exporter la région JSON</button>
+ </div>
+
+ <div class="card">
+  <h3>État du prototype</h3>
+  <p class="status">Cette démonstration ne modifie ni l'index principal, ni le Worker, ni les sauvegardes. Elle utilise un sous-ensemble des ressources V9 disponibles dans le dossier de test.</p>
+  <p class="status danger">PixiJS est chargé depuis un CDN : une connexion Internet est nécessaire.</p>
+ </div>
 </aside>
 </main>
-<div class="footer">Prototype technique isolé — les fonds forestiers sont des prototypes graphiques ; les ressources V9 incluses sont un échantillon, pas le catalogue complet.</div>
-<script type="module">
-import { Application, Assets, Container, Graphics, Sprite, Text, Matrix } from 'https://cdn.jsdelivr.net/npm/pixi.js@8.17.1/dist/pixi.min.mjs'
 
-const $ = (id) => document.getElementById(id);
+<div class="footer">
+ Prototype technique isolé — les fonds forestiers sont des prototypes graphiques ; les ressources V9 incluses sont un échantillon, pas le catalogue complet.
+</div>
+
+<script type="module">
+import {
+ Application,
+ Assets,
+ Container,
+ Graphics,
+ Sprite,
+ Text
+} from 'https://cdn.jsdelivr.net/npm/pixi.js@8.17.1/dist/pixi.min.mjs';
+
+const $ = id => document.getElementById(id);
+
 const app = new Application();
 const stage = $('pixiMount');
-let zoom = 1, panX = 0, panY = 0, dragging = false, dragStart = null;
+
+let zoom = 1;
+let panX = 0;
+let panY = 0;
+let dragging = false;
+let dragStart = null;
 let selected = null;
-const W = 1000, H = 650;
-const layerState = {biome:true,boundary:true,vegetation:true,routes:true,water:true,places:true};
+
+const W = 1000;
+const H = 650;
+
+const layerState = {
+ biome:true,
+ boundary:true,
+ vegetation:true,
+ routes:true,
+ water:true,
+ places:true
+};
+
 const layers = {};
+
 const region = {
- id:'demo-forest-emerald', name:"Forêt d'Émeraude", biome:'forest', size:'medium',
- center:{x:50,y:50}, radius:15,
- boundary:[[-25,-8],[-22,-20],[-7,-25],[9,-23],[22,-14],[26,1],[19,17],[5,23],[-12,21],[-24,11]],
+ id:'demo-forest-emerald',
+ name:"Forêt d'Émeraude",
+ biome:'forest',
+ size:'medium',
+ center:{x:50,y:50},
+ radius:15,
+
+ boundary:[
+  [-25,-8],[-22,-20],[-7,-25],[9,-23],[22,-14],
+  [26,1],[19,17],[5,23],[-12,21],[-24,11]
+ ],
+
  places:[
   {id:'clearing-central',name:'Clairière Centrale',kind:'clearing',x:0,y:0,description:'Une clairière ouverte au cœur de la forêt.'},
   {id:'clearing-north',name:'Clairière Nord',kind:'clearing',x:0,y:-12,description:'Une petite clairière plus au nord.'},
   {id:'clearing-southeast',name:'Clairière Sud-Est',kind:'clearing',x:10,y:8,description:'Une clairière lumineuse au sud-est.'},
   {id:'rock-east',name:'Relief Rocheux Est',kind:'rocks',x:15,y:5,description:"Un ensemble d'affleurements rocheux."},
   {id:'secret-camp',name:'Campement Secret Ouest',kind:'camp',x:-10,y:0,description:'Un petit campement caché sous les arbres.'}
- ], river:[[-4,-23],[-7,-14],[-4,-6],[0,2],[4,10],[3,18],[0,23]],
+ ],
+
+ river:[
+  [-4,-23],[-7,-14],[-4,-6],[0,2],[4,10],[3,18],[0,23]
+ ],
+
  paths:[
   {from:'clearing-north',to:'clearing-central',points:[[0,-12],[-2,-7],[0,0]]},
   {from:'clearing-central',to:'clearing-southeast',points:[[0,0],[5,4],[10,8]]},
@@ -75,113 +340,508 @@ const region = {
   {from:'clearing-central',to:'secret-camp',points:[[0,0],[-5,1],[-10,0]]}
  ]
 };
-const world = new Container();
-const bgLayer = new Container(), routeLayer = new Container(), waterLayer = new Container(), vegLayer = new Container(), placeLayer = new Container(), boundaryLayer = new Container();
-world.addChild(bgLayer,boundaryLayer,routeLayer,waterLayer,vegLayer,placeLayer);
 
-function project(x,y){return {x:500+(x-y)*8.0,y:315+(x+y)*4.0};}
-function pathToScreen(points){return points.map(([x,y])=>project(x,y));}
-function smoothLine(g, points, color, width, alpha=1){
- const p=pathToScreen(points); if(!p.length)return;
- g.moveTo(p[0].x,p[0].y);
- for(let i=1;i<p.length-1;i++){const mx=(p[i].x+p[i+1].x)/2,my=(p[i].y+p[i+1].y)/2;g.quadraticCurveTo(p[i].x,p[i].y,mx,my)}
- const last=p[p.length-1];g.lineTo(last.x,last.y);g.stroke({color,width,alpha,cap:'round',join:'round'});
+const world = new Container();
+
+const bgLayer = new Container();
+const routeLayer = new Container();
+const waterLayer = new Container();
+const vegLayer = new Container();
+const placeLayer = new Container();
+const boundaryLayer = new Container();
+
+world.addChild(
+ bgLayer,
+ boundaryLayer,
+ routeLayer,
+ waterLayer,
+ vegLayer,
+ placeLayer
+);
+
+function project(x,y){
+ return {
+  x:500+(x-y)*8,
+  y:315+(x+y)*4
+ };
 }
+
+function pathToScreen(points){
+ return points.map(([x,y])=>project(x,y));
+}
+
+function smoothLine(g,points,color,width,alpha=1){
+ const p=pathToScreen(points);
+ if(!p.length)return;
+
+ g.moveTo(p[0].x,p[0].y);
+
+ for(let i=1;i<p.length-1;i++){
+  const mx=(p[i].x+p[i+1].x)/2;
+  const my=(p[i].y+p[i+1].y)/2;
+  g.quadraticCurveTo(p[i].x,p[i].y,mx,my);
+ }
+
+ const last=p[p.length-1];
+
+ g.lineTo(last.x,last.y);
+ g.stroke({
+  color,
+  width,
+  alpha,
+  cap:'round',
+  join:'round'
+ });
+}
+
 function drawBoundary(){
  boundaryLayer.removeChildren();
+
  const pts=pathToScreen(region.boundary);
- const g=new Graphics().poly(pts.flatMap(p=>[p.x,p.y])).fill({color:0x5d7145,alpha:.07}).stroke({color:0x5d5037,width:2,alpha:.65});
+
+ const g=new Graphics()
+  .poly(pts.flatMap(p=>[p.x,p.y]))
+  .fill({color:0x5d7145,alpha:.07})
+  .stroke({color:0x5d5037,width:2,alpha:.65});
+
  boundaryLayer.addChild(g);
 }
+
 function drawPaths(){
  routeLayer.removeChildren();
- for(const r of region.paths){const g=new Graphics();smoothLine(g,r.points,0x684d2e,8,.35);smoothLine(g,r.points,0xc49b61,4,.95);smoothLine(g,r.points,0xf2d9a8,1.2,.8);routeLayer.addChild(g)}
-}
-function drawRiver(){
- waterLayer.removeChildren();const g=new Graphics();smoothLine(g,region.river,0xe5e3c9,13,.75);smoothLine(g,region.river,0x4f9baa,8,.98);smoothLine(g,region.river,0xa9d5d4,2,.75);waterLayer.addChild(g);
-}
-function drawTree(x,y,scale=1){
- const p=project(x,y),g=new Graphics();
- g.ellipse(p.x,p.y+5*scale,17*scale,6*scale).fill({color:0x3e3827,alpha:.23});
- g.rect(p.x-2*scale,p.y-25*scale,4*scale,26*scale).fill(0x725031);
- const clusters=[[-8,-24,11], [4,-30,13],[-1,-40,12],[11,-20,9],[-13,-15,8]];
- for(const [dx,dy,r] of clusters){g.circle(p.x+dx*scale,p.y+dy*scale,r*scale).fill({color:0x4d713d});g.circle(p.x+(dx-2)*scale,p.y+(dy-3)*scale,r*.68*scale).fill({color:0x86a94e,alpha:.92});g.circle(p.x+(dx+3)*scale,p.y+(dy+2)*scale,r*.35*scale).fill({color:0xc2bd69,alpha:.8})}
- vegLayer.addChild(g);
-}
-function drawVegetation(){vegLayer.removeChildren();const trees=[[-20,-14,1.1],[-18,4,.95],[-14,15,1.1],[-8,-19,.9],[18,-13,1.1],[22,3,1],[18,16,1.05],[8,-19,.85],[-23,-4,.8],[24,-7,.9]];for(const t of trees)drawTree(...t)}
-function label(text,x,y){const t=new Text({text,style:{fontFamily:'Georgia',fontSize:13,fill:0x392b1b,stroke:{color:0xf2e5c7,width:3},fontWeight:'bold',dropShadow:{color:0x1b140b,alpha:.35,blur:2,distance:1}}});t.anchor.set(.5);t.x=x;t.y=y;return t}
-function drawPlaces(textures){
- placeLayer.removeChildren();
- for(const place of region.places){const p=project(place.x,place.y),holder=new Container();
-  if(place.kind==='clearing'){
-   const glade=new Graphics().ellipse(p.x,p.y+1,19,7).fill({color:0xc5b77e,alpha:.38}).stroke({color:0xe4d5a5,width:1,alpha:.7});holder.addChild(glade);
-   const tree=new Graphics();tree.circle(p.x,p.y-13,10).fill(0x5c7b42);tree.circle(p.x-4,p.y-17,6).fill(0x9cad57);holder.addChild(tree);
-  } else if(place.kind==='rocks'){
-   const rocks=new Graphics();rocks.poly([p.x-18,p.y,p.x-8,p.y-20,p.x+2,p.y-13,p.x+11,p.y-28,p.x+21,p.y]).fill({color:0x77766b}).stroke({color:0xd0c6a9,width:1});holder.addChild(rocks);
-  } else if(place.kind==='camp'){
-   const tent=new Graphics();tent.poly([p.x-18,p.y,p.x,p.y-22,p.x+18,p.y]).fill({color:0x9b6b3b}).stroke({color:0xe0c28a,width:1.5});tent.poly([p.x-2,p.y-2,p.x,p.y-22,p.x+2,p.y-2]).fill({color:0x4b3324});holder.addChild(tent);
-  }
-  if(place.kind==='clearing' && textures.cottage && place.id==='clearing-central'){
-   const s=new Sprite(textures.cottage);s.anchor.set(.5,1);s.width=74;s.height=74;s.x=p.x;s.y=p.y-4;holder.addChild(s);
-  }
-  if(place.kind==='camp' && textures.cottageAlt){const s=new Sprite(textures.cottageAlt);s.anchor.set(.5,1);s.width=55;s.height=55;s.x=p.x;s.y=p.y-2;holder.addChild(s)}
-  const pin=new Graphics().circle(p.x,p.y,5).fill({color:0xe2bb71}).stroke({color:0x49351e,width:2});holder.addChild(pin);
-  holder.eventMode='static';holder.cursor='pointer';holder.hitArea={contains:(x,y)=>Math.hypot(x-p.x,y-(p.y-18))<34};
-  holder.on('pointertap',()=>selectPlace(place));
-  holder.addChild(label(place.name,p.x,p.y-50));placeLayer.addChild(holder);
+
+ for(const r of region.paths){
+  const g=new Graphics();
+
+  smoothLine(g,r.points,0x684d2e,8,.35);
+  smoothLine(g,r.points,0xc49b61,4,.95);
+  smoothLine(g,r.points,0xf2d9a8,1.2,.8);
+
+  routeLayer.addChild(g);
  }
 }
-function selectPlace(place){selected=place;$('selectedName').textContent=place.name;$('selectedDescription').textContent=place.description;$('engineStatus').textContent=`PixiJS actif · lieu sélectionné : ${place.name}`}
-function updateLayerVisibility(){for(const [id,layer] of Object.entries(layers))layer.visible=layerState[id]!==false}
-function updateTransform(){const r=stage.getBoundingClientRect();const sx=Math.min(r.width/1000,r.height/650)*zoom;world.scale.set(sx);world.position.set(r.width/2+panX,r.height/2+panY);world.pivot.set(500,325)}
 
-function addMask(texture) {
-  bgLayer.removeChildren();
+function drawRiver(){
+ waterLayer.removeChildren();
 
-  // 1. Construire le masque dans les coordonnées du monde
-  const points = pathToScreen(region.boundary);
+ const g=new Graphics();
 
-  const mask = new Graphics()
-    .poly(points.flatMap(p => [p.x, p.y]))
-    .fill(0xffffff);
+ smoothLine(g,region.river,0xe5e3c9,13,.75);
+ smoothLine(g,region.river,0x4f9baa,8,.98);
+ smoothLine(g,region.river,0xa9d5d4,2,.75);
 
-  mask.label = 'forest-region-mask';
-
-  // 2. Positionner le fond forestier
-  const sprite = new Sprite(texture);
-  sprite.x = 95;
-  sprite.y = 90;
-  sprite.width = 810;
-  sprite.height = 470;
-  sprite.label = 'forest-biome-background';
-
-  // 3. Ajouter le masque AVANT le sprite
-  bgLayer.addChild(mask);
-  bgLayer.addChild(sprite);
-
-  // 4. Appliquer le découpage régional
-  sprite.mask = mask;
+ waterLayer.addChild(g);
 }
 
-async function loadVariant(n){const url=`./assets/biomes/forest-0${n}.webp`;const texture=await Assets.load(url);addMask(texture);$('engineStatus').textContent=`PixiJS actif · fond forest-0${n}.webp chargé · masque régional appliqué`}
+function drawTree(x,y,scale=1){
+ const p=project(x,y);
+ const g=new Graphics();
+
+ g.ellipse(p.x,p.y+5*scale,17*scale,6*scale)
+  .fill({color:0x3e3827,alpha:.23});
+
+ g.rect(p.x-2*scale,p.y-25*scale,4*scale,26*scale)
+  .fill(0x725031);
+
+ const clusters=[
+  [-8,-24,11],
+  [4,-30,13],
+  [-1,-40,12],
+  [11,-20,9],
+  [-13,-15,8]
+ ];
+
+ for(const [dx,dy,r] of clusters){
+  g.circle(p.x+dx*scale,p.y+dy*scale,r*scale)
+   .fill({color:0x4d713d});
+
+  g.circle(p.x+(dx-2)*scale,p.y+(dy-3)*scale,r*.68*scale)
+   .fill({color:0x86a94e,alpha:.92});
+
+  g.circle(p.x+(dx+3)*scale,p.y+(dy+2)*scale,r*.35*scale)
+   .fill({color:0xc2bd69,alpha:.8});
+ }
+
+ vegLayer.addChild(g);
+}
+
+function drawVegetation(){
+ vegLayer.removeChildren();
+
+ const trees=[
+  [-20,-14,1.1],
+  [-18,4,.95],
+  [-14,15,1.1],
+  [-8,-19,.9],
+  [18,-13,1.1],
+  [22,3,1],
+  [18,16,1.05],
+  [8,-19,.85],
+  [-23,-4,.8],
+  [24,-7,.9]
+ ];
+
+ for(const t of trees)drawTree(...t);
+}
+
+function label(text,x,y){
+ const t=new Text({
+  text,
+  style:{
+   fontFamily:'Georgia',
+   fontSize:13,
+   fill:0x392b1b,
+   stroke:{color:0xf2e5c7,width:3},
+   fontWeight:'bold',
+   dropShadow:{
+    color:0x1b140b,
+    alpha:.35,
+    blur:2,
+    distance:1
+   }
+  }
+ });
+
+ t.anchor.set(.5);
+ t.x=x;
+ t.y=y;
+
+ return t;
+}
+
+function drawPlaces(textures){
+ placeLayer.removeChildren();
+
+ for(const place of region.places){
+  const p=project(place.x,place.y);
+  const holder=new Container();
+
+  if(place.kind==='clearing'){
+   const glade=new Graphics()
+    .ellipse(p.x,p.y+1,19,7)
+    .fill({color:0xc5b77e,alpha:.38})
+    .stroke({color:0xe4d5a5,width:1,alpha:.7});
+
+   holder.addChild(glade);
+
+   const tree=new Graphics();
+   tree.circle(p.x,p.y-13,10).fill(0x5c7b42);
+   tree.circle(p.x-4,p.y-17,6).fill(0x9cad57);
+
+   holder.addChild(tree);
+
+  }else if(place.kind==='rocks'){
+   const rocks=new Graphics()
+    .poly([
+     p.x-18,p.y,
+     p.x-8,p.y-20,
+     p.x+2,p.y-13,
+     p.x+11,p.y-28,
+     p.x+21,p.y
+    ])
+    .fill({color:0x77766b})
+    .stroke({color:0xd0c6a9,width:1});
+
+   holder.addChild(rocks);
+
+  }else if(place.kind==='camp'){
+   const tent=new Graphics();
+
+   tent.poly([
+    p.x-18,p.y,
+    p.x,p.y-22,
+    p.x+18,p.y
+   ])
+   .fill({color:0x9b6b3b})
+   .stroke({color:0xe0c28a,width:1.5});
+
+   tent.poly([
+    p.x-2,p.y-2,
+    p.x,p.y-22,
+    p.x+2,p.y-2
+   ]).fill({color:0x4b3324});
+
+   holder.addChild(tent);
+  }
+
+  if(place.kind==='clearing' &&
+     textures.cottage &&
+     place.id==='clearing-central'){
+
+   const s=new Sprite(textures.cottage);
+   s.anchor.set(.5,1);
+   s.width=74;
+   s.height=74;
+   s.x=p.x;
+   s.y=p.y-4;
+
+   holder.addChild(s);
+  }
+
+  if(place.kind==='camp' && textures.cottageAlt){
+   const s=new Sprite(textures.cottageAlt);
+
+   s.anchor.set(.5,1);
+   s.width=55;
+   s.height=55;
+   s.x=p.x;
+   s.y=p.y-2;
+
+   holder.addChild(s);
+  }
+
+  const pin=new Graphics()
+   .circle(p.x,p.y,5)
+   .fill({color:0xe2bb71})
+   .stroke({color:0x49351e,width:2});
+
+  holder.addChild(pin);
+
+  holder.eventMode='static';
+  holder.cursor='pointer';
+  holder.hitArea={
+   contains:(x,y)=>Math.hypot(x-p.x,y-(p.y-18))<34
+  };
+
+  holder.on('pointertap',()=>selectPlace(place));
+
+  holder.addChild(label(place.name,p.x,p.y-50));
+  placeLayer.addChild(holder);
+ }
+}
+
+function selectPlace(place){
+ selected=place;
+
+ $('selectedName').textContent=place.name;
+ $('selectedDescription').textContent=place.description;
+ $('engineStatus').textContent=
+  `PixiJS actif · lieu sélectionné : ${place.name}`;
+}
+
+function updateLayerVisibility(){
+ for(const [id,layer] of Object.entries(layers)){
+  layer.visible=layerState[id]!==false;
+ }
+}
+
+function updateTransform(){
+ const r=stage.getBoundingClientRect();
+
+ const sx=Math.min(r.width/W,r.height/H)*zoom;
+
+ world.scale.set(sx);
+ world.position.set(
+  r.width/2+panX,
+  r.height/2+panY
+ );
+ world.pivot.set(W/2,H/2);
+}
+
+/*
+ * FOND DE BIOME
+ * Le masque et le sprite utilisent le même repère mondial.
+ */
+function addMask(texture){
+ bgLayer.removeChildren();
+
+ const points=pathToScreen(region.boundary);
+
+ const mask=new Graphics()
+  .poly(points.flatMap(p=>[p.x,p.y]))
+  .fill(0xffffff);
+
+ mask.label='forest-region-mask';
+ mask.renderable=false;
+
+ const sprite=new Sprite(texture);
+
+ sprite.label='forest-biome-background';
+ sprite.x=95;
+ sprite.y=90;
+ sprite.width=810;
+ sprite.height=470;
+
+ // Le masque appartient à la scène mais n'est pas dessiné.
+ // Il est appliqué au sprite dans le même conteneur.
+ bgLayer.addChild(sprite);
+ bgLayer.addChild(mask);
+
+ sprite.mask=mask;
+}
+
+async function loadVariant(n){
+ const url=`./assets/biomes/forest-0${n}.webp`;
+
+ $('engineStatus').textContent=
+  `Chargement du fond forestier : forest-0${n}.webp…`;
+
+ try{
+  const texture=await Assets.load(url);
+
+  addMask(texture);
+
+  $('engineStatus').textContent=
+   `Fond forest-0${n}.webp chargé · masque régional appliqué`;
+
+ }catch(err){
+  console.error('Erreur de chargement du biome :',err);
+
+  $('engineStatus').textContent=
+   `Erreur du fond forestier : ${err.message}`;
+
+  throw err;
+ }
+}
+
 async function start(){
- await app.init({background:0xc9bea3,resizeTo:stage,antialias:true,autoDensity:true,resolution:Math.min(window.devicePixelRatio||1,2),preference:'webgl'});
- stage.appendChild(app.canvas);app.canvas.style.width='100%';app.canvas.style.height='100%';app.canvas.style.display='block';app.stage.addChild(world);
- layers.biome=bgLayer;layers.boundary=boundaryLayer;layers.routes=routeLayer;layers.water=waterLayer;layers.vegetation=vegLayer;layers.places=placeLayer;
- const [cottage,cottageAlt]=await Promise.all([Assets.load('./assets/v9/CON-002.webp'),Assets.load('./assets/v9/CON-004.webp')]);
- await loadVariant(1);drawBoundary();drawPaths();drawRiver();drawVegetation();drawPlaces({cottage,cottageAlt});updateTransform();
- $('engineStatus').textContent='PixiJS 8.17.1 initialisé · textures locales chargées · calques actifs';
-}
-start().catch(err=>{$('engineStatus').textContent='Erreur de chargement : '+err.message;console.error(err)});
+ try{
+  await app.init({
+   background:0xc9bea3,
+   resizeTo:stage,
+   antialias:true,
+   autoDensity:true,
+   resolution:Math.min(window.devicePixelRatio||1,2),
+   preference:'webgl'
+  });
 
-$('zoomIn').onclick=()=>{zoom=Math.min(2.2,zoom*1.15);updateTransform()};$('zoomOut').onclick=()=>{zoom=Math.max(.55,zoom/1.15);updateTransform()};$('reset').onclick=()=>{zoom=1;panX=0;panY=0;updateTransform()};
-$('variant').onchange=e=>loadVariant(Number(e.target.value)).catch(console.error);
-document.querySelectorAll('[data-layer]').forEach(input=>input.addEventListener('change',()=>{layerState[input.dataset.layer]=input.checked;updateLayerVisibility()}));
-$('export').onclick=()=>{const blob=new Blob([JSON.stringify(region,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='foret-emeraude-pixi-prototype.json';a.click();URL.revokeObjectURL(url)};
-stage.addEventListener('pointerdown',e=>{if(e.target!==app.canvas)return;dragging=true;dragStart={x:e.clientX,y:e.clientY,px:panX,py:panY};stage.setPointerCapture(e.pointerId)});
-stage.addEventListener('pointermove',e=>{if(!dragging||!dragStart)return;panX=dragStart.px+e.clientX-dragStart.x;panY=dragStart.py+e.clientY-dragStart.y;updateTransform()});
-stage.addEventListener('pointerup',()=>{dragging=false;dragStart=null});stage.addEventListener('pointercancel',()=>{dragging=false;dragStart=null});
-stage.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(2.2,zoom*(e.deltaY<0?1.08:.92)));updateTransform()},{passive:false});
+  stage.appendChild(app.canvas);
+
+  app.canvas.style.width='100%';
+  app.canvas.style.height='100%';
+  app.canvas.style.display='block';
+
+  app.stage.addChild(world);
+
+  layers.biome=bgLayer;
+  layers.boundary=boundaryLayer;
+  layers.routes=routeLayer;
+  layers.water=waterLayer;
+  layers.vegetation=vegLayer;
+  layers.places=placeLayer;
+
+  $('engineStatus').textContent='Chargement des illustrations V9…';
+
+  const [cottage,cottageAlt]=await Promise.all([
+   Assets.load('./assets/v9/CON-002.webp'),
+   Assets.load('./assets/v9/CON-004.webp')
+  ]);
+
+  await loadVariant(1);
+
+  drawBoundary();
+  drawPaths();
+  drawRiver();
+  drawVegetation();
+  drawPlaces({cottage,cottageAlt});
+
+  updateTransform();
+  updateLayerVisibility();
+
+  $('engineStatus').textContent=
+   'PixiJS 8.17.1 initialisé · textures locales chargées · calques actifs';
+
+ }catch(err){
+  console.error('Erreur initialisation Atlas :',err);
+
+  $('engineStatus').textContent=
+   'Erreur de chargement : '+err.message;
+ }
+}
+
+$('zoomIn').onclick=()=>{
+ zoom=Math.min(2.2,zoom*1.15);
+ updateTransform();
+};
+
+$('zoomOut').onclick=()=>{
+ zoom=Math.max(.55,zoom/1.15);
+ updateTransform();
+};
+
+$('reset').onclick=()=>{
+ zoom=1;
+ panX=0;
+ panY=0;
+ updateTransform();
+};
+
+$('variant').onchange=e=>{
+ loadVariant(Number(e.target.value)).catch(console.error);
+};
+
+document.querySelectorAll('[data-layer]').forEach(input=>{
+ input.addEventListener('change',()=>{
+  layerState[input.dataset.layer]=input.checked;
+  updateLayerVisibility();
+ });
+});
+
+$('export').onclick=()=>{
+ const blob=new Blob(
+  [JSON.stringify(region,null,2)],
+  {type:'application/json'}
+ );
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+
+ a.href=url;
+ a.download='foret-emeraude-pixi-prototype.json';
+ a.click();
+
+ URL.revokeObjectURL(url);
+};
+
+stage.addEventListener('pointerdown',e=>{
+ if(e.target!==app.canvas)return;
+
+ dragging=true;
+
+ dragStart={
+  x:e.clientX,
+  y:e.clientY,
+  px:panX,
+  py:panY
+ };
+
+ stage.setPointerCapture(e.pointerId);
+});
+
+stage.addEventListener('pointermove',e=>{
+ if(!dragging||!dragStart)return;
+
+ panX=dragStart.px+e.clientX-dragStart.x;
+ panY=dragStart.py+e.clientY-dragStart.y;
+
+ updateTransform();
+});
+
+stage.addEventListener('pointerup',()=>{
+ dragging=false;
+ dragStart=null;
+});
+
+stage.addEventListener('pointercancel',()=>{
+ dragging=false;
+ dragStart=null;
+});
+
+stage.addEventListener('wheel',e=>{
+ e.preventDefault();
+
+ zoom=Math.max(
+  .55,
+  Math.min(2.2,zoom*(e.deltaY<0?1.08:.92))
+ );
+
+ updateTransform();
+},{passive:false});
+
 window.addEventListener('resize',updateTransform);
+
+start();
 </script>
-</body></html>
+</body>
+</html>
+
