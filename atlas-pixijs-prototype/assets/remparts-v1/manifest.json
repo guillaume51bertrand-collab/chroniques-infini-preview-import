@@ -1,0 +1,348 @@
+{
+  "name": "Les Chroniques de l’Infini — Remparts des Pièces de Colostle",
+  "version": "1.0.0",
+  "status": "20_individual_png_assets_prepared",
+  "projection": "oblique_3_4_isometric_to_calibrate",
+  "design_rules": {
+    "purpose": "delimit_rooms_and_provide_room_entries_and_exits",
+    "scale": "monumental_world_scale",
+    "military_fortifications": false,
+    "no_guard_towers_or_banners": true,
+    "terrain_integration": true
+  },
+  "categories": {
+    "remparts": [
+      "R01",
+      "R02",
+      "R03",
+      "R04"
+    ],
+    "angles_raccords": [
+      "A01",
+      "A02",
+      "A03",
+      "A04"
+    ],
+    "passages": [
+      "P01",
+      "P02",
+      "P03",
+      "P04"
+    ],
+    "ruines": [
+      "V01",
+      "V02",
+      "V03",
+      "V04"
+    ],
+    "transitions": [
+      "T01",
+      "T02",
+      "T03",
+      "T04"
+    ]
+  },
+  "assets": [
+    {
+      "id": "A01",
+      "name": "Angle rocheux monumental",
+      "file": "sprites/raccords/A01-angle-rocheux.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        1773,
+        887
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "A02",
+      "name": "Angle enracine",
+      "file": "sprites/raccords/A02-angle-enracine.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        1759,
+        887
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "A03",
+      "name": "Angle gravé",
+      "file": "sprites/raccords/A03-angle-grave.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        1774,
+        887
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "A04",
+      "name": "Raccord érodé",
+      "file": "sprites/raccords/A04-raccord-erode.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        1774,
+        887
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "P01",
+      "name": "Arche circulaire principale",
+      "file": "sprites/passages/P01-arche-circulaire.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        1774,
+        887
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "P02",
+      "name": "Passage voûté",
+      "file": "sprites/passages/P02-passage-voute.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        683,
+        552
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "P03",
+      "name": "Brèche praticable",
+      "file": "sprites/passages/P03-breche-praticable.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        708,
+        456
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "P04",
+      "name": "Tunnel ancien",
+      "file": "sprites/passages/P04-tunnel-ancien.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        699,
+        552
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "R01",
+      "name": "Rempart colossal végétalisé",
+      "file": "sprites/remparts/R01-rempart-colossal-vegetal.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        1739,
+        868
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "R02",
+      "name": "Rempart brisé",
+      "file": "sprites/remparts/R02-remparts.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        1513,
+        387
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "R03",
+      "name": "Rempart courbe",
+      "file": "sprites/remparts/R03-remparts.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        1504,
+        346
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "R04",
+      "name": "Rempart massif rocheux",
+      "file": "sprites/remparts/R04-remparts.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        1623,
+        369
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "T01",
+      "name": "Jonction rocheuse",
+      "file": "sprites/transitions/T01-jonction-rocheuse.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        1774,
+        887
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "T02",
+      "name": "Intégration montagne",
+      "file": "sprites/transitions/T02-integration-montagne.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        380,
+        160
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "T03",
+      "name": "Transition forestière",
+      "file": "sprites/transitions/T03-transition-forestiere.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        385,
+        160
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "T04",
+      "name": "Transition aquatique",
+      "file": "sprites/transitions/T04-transition-aquatique.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        386,
+        160
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "V01",
+      "name": "Rempart effondré",
+      "file": "sprites/ruines/V01-ruines.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        1081,
+        314
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "V02",
+      "name": "Vestige envahi",
+      "file": "sprites/ruines/V02-ruines.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        1075,
+        341
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "V03",
+      "name": "Mur éventré",
+      "file": "sprites/ruines/V03-ruines.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        1056,
+        354
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    },
+    {
+      "id": "V04",
+      "name": "Segment instable",
+      "file": "sprites/ruines/V04-ruines.png",
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_channel": true,
+      "dimensions": [
+        1109,
+        380
+      ],
+      "anchor": "bottom_center",
+      "scale": "monumental_world_scale",
+      "integration_status": "asset_prepared_calibration_pending"
+    }
+  ],
+  "notes": "Individual sprite files are prepared. Visual consistency, clean alpha edges, world scale, pivot alignment, and seamless tiling still require in-engine validation before production integration."
+}
