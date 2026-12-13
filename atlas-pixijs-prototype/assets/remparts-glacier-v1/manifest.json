@@ -1,0 +1,127 @@
+{
+  "library": "Remparts glaciaires",
+  "version": "1.0.0",
+  "biome": "glacier",
+  "assets": [
+    {
+      "id": "R01",
+      "file": "r01-glacier.png",
+      "category": "wall",
+      "biome": "glacier"
+    },
+    {
+      "id": "R02",
+      "file": "r02-glacier.png",
+      "category": "wall",
+      "biome": "glacier"
+    },
+    {
+      "id": "R03",
+      "file": "r03-glacier.png",
+      "category": "wall",
+      "biome": "glacier"
+    },
+    {
+      "id": "R04",
+      "file": "r04-glacier.png",
+      "category": "wall",
+      "biome": "glacier"
+    },
+    {
+      "id": "A01",
+      "file": "a01-glacier.png",
+      "category": "corner",
+      "biome": "glacier"
+    },
+    {
+      "id": "A02",
+      "file": "a02-glacier.png",
+      "category": "corner",
+      "biome": "glacier"
+    },
+    {
+      "id": "A03",
+      "file": "a03-glacier.png",
+      "category": "corner",
+      "biome": "glacier"
+    },
+    {
+      "id": "A04",
+      "file": "a04-glacier.png",
+      "category": "corner",
+      "biome": "glacier"
+    },
+    {
+      "id": "P01",
+      "file": "p01-glacier.png",
+      "category": "passage",
+      "biome": "glacier"
+    },
+    {
+      "id": "P02",
+      "file": "p02-glacier.png",
+      "category": "passage",
+      "biome": "glacier"
+    },
+    {
+      "id": "P03",
+      "file": "p03-glacier.png",
+      "category": "passage",
+      "biome": "glacier"
+    },
+    {
+      "id": "P04",
+      "file": "p04-glacier.png",
+      "category": "passage",
+      "biome": "glacier"
+    },
+    {
+      "id": "V01",
+      "file": "v01-glacier.png",
+      "category": "variant",
+      "biome": "glacier"
+    },
+    {
+      "id": "V02",
+      "file": "v02-glacier.png",
+      "category": "variant",
+      "biome": "glacier"
+    },
+    {
+      "id": "V03",
+      "file": "v03-glacier.png",
+      "category": "variant",
+      "biome": "glacier"
+    },
+    {
+      "id": "V04",
+      "file": "v04-glacier.png",
+      "category": "variant",
+      "biome": "glacier"
+    },
+    {
+      "id": "T01",
+      "file": "t01-glacier.png",
+      "category": "transition",
+      "biome": "glacier"
+    },
+    {
+      "id": "T02",
+      "file": "t02-glacier.png",
+      "category": "transition",
+      "biome": "glacier"
+    },
+    {
+      "id": "T03",
+      "file": "t03-glacier.png",
+      "category": "transition",
+      "biome": "glacier"
+    },
+    {
+      "id": "T04",
+      "file": "t04-glacier.png",
+      "category": "transition",
+      "biome": "glacier"
+    }
+  ]
+}
