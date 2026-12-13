@@ -178,7 +178,7 @@ function returnToRegionDemo(){
   $('engineStatus').textContent='Région de démonstration restaurée · remparts V1 conservés';
  }).catch(err=>console.error('Restauration de la région impossible',err));
 }
-function generateRoom(){
+async function generateRoom(){
  roomMode=true;
  makeRoomBoundary();
  region.wallSeed=Math.floor(Math.random()*0x7fffffff);
@@ -188,25 +188,35 @@ function generateRoom(){
  $('regionBiomeDisplay').textContent=`Pièce ${region.size} · biome tiré au hasard`;
  const variant=randomBiomeVariant();
  $('variant').value=variant;
- loadVariant(variant).catch(err=>console.error('Génération de pièce impossible',err));
- $('engineStatus').textContent='Nouvelle pièce en préparation…';
+ $('engineStatus').textContent='Chargement du fond et des remparts…';
+ try{await loadVariant(variant);drawBoundary();drawWalls();updateTransform();}
+ catch(err){$('engineStatus').textContent=`Échec de génération : ${err.message}`;console.error('Génération de pièce impossible',err);}
 }
 function fitBiomeToRoom(texture){
+ // Le sol de la pièce reçoit le fond complet, découpé par le polygone isométrique.
+ // Le masque est ajouté au même conteneur que le sprite afin que PixiJS conserve
+ // le même repère local lors des transformations/zooms.
  bgLayer.removeChildren();
  const pts=pathToScreen(region.boundary);
  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+ const floorPalette={forest:0x78875a,glacier:0x9eb7c2,desert:0xc39a62,plains:0x9a9b65,ocean:0x477f91,volcanic:0x66534b,mountain:0x85877f,marsh:0x65745c,desolation:0x82766a};
+ const floor=new Graphics();
+ floor.poly(pts.flatMap(p=>[p.x,p.y])).fill({color:floorPalette[currentBiomeFamily]||0x827b68});
+ bgLayer.addChild(floor);
  const sprite=new Sprite(texture);sprite.anchor.set(.5);
  sprite.position.set((minX+maxX)/2,(minY+maxY)/2);
- const scale=Math.max((maxX-minX)*1.12/texture.width,(maxY-minY)*1.12/texture.height);
+ const scale=Math.max((maxX-minX)*1.45/texture.width,(maxY-minY)*1.45/texture.height);
  sprite.scale.set(scale);
- const mask=new Graphics().poly(pts.flatMap(p=>[p.x,p.y])).fill(0xffffff);
- sprite.mask=mask;
- bgLayer.addChild(sprite,mask);
+ const mask=new Graphics();
+ mask.poly(pts.flatMap(p=>[p.x,p.y])).fill({color:0xffffff});
+ bgLayer.addChild(mask,sprite);
  mask.renderable=false;
+ sprite.mask=mask;
  biomeSprite=sprite;biomeMask=mask;
  bgLayer.visible=layerState.biome!==false;
 }
+
 function drawBoundary(){
  boundaryLayer.removeChildren();
  const pts=pathToScreen(region.boundary);
@@ -296,89 +306,74 @@ function drawWalls(){
  const passageIds=['P01','P02','P03','P04'];
  const rng=seededRandom((region.wallSeed||1)^0x5a17c9);
  const screenPoint=p=>project(p.x,p.y);
-
- // Ombre générale très discrète pour ancrer les murs dans le sol.
- const shadow=new Graphics();
- for(const piece of region.walls.pieces){
-  const a=screenPoint(piece.a),b=screenPoint(piece.b);
-  shadow.moveTo(a.x,a.y+7).lineTo(b.x,b.y+7).stroke({color:0x241d13,width:17,alpha:.22,cap:'round'});
- }
- wallLayer.addChild(shadow);
-
- // Sections murales : orientation exacte de chaque arête projetée.
- region.walls.pieces.forEach((piece,i)=>{
-  const a=screenPoint(piece.a),b=screenPoint(piece.b);
-  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
-  if(len<24)return;
-  const useRuin=rng()<.08;
-  const id=useRuin?ruinIds[Math.floor(rng()*ruinIds.length)]:wallIds[(piece.edgeIndex+i)%wallIds.length];
-  const texture=activeWallTextures && activeWallTextures[id];
+ const pushSprite=(texture,x,y,angle,width,depthBias=0)=>{
   if(!texture)return;
   const sprite=new Sprite(texture);
   sprite.tint=wallTintForCurrentBiome();
   sprite.anchor.set(.5,.91);
-  sprite.position.set((a.x+b.x)/2,(a.y+b.y)/2+2);
-  sprite.rotation=Math.atan2(dy,dx);
-  const targetWidth=Math.max(42,len*1.035);
-  const scale=targetWidth/texture.width;
+  sprite.position.set(x,y+depthBias);
+  sprite.rotation=angle;
+  const scale=width/texture.width;
   sprite.scale.set(scale);
-  ordered.push({y:sprite.y+sprite.height*.22,x:sprite.x,obj:sprite});
+  ordered.push({y:sprite.y+sprite.height*.12,x:sprite.x,obj:sprite});
+ };
+ // Ombre continue et fine, sous le pied des remparts.
+ const shadow=new Graphics();
+ for(const piece of region.walls.pieces){
+  const a=screenPoint(piece.a),b=screenPoint(piece.b);
+  shadow.moveTo(a.x,a.y+5).lineTo(b.x,b.y+5).stroke({color:0x241d13,width:8,alpha:.24,cap:'round'});
+ }
+ wallLayer.addChild(shadow);
+
+ // Répéter les modules existants le long de chaque tronçon. Aucun sprite n'est
+ // étiré sur toute une façade : les modules gardent leurs proportions natives.
+ const moduleScreen=58;
+ region.walls.pieces.forEach((piece,i)=>{
+  const a=screenPoint(piece.a),b=screenPoint(piece.b);
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+  if(len<18)return;
+  const count=Math.max(1,Math.ceil(len/moduleScreen));
+  const step=len/count;
+  const angle=Math.atan2(dy,dx);
+  for(let j=0;j<count;j++){
+   const t=(j+.5)/count;
+   const x=a.x+dx*t,y=a.y+dy*t;
+   const useRuin=rng()<.045;
+   const id=useRuin?ruinIds[Math.floor(rng()*ruinIds.length)]:wallIds[(piece.edgeIndex+j+i)%wallIds.length];
+   const texture=activeWallTextures&&activeWallTextures[id];
+   // Largeur plafonnée à la longueur réelle du module pour éviter les chevauchements.
+   pushSprite(texture,x,y,angle,Math.min(moduleScreen*1.12,step*1.08),1);
+  }
  });
 
- // Un seul élément de raccord par véritable sommet du contour.
+ // Angles : petites pièces de raccord, posées exactement au sommet commun.
  region.boundary.forEach((point,i)=>{
   const prev=region.boundary[(i-1+region.boundary.length)%region.boundary.length];
   const next=region.boundary[(i+1)%region.boundary.length];
   const p=project(point[0],point[1]);
-  const texture=activeWallTextures && activeWallTextures[cornerIds[i%cornerIds.length]];
-  if(!texture)return;
-  const incoming=project(point[0]-prev[0],point[1]-prev[1]);
-  const outgoing=project(next[0]-point[0],next[1]-point[1]);
-  const angleIn=Math.atan2(project(point[0],point[1]).y-project(prev[0],prev[1]).y,
-                           project(point[0],point[1]).x-project(prev[0],prev[1]).x);
-  const angleOut=Math.atan2(project(next[0],next[1]).y-project(point[0],point[1]).y,
-                            project(next[0],next[1]).x-project(point[0],point[1]).x);
-  const bisector=angleIn+(Math.atan2(Math.sin(angleOut-angleIn),Math.cos(angleOut-angleIn))*.5);
-  const sprite=new Sprite(texture);
-  sprite.tint=wallTintForCurrentBiome();
-  sprite.anchor.set(.5,.91);
-  sprite.position.set(p.x,p.y+1);
-  sprite.rotation=bisector;
-  const targetWidth=78;
-  sprite.scale.set(targetWidth/texture.width);
-  ordered.push({y:sprite.y+sprite.height*.16,x:sprite.x,obj:sprite});
+   const angleIn=Math.atan2(p.y-project(prev[0],prev[1]).y,p.x-project(prev[0],prev[1]).x);
+  const angleOut=Math.atan2(project(next[0],next[1]).y-p.y,project(next[0],next[1]).x-p.x);
+  const delta=Math.atan2(Math.sin(angleOut-angleIn),Math.cos(angleOut-angleIn));
+  const texture=activeWallTextures&&activeWallTextures[cornerIds[i%cornerIds.length]];
+  pushSprite(texture,p.x,p.y,angleIn+delta*.5,48,0);
  });
 
- // Portes : fond sombre de passage + arche indépendante, centrée sur la vraie coupure.
+ // Portes : l'ouverture reste vide au sol ; le sprite de passage existant forme
+ // l'encadrement. On supprime les ellipses noires artificielles.
  region.walls.gates.forEach((gate,i)=>{
   const p=project(gate.x,gate.y);
-  const tangentA=pointOnPerimeter(perimeterData(region.boundary),gate.offset-.5);
-  const tangentB=pointOnPerimeter(perimeterData(region.boundary),gate.offset+.5);
-  const ta=project(tangentA.x,tangentA.y),tb=project(tangentB.x,tangentB.y);
+  const data=perimeterData(region.boundary);
+  const pa=pointOnPerimeter(data,gate.offset-.5),pb=pointOnPerimeter(data,gate.offset+.5);
+  const ta=project(pa.x,pa.y),tb=project(pb.x,pb.y);
   const angle=Math.atan2(tb.y-ta.y,tb.x-ta.x);
-
-  const opening=new Graphics();
-  opening.ellipse(p.x,p.y-5,25,11).fill({color:0x17140f,alpha:.78});
-  opening.ellipse(p.x,p.y-4,17,7).fill({color:0x080908,alpha:.88});
-  wallLayer.addChild(opening);
-
-  const texture=activeWallTextures && activeWallTextures[passageIds[i%passageIds.length]];
-  if(!texture)return;
-  const sprite=new Sprite(texture);
-  sprite.tint=wallTintForCurrentBiome();
-  sprite.anchor.set(.5,.91);
-  sprite.position.set(p.x,p.y-1);
-  sprite.rotation=angle;
-  const targetWidth=Math.max(48,Math.min(96,gate.width*9.0));
-  sprite.scale.set(targetWidth/texture.width);
-  ordered.push({y:sprite.y+sprite.height*.18,x:sprite.x,obj:sprite});
+  const texture=activeWallTextures&&activeWallTextures[passageIds[i%passageIds.length]];
+  pushSprite(texture,p.x,p.y,angle,Math.max(52,Math.min(72,gate.width*8)),0);
  });
-
  ordered.sort((a,b)=>a.y-b.y||a.x-b.x);
  for(const item of ordered)wallLayer.addChild(item.obj);
-
- $('wallSummary').textContent=`Remparts ${wallLibraryCatalog[activeWallBiome].label} · ${region.walls.gateCount} passages ouverts · 20 sprites V1 réutilisés · ${roomMode?'pièce rectangulaire/carrée':'région'}`;
+ $('wallSummary').textContent=`Remparts ${wallLibraryCatalog[activeWallBiome].label} · ${region.walls.gateCount} passages ouverts · modules V1 répétés sans étirement · ${roomMode?'pièce Colostle':'région'}`;
 }
+
 function drawRiver(){
  waterLayer.removeChildren();const g=new Graphics();smoothLine(g,region.river,0xe5e3c9,13,.75);smoothLine(g,region.river,0x4f9baa,8,.98);smoothLine(g,region.river,0xa9d5d4,2,.75);waterLayer.addChild(g);
 }
@@ -479,6 +474,7 @@ async function loadVariant(id){
    Assets.load(entry.url),
    loadWallLibrary(wallBiome)
   ]);
+  if(!texture || !texture.width || !texture.height) throw new Error(`Texture de biome invalide : ${entry.url}`);
   if(requestVersion!==variantLoadVersion)return;
 
   bgLayer.removeChildren();
