@@ -279,7 +279,7 @@ function drawWalls(){
  ordered.sort((a,b)=>a.y-b.y||a.x-b.x);
  for(const item of ordered)wallLayer.addChild(item.obj);
 
- $('wallSummary').textContent=`Remparts monumentaux · ${region.walls.gateCount} ${region.walls.gateCount>1?'passages':'passage'} réellement ouverts · sprites V1 · chemins raccordés`;
+ $('wallSummary').textContent=`Remparts ${activeWallLibrary==='glacier'?'glaciaires':'forestiers'} · ${region.walls.gateCount} ${region.walls.gateCount>1?'passages':'passage'} réellement ouverts · sprites V1 · chemins raccordés`;
 }
 function drawRiver(){
  waterLayer.removeChildren();const g=new Graphics();smoothLine(g,region.river,0xe5e3c9,13,.75);smoothLine(g,region.river,0x4f9baa,8,.98);smoothLine(g,region.river,0xa9d5d4,2,.75);waterLayer.addChild(g);
@@ -355,6 +355,12 @@ async function loadVariant(id){
  if(!entry)throw new Error(`Fond inconnu : ${id}`);
  try{
   const texture=await Assets.load(entry.url);
+  const desiredWallLibrary=(String(id).startsWith('ice-')||String(id)==='glacier-aurora')?'glacier':'forest';
+  if(activeWallLibrary!==desiredWallLibrary){
+   await loadWallLibrary(desiredWallLibrary);
+   makeWallGeometry();
+   drawWalls();
+  }
   // Affichage volontairement sans masque régional : conserve la correction validée du fond.
   bgLayer.removeChildren();
   if(biomeMask){
@@ -372,7 +378,7 @@ async function loadVariant(id){
   biomeSprite=sprite;
   bgLayer.visible=layerState.biome!==false;
   if(world.children.includes(bgLayer))world.setChildIndex(bgLayer,0);
-  $('engineStatus').textContent=`Fond chargé · ${entry.label} · affichage sans masque régional`;
+  $('engineStatus').textContent=`Fond chargé · ${entry.label} · remparts ${desiredWallLibrary==='glacier'?'glaciaires':'forestiers'} · affichage sans masque régional`;
  }catch(err){
   console.error('Échec chargement du fond',entry.url,err);
   $('engineStatus').textContent=`Impossible de charger ${entry.label} : ${err.message}`;
@@ -380,15 +386,20 @@ async function loadVariant(id){
  }
 }
 const wallTextures={};
-async function loadWallLibrary(){
+let activeWallLibrary=null;
+async function loadWallLibrary(library='forest'){
+  const base=library==='glacier'?'./assets/remparts-glacier-v1':'./assets/remparts-v1';
+  if(activeWallLibrary===library && Object.keys(wallTextures).length===20)return 20;
+  for(const key of Object.keys(wallTextures))delete wallTextures[key];
  const ids=['R01','R02','R03','R04','A01','A02','A03','A04','P01','P02','P03','P04','V01','V02','V03','V04','T01','T02','T03','T04'];
- const manifest=await (await fetch('./assets/remparts-v1/manifest.json')).json();
+ const manifest=await (await fetch(`${base}/manifest.json`)).json();
  const byId=Object.fromEntries(manifest.assets.map(a=>[a.id,a]));
  await Promise.all(ids.map(async id=>{
   const item=byId[id];
   if(!item)throw new Error(`Sprite ${id} absent du manifeste Remparts V1`);
-  wallTextures[id]=await Assets.load(`./assets/remparts-v1/${item.file}`);
+  wallTextures[id]=await Assets.load(`${base}/${item.file}`);
  }));
+ activeWallLibrary=library;
  return ids.length;
 }
 async function start(){
