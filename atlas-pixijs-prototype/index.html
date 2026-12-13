@@ -39,6 +39,13 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
    <option value="ice-04">Glaciaire · Grand Lac Polaire</option>
    <option value="ice-05">Glaciaire · Forêt Boréale Oubliée</option>
   </optgroup>
+  <optgroup label="Désert — 5 variantes V1">
+   <option value="desert-01">Désert · Dunes et mesas</option>
+   <option value="desert-02">Désert · Vestiges enfouis</option>
+   <option value="desert-03">Désert · Plateau salin</option>
+   <option value="desert-04">Désert · Canyon ocre</option>
+   <option value="desert-05">Désert · Oasis nocturne</option>
+  </optgroup>
   <optgroup label="Autres fonds disponibles">
    <option value="glacier-aurora">Glaciaire · Lac gelé et aurores</option>
    <option value="alpine-ruins">Alpin · Sommets et ruines</option>
@@ -279,7 +286,7 @@ function drawWalls(){
  ordered.sort((a,b)=>a.y-b.y||a.x-b.x);
  for(const item of ordered)wallLayer.addChild(item.obj);
 
- $('wallSummary').textContent=`Remparts ${activeWallLibrary==='glacier'?'glaciaires':'forestiers'} · ${region.walls.gateCount} ${region.walls.gateCount>1?'passages':'passage'} réellement ouverts · sprites V1 · chemins raccordés`;
+ $('wallSummary').textContent=`Remparts monumentaux · ${region.walls.gateCount} ${region.walls.gateCount>1?'passages':'passage'} réellement ouverts · sprites V1 · chemins raccordés`;
 }
 function drawRiver(){
  waterLayer.removeChildren();const g=new Graphics();smoothLine(g,region.river,0xe5e3c9,13,.75);smoothLine(g,region.river,0x4f9baa,8,.98);smoothLine(g,region.river,0xa9d5d4,2,.75);waterLayer.addChild(g);
@@ -348,19 +355,18 @@ const backgroundCatalog={
  'alpine-ruins':{url:'./assets/biomes/alpine-ruins.webp',label:'Alpin · Sommets et ruines'},
  'ancient-forest-ruins':{url:'./assets/biomes/ancient-forest-ruins.webp',label:'Forêt ancienne · Rivière et ruines'},
  'enchanted-forest-waterfalls':{url:'./assets/biomes/enchanted-forest-waterfalls.webp',label:'Forêt enchantée · Cascades'},
- 'golden-desert-oasis':{url:'./assets/biomes/golden-desert-oasis.webp',label:'Désert · Dunes et oasis'}
+ 'golden-desert-oasis':{url:'./assets/biomes/golden-desert-oasis.webp',label:'Désert · Dunes et oasis'},
+ 'desert-01':{url:'./assets/biomes/desert/desert-01.webp',label:'Désert · Dunes et mesas'},
+ 'desert-02':{url:'./assets/biomes/desert/desert-02.webp',label:'Désert · Vestiges enfouis'},
+ 'desert-03':{url:'./assets/biomes/desert/desert-03.webp',label:'Désert · Plateau salin'},
+ 'desert-04':{url:'./assets/biomes/desert/desert-04.webp',label:'Désert · Canyon ocre'},
+ 'desert-05':{url:'./assets/biomes/desert/desert-05.webp',label:'Désert · Oasis nocturne'}
 };
 async function loadVariant(id){
  const entry=backgroundCatalog[String(id)];
  if(!entry)throw new Error(`Fond inconnu : ${id}`);
  try{
   const texture=await Assets.load(entry.url);
-  const desiredWallLibrary=(String(id).startsWith('ice-')||String(id)==='glacier-aurora')?'glacier':'forest';
-  if(activeWallLibrary!==desiredWallLibrary){
-   await loadWallLibrary(desiredWallLibrary);
-   makeWallGeometry();
-   drawWalls();
-  }
   // Affichage volontairement sans masque régional : conserve la correction validée du fond.
   bgLayer.removeChildren();
   if(biomeMask){
@@ -378,7 +384,7 @@ async function loadVariant(id){
   biomeSprite=sprite;
   bgLayer.visible=layerState.biome!==false;
   if(world.children.includes(bgLayer))world.setChildIndex(bgLayer,0);
-  $('engineStatus').textContent=`Fond chargé · ${entry.label} · remparts ${desiredWallLibrary==='glacier'?'glaciaires':'forestiers'} · affichage sans masque régional`;
+  $('engineStatus').textContent=`Fond chargé · ${entry.label} · affichage sans masque régional`;
  }catch(err){
   console.error('Échec chargement du fond',entry.url,err);
   $('engineStatus').textContent=`Impossible de charger ${entry.label} : ${err.message}`;
@@ -386,20 +392,15 @@ async function loadVariant(id){
  }
 }
 const wallTextures={};
-let activeWallLibrary=null;
-async function loadWallLibrary(library='forest'){
-  const base=library==='glacier'?'./assets/remparts-glacier-v1':'./assets/remparts-v1';
-  if(activeWallLibrary===library && Object.keys(wallTextures).length===20)return 20;
-  for(const key of Object.keys(wallTextures))delete wallTextures[key];
+async function loadWallLibrary(){
  const ids=['R01','R02','R03','R04','A01','A02','A03','A04','P01','P02','P03','P04','V01','V02','V03','V04','T01','T02','T03','T04'];
- const manifest=await (await fetch(`${base}/manifest.json`)).json();
+ const manifest=await (await fetch('./assets/remparts-v1/manifest.json')).json();
  const byId=Object.fromEntries(manifest.assets.map(a=>[a.id,a]));
  await Promise.all(ids.map(async id=>{
   const item=byId[id];
   if(!item)throw new Error(`Sprite ${id} absent du manifeste Remparts V1`);
-  wallTextures[id]=await Assets.load(`${base}/${item.file}`);
+  wallTextures[id]=await Assets.load(`./assets/remparts-v1/${item.file}`);
  }));
- activeWallLibrary=library;
  return ids.length;
 }
 async function start(){
@@ -410,7 +411,7 @@ async function start(){
  const [cottage,cottageAlt]=await Promise.all([Assets.load('./assets/v9/CON-002.webp'),Assets.load('./assets/v9/CON-004.webp')]);
  const loadedWallCount=await loadWallLibrary();
  makeWallGeometry();await loadVariant('forest-01');drawBoundary();drawWalls();drawPaths();drawRiver();drawVegetation();drawPlaces({cottage,cottageAlt});updateTransform();
- $('engineStatus').textContent=`PixiJS 8.17.1 · ${loadedWallCount} sprites Remparts V1 chargés · fonds multi-biomes chargés sans masque régional · collection glaciaire 5 variantes`;
+ $('engineStatus').textContent=`PixiJS 8.17.1 · ${loadedWallCount} sprites Remparts V1 chargés · fonds multi-biomes chargés sans masque régional · collection glaciaire 5 variantes · désert 5 variantes V1`;
 }
 start().catch(err=>{$('engineStatus').textContent='Erreur de chargement : '+err.message;console.error(err)});
 
