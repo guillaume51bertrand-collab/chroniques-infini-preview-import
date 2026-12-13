@@ -1,0 +1,59 @@
+{
+  "library": "Atlas V9 — Fonds désertiques",
+  "version": "1.0.0",
+  "biome": "desert",
+  "count": 5,
+  "orientationPolicy": "Conserver une échelle et un sens de caméra cohérents. Les fonds sont des décors complets ; limites, remparts colossaux, chemins, rivières, végétation et lieux se superposent en calques indépendants.",
+  "assets": [
+    {
+      "id": "desert-01",
+      "file": "desert-01.webp",
+      "label": "Dunes et mesas",
+      "biome": "desert",
+      "width": 1536,
+      "height": 1024,
+      "format": "webp",
+      "usage": "fond complet de biome; les éléments de carte restent sur des calques PixiJS séparés"
+    },
+    {
+      "id": "desert-02",
+      "file": "desert-02.webp",
+      "label": "Vestiges enfouis",
+      "biome": "desert",
+      "width": 1536,
+      "height": 1024,
+      "format": "webp",
+      "usage": "fond complet de biome; les éléments de carte restent sur des calques PixiJS séparés"
+    },
+    {
+      "id": "desert-03",
+      "file": "desert-03.webp",
+      "label": "Plateau salin",
+      "biome": "desert",
+      "width": 1536,
+      "height": 1024,
+      "format": "webp",
+      "usage": "fond complet de biome; les éléments de carte restent sur des calques PixiJS séparés"
+    },
+    {
+      "id": "desert-04",
+      "file": "desert-04.webp",
+      "label": "Canyon ocre",
+      "biome": "desert",
+      "width": 1536,
+      "height": 1024,
+      "format": "webp",
+      "usage": "fond complet de biome; les éléments de carte restent sur des calques PixiJS séparés"
+    },
+    {
+      "id": "desert-05",
+      "file": "desert-05.webp",
+      "label": "Oasis nocturne",
+      "biome": "desert",
+      "width": 1536,
+      "height": 1024,
+      "format": "webp",
+      "usage": "fond complet de biome; les éléments de carte restent sur des calques PixiJS séparés"
+    }
+  ]
+}
