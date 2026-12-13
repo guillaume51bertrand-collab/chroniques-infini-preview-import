@@ -1,0 +1,286 @@
+{
+  "version": "2.0.0",
+  "biome": "base",
+  "assets": [
+    {
+      "id": "ANGLE_HAUT_V1",
+      "type": "angle",
+      "orientation": "haut",
+      "variant": 1,
+      "file": "angle_haut_v1.png"
+    },
+    {
+      "id": "ANGLE_HAUT_V2",
+      "type": "angle",
+      "orientation": "haut",
+      "variant": 2,
+      "file": "angle_haut_v2.png"
+    },
+    {
+      "id": "ANGLE_HAUT_V3",
+      "type": "angle",
+      "orientation": "haut",
+      "variant": 3,
+      "file": "angle_haut_v3.png"
+    },
+    {
+      "id": "MUR_HAUT_V1",
+      "type": "mur",
+      "orientation": "haut",
+      "variant": 1,
+      "file": "mur_haut_v1.png"
+    },
+    {
+      "id": "MUR_HAUT_V2",
+      "type": "mur",
+      "orientation": "haut",
+      "variant": 2,
+      "file": "mur_haut_v2.png"
+    },
+    {
+      "id": "MUR_HAUT_V3",
+      "type": "mur",
+      "orientation": "haut",
+      "variant": 3,
+      "file": "mur_haut_v3.png"
+    },
+    {
+      "id": "MUR_HAUT_V4",
+      "type": "mur",
+      "orientation": "haut",
+      "variant": 4,
+      "file": "mur_haut_v4.png"
+    },
+    {
+      "id": "OUVERTURE_HAUT_V1",
+      "type": "ouverture",
+      "orientation": "haut",
+      "variant": 1,
+      "file": "ouverture_haut_v1.png"
+    },
+    {
+      "id": "OUVERTURE_HAUT_V2",
+      "type": "ouverture",
+      "orientation": "haut",
+      "variant": 2,
+      "file": "ouverture_haut_v2.png"
+    },
+    {
+      "id": "OUVERTURE_HAUT_V3",
+      "type": "ouverture",
+      "orientation": "haut",
+      "variant": 3,
+      "file": "ouverture_haut_v3.png"
+    },
+    {
+      "id": "ANGLE_DROITE_V1",
+      "type": "angle",
+      "orientation": "droite",
+      "variant": 1,
+      "file": "angle_droite_v1.png"
+    },
+    {
+      "id": "ANGLE_DROITE_V2",
+      "type": "angle",
+      "orientation": "droite",
+      "variant": 2,
+      "file": "angle_droite_v2.png"
+    },
+    {
+      "id": "ANGLE_DROITE_V3",
+      "type": "angle",
+      "orientation": "droite",
+      "variant": 3,
+      "file": "angle_droite_v3.png"
+    },
+    {
+      "id": "MUR_DROITE_V1",
+      "type": "mur",
+      "orientation": "droite",
+      "variant": 1,
+      "file": "mur_droite_v1.png"
+    },
+    {
+      "id": "MUR_DROITE_V2",
+      "type": "mur",
+      "orientation": "droite",
+      "variant": 2,
+      "file": "mur_droite_v2.png"
+    },
+    {
+      "id": "MUR_DROITE_V3",
+      "type": "mur",
+      "orientation": "droite",
+      "variant": 3,
+      "file": "mur_droite_v3.png"
+    },
+    {
+      "id": "MUR_DROITE_V4",
+      "type": "mur",
+      "orientation": "droite",
+      "variant": 4,
+      "file": "mur_droite_v4.png"
+    },
+    {
+      "id": "OUVERTURE_DROITE_V1",
+      "type": "ouverture",
+      "orientation": "droite",
+      "variant": 1,
+      "file": "ouverture_droite_v1.png"
+    },
+    {
+      "id": "OUVERTURE_DROITE_V2",
+      "type": "ouverture",
+      "orientation": "droite",
+      "variant": 2,
+      "file": "ouverture_droite_v2.png"
+    },
+    {
+      "id": "OUVERTURE_DROITE_V3",
+      "type": "ouverture",
+      "orientation": "droite",
+      "variant": 3,
+      "file": "ouverture_droite_v3.png"
+    },
+    {
+      "id": "ANGLE_BAS_V1",
+      "type": "angle",
+      "orientation": "bas",
+      "variant": 1,
+      "file": "angle_bas_v1.png"
+    },
+    {
+      "id": "ANGLE_BAS_V2",
+      "type": "angle",
+      "orientation": "bas",
+      "variant": 2,
+      "file": "angle_bas_v2.png"
+    },
+    {
+      "id": "ANGLE_BAS_V3",
+      "type": "angle",
+      "orientation": "bas",
+      "variant": 3,
+      "file": "angle_bas_v3.png"
+    },
+    {
+      "id": "MUR_BAS_V1",
+      "type": "mur",
+      "orientation": "bas",
+      "variant": 1,
+      "file": "mur_bas_v1.png"
+    },
+    {
+      "id": "MUR_BAS_V2",
+      "type": "mur",
+      "orientation": "bas",
+      "variant": 2,
+      "file": "mur_bas_v2.png"
+    },
+    {
+      "id": "MUR_BAS_V3",
+      "type": "mur",
+      "orientation": "bas",
+      "variant": 3,
+      "file": "mur_bas_v3.png"
+    },
+    {
+      "id": "MUR_BAS_V4",
+      "type": "mur",
+      "orientation": "bas",
+      "variant": 4,
+      "file": "mur_bas_v4.png"
+    },
+    {
+      "id": "OUVERTURE_BAS_V1",
+      "type": "ouverture",
+      "orientation": "bas",
+      "variant": 1,
+      "file": "ouverture_bas_v1.png"
+    },
+    {
+      "id": "OUVERTURE_BAS_V2",
+      "type": "ouverture",
+      "orientation": "bas",
+      "variant": 2,
+      "file": "ouverture_bas_v2.png"
+    },
+    {
+      "id": "OUVERTURE_BAS_V3",
+      "type": "ouverture",
+      "orientation": "bas",
+      "variant": 3,
+      "file": "ouverture_bas_v3.png"
+    },
+    {
+      "id": "ANGLE_GAUCHE_V1",
+      "type": "angle",
+      "orientation": "gauche",
+      "variant": 1,
+      "file": "angle_gauche_v1.png"
+    },
+    {
+      "id": "ANGLE_GAUCHE_V2",
+      "type": "angle",
+      "orientation": "gauche",
+      "variant": 2,
+      "file": "angle_gauche_v2.png"
+    },
+    {
+      "id": "ANGLE_GAUCHE_V3",
+      "type": "angle",
+      "orientation": "gauche",
+      "variant": 3,
+      "file": "angle_gauche_v3.png"
+    },
+    {
+      "id": "MUR_GAUCHE_V1",
+      "type": "mur",
+      "orientation": "gauche",
+      "variant": 1,
+      "file": "mur_gauche_v1.png"
+    },
+    {
+      "id": "MUR_GAUCHE_V2",
+      "type": "mur",
+      "orientation": "gauche",
+      "variant": 2,
+      "file": "mur_gauche_v2.png"
+    },
+    {
+      "id": "MUR_GAUCHE_V3",
+      "type": "mur",
+      "orientation": "gauche",
+      "variant": 3,
+      "file": "mur_gauche_v3.png"
+    },
+    {
+      "id": "MUR_GAUCHE_V4",
+      "type": "mur",
+      "orientation": "gauche",
+      "variant": 4,
+      "file": "mur_gauche_v4.png"
+    },
+    {
+      "id": "OUVERTURE_GAUCHE_V1",
+      "type": "ouverture",
+      "orientation": "gauche",
+      "variant": 1,
+      "file": "ouverture_gauche_v1.png"
+    },
+    {
+      "id": "OUVERTURE_GAUCHE_V2",
+      "type": "ouverture",
+      "orientation": "gauche",
+      "variant": 2,
+      "file": "ouverture_gauche_v2.png"
+    },
+    {
+      "id": "OUVERTURE_GAUCHE_V3",
+      "type": "ouverture",
+      "orientation": "gauche",
+      "variant": 3,
+      "file": "ouverture_gauche_v3.png"
+    }
+  ]
+}
