@@ -24,8 +24,8 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
 <section class="panel">
  <div class="toolbar"><strong>Atlas des Contrées — moteur PixiJS</strong>
   <button id="zoomOut" title="Dézoomer">−</button><button id="zoomIn" title="Zoomer">+</button><button id="reset">Recentrer</button><button id="rerollWalls">Régénérer les remparts</button>
-  <select id="roomShape" aria-label="Forme de la pièce"><option value="square">Pièce carrée</option><option value="rectangle" selected>Pièce rectangulaire</option></select>
-  <select id="roomSize" aria-label="Dimensions de la pièce"><option value="small">Petite</option><option value="medium" selected>Moyenne</option><option value="large">Grande</option></select>
+  <select id="roomShape" aria-label="Forme de la pièce"><option value="random" selected>Forme aléatoire</option><option value="square">Pièce carrée</option><option value="rectangle">Pièce rectangulaire</option></select>
+  <select id="roomSize" aria-label="Dimensions de la pièce"><option value="random" selected>Dimensions aléatoires</option><option value="small">Petite</option><option value="medium">Moyenne</option><option value="large">Grande</option></select>
   <button id="generateRoom" class="active">Nouvelle pièce aléatoire</button><button id="returnRegion">Retour région de test</button>
   <select id="variant" aria-label="Fond du biome">
   <optgroup label="Forêts existantes">
@@ -63,9 +63,6 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
    <option value="ocean-04">Océan · Vents hydrothermaux</option>
    <option value="ocean-05">Océan · Jardins coralliens</option>
   </optgroup>
-  <optgroup label="Montagnes — fond V9"><option value="mountain-01">Montagnes · Hautes Montagnes</option></optgroup>
-  <optgroup label="Marais — fond V9"><option value="marsh-01">Marais · Tourbières</option></optgroup>
-  <optgroup label="Désolation — fond V9"><option value="desolation-01">Désolation · Terres de ruines</option></optgroup>
   <optgroup label="Volcanique — 5 fonds V9">
    <option value="volcanic-01">Volcanique · Caldera</option>
    <option value="volcanic-02">Volcanique · Basalte et lave</option>
@@ -91,11 +88,11 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
  <div class="card"><h3>Région de test</h3><p><b id="regionNameDisplay">Forêt d'Émeraude</b></p><p id="regionBiomeDisplay">Biome : Forêt · Taille : moyenne</p><p>Projection : oblique 2D libre, sans grille imposée.</p><p id="wallSummary" class="status">Remparts : génération en cours…</p></div>
  <div class="card"><h3>Éléments affichés</h3><div class="legend"><span><i class="dot" style="background:#78934d"></i>Végétation</span><span><i class="dot" style="background:#b88b4e"></i>Chemins</span><span><i class="dot" style="background:#4b9aaa"></i>Eau</span><span><i class="dot" style="background:#d7b875"></i>Lieux</span></div><p class="status" id="engineStatus">Initialisation du moteur…</p></div>
  <div class="card"><h3>Lieu sélectionné</h3><p id="selectedName">Aucun lieu sélectionné.</p><p id="selectedDescription" class="status">Clique sur un repère de la carte.</p></div>
- <div class="card"><h3>Test de compatibilité</h3><ul><li>Coordonnées mondiales X/Y libres.</li><li>Fonds de biome affichés comme décors complets, sur un calque indépendant.</li><li>Calques indépendants.</li><li>Remparts V1 · sections orientées selon les arêtes réelles · ouvertures élargies.</li><li>Export JSON de la région de test.</li></ul><button id="export">Exporter la région JSON</button></div>
+ <div class="card"><h3>Test de compatibilité</h3><ul><li>Coordonnées mondiales X/Y libres.</li><li>Fonds de biome affichés comme décors complets, sur un calque indépendant.</li><li>Calques indépendants.</li><li>Remparts V2 · angles, murs et ouvertures orientés par côté.</li><li>Export JSON de la région de test.</li></ul><button id="export">Exporter la région JSON</button></div>
  <div class="card"><h3>État du prototype</h3><p class="status">Cette démonstration ne modifie ni l'index principal, ni le Worker, ni les sauvegardes. Elle utilise un sous-ensemble des ressources V9 disponibles dans le dossier de test.</p><p class="status danger">PixiJS est chargé depuis un CDN : une connexion Internet est nécessaire.</p></div>
 </aside>
 </main>
-<div class="footer">Prototype technique isolé — forêts, glaciaire et désert chargés depuis assets/biomes ; plaines, océan et volcan chargés depuis ../atlas-biomes/. Remparts existants conservés dans assets/remparts-*.</div>
+<div class="footer">Prototype technique isolé — forêts, glaciaire et désert chargés depuis assets/biomes ; plaines, océan et volcan chargés depuis ../atlas-biomes/. Remparts modulaires V2 chargés depuis assets/remparts-v2/ (six biomes).</div>
 <script type="module">
 import { Application, Assets, Container, Graphics, Sprite, Text } from 'https://cdn.jsdelivr.net/npm/pixi.js@8.17.1/dist/pixi.min.mjs';
 
@@ -144,13 +141,17 @@ function smoothLine(g, points, color, width, alpha=1){
  const last=p[p.length-1];g.lineTo(last.x,last.y);g.stroke({color,width,alpha,cap:'round',join:'round'});
 }
 function wallTintForCurrentBiome(){
- const tints={forest:0xffffff,glacier:0xffffff,desert:0xffffff,plains:0xd9c69e,ocean:0xaebfc0,volcanic:0x9a8b82,mountain:0xc2bdb2,marsh:0x9ba18a,desolation:0xb5a18a};
+ const tints={forest:0xffffff,glacier:0xffffff,desert:0xffffff,plains:0xffffff,ocean:0xffffff,volcanic:0xffffff};
  return tints[currentBiomeFamily]||0xffffff;
 }
 function roomDimensions(){
- const size=document.getElementById('roomSize')?.value||'medium';
+ const sizeChoice=document.getElementById('roomSize')?.value||'random';
+ const shapeChoice=document.getElementById('roomShape')?.value||'random';
+ const size=sizeChoice==='random'?['small','medium','large'][Math.floor(Math.random()*3)]:sizeChoice;
  const dims={small:[28,22],medium:[38,28],large:[48,36]}[size]||[38,28];
- const shape=document.getElementById('roomShape')?.value||'rectangle';
+ const shape=shapeChoice==='random'?(Math.random()<.5?'square':'rectangle'):shapeChoice;
+ region.roomShape=shape;
+ region.roomSize=size;
  return shape==='square'?[dims[0],dims[0]]:dims;
 }
 function makeRoomBoundary(){
@@ -164,8 +165,18 @@ function makeRoomBoundary(){
  region.size=`${w} × ${h}`;
 }
 function randomBiomeVariant(){
- const keys=Object.keys(backgroundCatalog);
- return keys[Math.floor(Math.random()*keys.length)];
+ const families=['forest','ice','desert','plains','ocean','volcanic'];
+ const variants={
+  forest:['forest-01','forest-02','forest-03','forest-04','forest-05'],
+  ice:['ice-01','ice-02','ice-03','ice-04','ice-05'],
+  desert:['desert-01','desert-02','desert-03','desert-04','desert-05'],
+  plains:['plains-01','plains-02','plains-03','plains-04','plains-05'],
+  ocean:['ocean-01','ocean-02','ocean-03','ocean-04','ocean-05'],
+  volcanic:['volcanic-01','volcanic-02','volcanic-03','volcanic-04','volcanic-05']
+ };
+ const family=families[Math.floor(Math.random()*families.length)];
+ const choices=variants[family];
+ return choices[Math.floor(Math.random()*choices.length)];
 }
 function returnToRegionDemo(){
  roomMode=false;
@@ -175,7 +186,7 @@ function returnToRegionDemo(){
   drawBoundary();drawWalls();drawPaths();drawRiver();drawVegetation();
   if(roomTextures)drawPlaces(roomTextures);
   $('regionBiomeDisplay').textContent='Biome : Forêt · Taille : moyenne';
-  $('engineStatus').textContent='Région de démonstration restaurée · remparts V1 conservés';
+  $('engineStatus').textContent='Région de démonstration restaurée · remparts V2 actifs';
  }).catch(err=>console.error('Restauration de la région impossible',err));
 }
 async function generateRoom(){
@@ -200,7 +211,7 @@ function fitBiomeToRoom(texture){
  const pts=pathToScreen(region.boundary);
  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
- const floorPalette={forest:0x78875a,glacier:0x9eb7c2,desert:0xc39a62,plains:0x9a9b65,ocean:0x477f91,volcanic:0x66534b,mountain:0x85877f,marsh:0x65745c,desolation:0x82766a};
+ const floorPalette={forest:0x78875a,glacier:0x9eb7c2,desert:0xc39a62,plains:0x9a9b65,ocean:0x477f91,volcanic:0x66534b};
  const floor=new Graphics();
  floor.poly(pts.flatMap(p=>[p.x,p.y])).fill({color:floorPalette[currentBiomeFamily]||0x827b68});
  bgLayer.addChild(floor);
@@ -297,81 +308,122 @@ function makeWallGeometry(){
  });
 }
 
+
 function drawWalls(){
+ if(roomMode){ drawRoomWallsV2(); return; }
+ drawLegacyWalls();
+}
+
+function drawLegacyWalls(){
  wallLayer.removeChildren();
  const ordered=[];
- const wallIds=['R01','R02','R03','R04'];
- const ruinIds=['V01','V02','V03','V04'];
- const cornerIds=['A01','A02','A03','A04'];
- const passageIds=['P01','P02','P03','P04'];
  const rng=seededRandom((region.wallSeed||1)^0x5a17c9);
- const screenPoint=p=>project(p.x,p.y);
- const pushSprite=(texture,x,y,angle,width,depthBias=0)=>{
+ const push=(texture,x,y,rotation,visibleWidth,depth=0)=>{
   if(!texture)return;
-  const sprite=new Sprite(texture);
-  sprite.tint=wallTintForCurrentBiome();
-  sprite.anchor.set(.5,.91);
-  sprite.position.set(x,y+depthBias);
-  sprite.rotation=angle;
-  const scale=width/texture.width;
-  sprite.scale.set(scale);
-  ordered.push({y:sprite.y+sprite.height*.12,x:sprite.x,obj:sprite});
+  const s=new Sprite(texture);s.anchor.set(.5,.5);s.position.set(x,y+depth);s.rotation=rotation;
+  s.scale.set(visibleWidth/(texture.width*.60));
+  ordered.push({y:s.y+s.height*.15,x:s.x,obj:s});
  };
- // Ombre continue et fine, sous le pied des remparts.
- const shadow=new Graphics();
- for(const piece of region.walls.pieces){
-  const a=screenPoint(piece.a),b=screenPoint(piece.b);
-  shadow.moveTo(a.x,a.y+5).lineTo(b.x,b.y+5).stroke({color:0x241d13,width:8,alpha:.24,cap:'round'});
- }
- wallLayer.addChild(shadow);
-
- // Répéter les modules existants le long de chaque tronçon. Aucun sprite n'est
- // étiré sur toute une façade : les modules gardent leurs proportions natives.
- const moduleScreen=58;
- region.walls.pieces.forEach((piece,i)=>{
-  const a=screenPoint(piece.a),b=screenPoint(piece.b);
-  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
-  if(len<18)return;
-  const count=Math.max(1,Math.ceil(len/moduleScreen));
-  const step=len/count;
-  const angle=Math.atan2(dy,dx);
+ // En région libre, le module haut sert de référence et pivote sur l'angle réel.
+ const baseAngle=Math.atan2(.5,1);
+ for(const piece of region.walls.pieces||[]){
+  const a=project(piece.a.x,piece.a.y),b=project(piece.b.x,piece.b.y);
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<22)continue;
+  const count=Math.max(1,Math.ceil(len/72)),angle=Math.atan2(dy,dx)-baseAngle;
+  const tex=activeWallTextures?.['MUR_HAUT_V1'];
   for(let j=0;j<count;j++){
    const t=(j+.5)/count;
-   const x=a.x+dx*t,y=a.y+dy*t;
-   const useRuin=rng()<.045;
-   const id=useRuin?ruinIds[Math.floor(rng()*ruinIds.length)]:wallIds[(piece.edgeIndex+j+i)%wallIds.length];
-   const texture=activeWallTextures&&activeWallTextures[id];
-   // Largeur plafonnée à la longueur réelle du module pour éviter les chevauchements.
-   pushSprite(texture,x,y,angle,Math.min(moduleScreen*1.12,step*1.08),1);
+   const variant=(rng()<.35?2:1);
+   const texture=activeWallTextures?.[`MUR_HAUT_V${variant}`]||tex;
+   push(texture,a.x+dx*t,a.y+dy*t,angle,Math.min(76,len/count*.98));
   }
- });
-
- // Angles : petites pièces de raccord, posées exactement au sommet commun.
- region.boundary.forEach((point,i)=>{
+ }
+ // Les angles restent des sprites dédiés ; leur orientation suit la bissectrice locale.
+ region.boundary.forEach((v,i)=>{
   const prev=region.boundary[(i-1+region.boundary.length)%region.boundary.length];
   const next=region.boundary[(i+1)%region.boundary.length];
-  const p=project(point[0],point[1]);
-   const angleIn=Math.atan2(p.y-project(prev[0],prev[1]).y,p.x-project(prev[0],prev[1]).x);
-  const angleOut=Math.atan2(project(next[0],next[1]).y-p.y,project(next[0],next[1]).x-p.x);
-  const delta=Math.atan2(Math.sin(angleOut-angleIn),Math.cos(angleOut-angleIn));
-  const texture=activeWallTextures&&activeWallTextures[cornerIds[i%cornerIds.length]];
-  pushSprite(texture,p.x,p.y,angleIn+delta*.5,48,0);
- });
-
- // Portes : l'ouverture reste vide au sol ; le sprite de passage existant forme
- // l'encadrement. On supprime les ellipses noires artificielles.
- region.walls.gates.forEach((gate,i)=>{
-  const p=project(gate.x,gate.y);
-  const data=perimeterData(region.boundary);
-  const pa=pointOnPerimeter(data,gate.offset-.5),pb=pointOnPerimeter(data,gate.offset+.5);
-  const ta=project(pa.x,pa.y),tb=project(pb.x,pb.y);
-  const angle=Math.atan2(tb.y-ta.y,tb.x-ta.x);
-  const texture=activeWallTextures&&activeWallTextures[passageIds[i%passageIds.length]];
-  pushSprite(texture,p.x,p.y,angle,Math.max(52,Math.min(72,gate.width*8)),0);
+  const p=project(v[0],v[1]),pp=project(prev[0],prev[1]),pn=project(next[0],next[1]);
+  const incoming=Math.atan2(p.y-pp.y,p.x-pp.x);
+  const outgoing=Math.atan2(pn.y-p.y,pn.x-p.x);
+  const outwardPrev=incoming+Math.PI;
+  const delta=Math.atan2(Math.sin(outgoing-outwardPrev),Math.cos(outgoing-outwardPrev));
+  const bisector=outwardPrev+delta*.5;
+  const tex=activeWallTextures?.['ANGLE_HAUT_V1'];
+  push(tex,p.x,p.y,bisector-Math.PI/2,76,-1);
  });
  ordered.sort((a,b)=>a.y-b.y||a.x-b.x);
  for(const item of ordered)wallLayer.addChild(item.obj);
- $('wallSummary').textContent=`Remparts ${wallLibraryCatalog[activeWallBiome].label} · ${region.walls.gateCount} passages ouverts · modules V1 répétés sans étirement · ${roomMode?'pièce Colostle':'région'}`;
+ $('wallSummary').textContent=`Remparts V2 · modules adaptés au contour libre · région de test`;
+}
+
+function drawRoomWallsV2(){
+ wallLayer.removeChildren();
+ const ordered=[],rng=seededRandom((region.wallSeed||1)^0x72a51d);
+ const corners=region.boundary.map(([x,y])=>project(x,y));
+ const orientations=['haut','droite','bas','gauche'];
+ const edgeLength=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
+ const moduleVisualWidth=68;
+ const roomGates=[];
+ const gateCount=1+Math.floor(rng()*4);
+ const edgeOrder=[0,1,2,3].sort(()=>rng()-.5);
+ for(let i=0;i<gateCount;i++){
+  const edgeIndex=edgeOrder[i%4];
+  const t=.22+rng()*.56;
+  roomGates.push({edgeIndex,t,variant:1+Math.floor(rng()*3)});
+ }
+ const push=(texture,x,y,width,depth=0)=>{
+  if(!texture)return;
+  const s=new Sprite(texture);
+  s.anchor.set(.5,.5);
+  s.position.set(x,y+depth);
+  s.scale.set(width/texture.width);
+  ordered.push({y:s.y+s.height*.15,x:s.x,obj:s});
+ };
+ // Murs droits : chaque côté utilise son orientation dédiée, sans rotation
+ // approximative ni miroir ; les ouvertures remplacent un segment complet.
+ for(let edgeIndex=0;edgeIndex<4;edgeIndex++){
+  const a=corners[edgeIndex],b=corners[(edgeIndex+1)%4];
+  const dx=b.x-a.x,dy=b.y-a.y,len=edgeLength(a,b);
+  const ori=orientations[edgeIndex];
+  const gate=roomGates.find(g=>g.edgeIndex===edgeIndex);
+  const gateWidth=Math.min(82,Math.max(58,len*.19));
+  const intervals=gate
+   ? [[0,Math.max(0,gate.t-gateWidth/len/2)],[Math.min(1,gate.t+gateWidth/len/2),1]]
+   : [[0,1]];
+  for(const [t0,t1] of intervals){
+   const runLen=(t1-t0)*len;if(runLen<14)continue;
+   const count=Math.max(1,Math.ceil(runLen/moduleVisualWidth));
+   const step=runLen/count;
+   for(let j=0;j<count;j++){
+    const t=t0+(j+.5)/count*(t1-t0);
+    const x=a.x+dx*t,y=a.y+dy*t;
+    const variant=1+Math.floor(rng()*4);
+    const tex=activeWallTextures?.[`MUR_${ori.toUpperCase()}_V${variant}`];
+    push(tex,x,y,Math.min(78,step*1.04),0);
+   }
+  }
+  if(gate){
+   const x=a.x+dx*gate.t,y=a.y+dy*gate.t;
+   const tex=activeWallTextures?.[`OUVERTURE_${ori.toUpperCase()}_V${gate.variant}`];
+   push(tex,x,y,Math.min(90,gateWidth*1.08),-1);
+  }
+ }
+ // Quatre angles orientés, posés sur les sommets réels de la pièce.
+ for(let i=0;i<4;i++){
+  const p=corners[i],ori=orientations[i],variant=1+Math.floor(rng()*3);
+  const tex=activeWallTextures?.[`ANGLE_${ori.toUpperCase()}_V${variant}`];
+  push(tex,p.x,p.y,78,-2);
+ }
+ // Tri de profondeur cohérent : les éléments situés plus bas à l'écran passent devant.
+ ordered.sort((a,b)=>a.y-b.y||a.x-b.x);
+ for(const item of ordered)wallLayer.addChild(item.obj);
+ region.walls={
+  gateCount,
+  gates:roomGates.map((g,i)=>({id:`gate-${i+1}`,side:orientations[g.edgeIndex],edgeIndex:g.edgeIndex,position:+g.t.toFixed(3),variant:g.variant})),
+  moduleSystem:'remparts-modulaires-v2',
+  moduleCount:ordered.length
+ };
+ $('wallSummary').textContent=`Remparts modulaires V2 · 4 angles orientés · ${gateCount} ouvertures · 4 familles de murs · biome ${wallLibraryCatalog[activeWallBiome].label}`;
 }
 
 function drawRiver(){
@@ -457,10 +509,7 @@ const backgroundCatalog={
  'volcanic-02':{url:'../atlas-biomes/biome-volcan/volcanique-02-basalt-lave.webp',label:'Volcanique · Basalte et lave'},
  'volcanic-03':{url:'../atlas-biomes/biome-volcan/volcanique-03-champs-de-fissures.webp',label:'Volcanique · Champs de fissures'},
  'volcanic-04':{url:'../atlas-biomes/biome-volcan/volcanique-04-rivieres-de-lave.webp',label:'Volcanique · Rivières de lave'},
- 'volcanic-05':{url:'../atlas-biomes/biome-volcan/volcanique-05-cendres-et-roches.webp',label:'Volcanique · Cendres et roches'},
- 'mountain-01':{url:'../atlas-biomes/biome-mountain.webp',label:'Montagnes · Hautes Montagnes'},
- 'marsh-01':{url:'../atlas-biomes/biome-marsh.webp',label:'Marais · Tourbières'},
- 'desolation-01':{url:'../atlas-biomes/biome-desolation.webp',label:'Désolation · Terres de ruines'}
+ 'volcanic-05':{url:'../atlas-biomes/biome-volcan/volcanique-05-cendres-et-roches.webp',label:'Volcanique · Cendres et roches'}
 };
 async function loadVariant(id){
  const requestVersion=++variantLoadVersion;
@@ -508,12 +557,20 @@ async function loadVariant(id){
 // Bibliothèques de remparts isolées : chaque biome conserve son cache de textures.
 // Les chemins des PNG sont lus dans leur manifeste, car les dossiers n'ont pas
 // tous la même organisation (ex. sprites/*.png pour le désert).
-const WALL_SPRITE_IDS=['R01','R02','R03','R04','A01','A02','A03','A04','P01','P02','P03','P04','V01','V02','V03','V04','T01','T02','T03','T04'];
-// Bibliothèques de remparts conservées dans atlas-pixijs-prototype/assets/.
+const WALL_ORIENTATIONS=['haut','droite','bas','gauche'];
+const WALL_SPRITE_IDS=[
+ ...WALL_ORIENTATIONS.flatMap(o=>[1,2,3].map(v=>`ANGLE_${o.toUpperCase()}_V${v}`)),
+ ...WALL_ORIENTATIONS.flatMap(o=>[1,2,3,4].map(v=>`MUR_${o.toUpperCase()}_V${v}`)),
+ ...WALL_ORIENTATIONS.flatMap(o=>[1,2,3].map(v=>`OUVERTURE_${o.toUpperCase()}_V${v}`))
+];
+// Une seule géométrie modulaire, six déclinaisons graphiques compatibles.
 const wallLibraryCatalog={
- forest:{base:'./assets/remparts-v1',manifest:'./assets/remparts-v1/manifest.json',label:'forestière'},
- glacier:{base:'./assets/remparts-glacier-v1',manifest:'./assets/remparts-glacier-v1/manifest.json',label:'glaciaire'},
- desert:{base:'./assets/remparts-desert-v1',manifest:'./assets/remparts-desert-v1/manifest.json',label:'désertique'}
+ forest:{base:'./assets/remparts-v2/foret',manifest:'./assets/remparts-v2/foret/manifest.json',label:'forestière'},
+ glacier:{base:'./assets/remparts-v2/glaciaire',manifest:'./assets/remparts-v2/glaciaire/manifest.json',label:'glaciaire'},
+ desert:{base:'./assets/remparts-v2/desert',manifest:'./assets/remparts-v2/desert/manifest.json',label:'désertique'},
+ plains:{base:'./assets/remparts-v2/plaines-ancestrales',manifest:'./assets/remparts-v2/plaines-ancestrales/manifest.json',label:'des plaines ancestrales'},
+ ocean:{base:'./assets/remparts-v2/oceanique',manifest:'./assets/remparts-v2/oceanique/manifest.json',label:'océanique'},
+ volcanic:{base:'./assets/remparts-v2/volcanique',manifest:'./assets/remparts-v2/volcanique/manifest.json',label:'volcanique'}
 };
 const wallTextureCache=new Map();
 let activeWallTextures=null;
@@ -521,19 +578,11 @@ let activeWallBiome='forest';
 let variantLoadVersion=0;
 
 function wallBiomeForVariant(id){
- const key=String(id);
- if(key.startsWith('desert-') || key==='golden-desert-oasis') return 'desert';
- if(key.startsWith('ice-') || key==='glacier-aurora') return 'glacier';
- // Pour les biomes sans bibliothèque dédiée, réutiliser les remparts de pierre
- // forestiers comme architecture Colostle commune, avec une légère teinte adaptée.
- return 'forest';
+ return biomeFamilyForVariant(id);
 }
 function biomeFamilyForVariant(id){
  const key=String(id);
  if(key.startsWith('plains-')) return 'plains';
- if(key.startsWith('mountain-')) return 'mountain';
- if(key.startsWith('marsh-')) return 'marsh';
- if(key.startsWith('desolation-')) return 'desolation';
  if(key.startsWith('ocean-')) return 'ocean';
  if(key.startsWith('volcanic-')) return 'volcanic';
  if(key.startsWith('desert-') || key==='golden-desert-oasis') return 'desert';
@@ -549,9 +598,6 @@ function applyBiomeLayerDefaults(id){
   plains:{walls:true,vegetation:true,routes:true,water:true,places:true},
   ocean:{walls:true,vegetation:false,routes:false,water:false,places:false},
   volcanic:{walls:true,vegetation:false,routes:false,water:false,places:false},
-  mountain:{walls:true,vegetation:true,routes:true,water:true,places:true},
-  marsh:{walls:true,vegetation:true,routes:true,water:true,places:true},
-  desolation:{walls:true,vegetation:false,routes:true,water:false,places:true}
  }[family];
  for(const [id,value] of Object.entries(defaults)){
   layerState[id]=value;
@@ -595,10 +641,7 @@ function updateBiomePanel(biomeKey){
   desert:{label:'Désert',name:'Désert des Grandes Dunes'},
   plains:{label:'Plaines ancestrales',name:'Plaines Ancestrales'},
   ocean:{label:'Océanique',name:'Étendues Océaniques'},
-  volcanic:{label:'Volcanique',name:'Terres Volcaniques'},
-  mountain:{label:'Montagnes',name:'Hautes Montagnes'},
-  marsh:{label:'Marais',name:'Marais et Tourbières'},
-  desolation:{label:'Désolation',name:'Terres de Ruines et Désolation'}
+  volcanic:{label:'Volcanique',name:'Terres Volcaniques'}
  }[biomeKey] || {label:'Inconnu',name:'Région de démonstration'};
  region.biome=biomeKey;
  region.name=info.name;
@@ -617,7 +660,7 @@ async function start(){
  makeRoomBoundary();region.wallSeed=20261213;makeWallGeometry();
  await loadVariant(randomBiomeVariant());
  drawBoundary();drawWalls();updateTransform();
- $('engineStatus').textContent=`PixiJS 8.17.1 · pièce Colostle · remparts V1 réutilisés · fonds V9 aléatoires`;
+ $('engineStatus').textContent=`PixiJS 8.17.1 · pièce Colostle · remparts V2 modulaires · fonds des six biomes V9 tirés au hasard`;
 
 }
 start().catch(err=>{$('engineStatus').textContent='Erreur de chargement : '+err.message;console.error(err)});
@@ -634,7 +677,7 @@ $('returnRegion').onclick=()=>returnToRegionDemo();
 $('zoomIn').onclick=()=>{zoom=Math.min(2.2,zoom*1.15);updateTransform()};$('zoomOut').onclick=()=>{zoom=Math.max(.55,zoom/1.15);updateTransform()};$('reset').onclick=()=>{zoom=1;panX=0;panY=0;updateTransform()};
 $('variant').onchange=e=>loadVariant(e.target.value).catch(console.error);
 document.querySelectorAll('[data-layer]').forEach(input=>input.addEventListener('change',()=>{layerState[input.dataset.layer]=input.checked;updateLayerVisibility()}));
-$('export').onclick=()=>{const blob=new Blob([JSON.stringify({...region,room:{enabled:roomMode,shape:$('roomShape').value,size:$('roomSize').value,biomeFamily:currentBiomeFamily},wallLibrary:{version:'1.0.0',spriteCount:20,biome:activeWallBiome,manifest:wallLibraryCatalog[activeWallBiome].manifest}},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`atlas-${activeWallBiome}-pixi-prototype.json`;a.click();URL.revokeObjectURL(url)};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify({...region,room:{enabled:roomMode,shape:region.roomShape||$('roomShape').value,size:region.roomSize||$('roomSize').value,dimensions:region.size,biomeFamily:currentBiomeFamily},wallLibrary:{version:'2.0.0',spriteCount:40,biome:activeWallBiome,manifest:wallLibraryCatalog[activeWallBiome].manifest}},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`atlas-${activeWallBiome}-pixi-prototype.json`;a.click();URL.revokeObjectURL(url)};
 stage.addEventListener('pointerdown',e=>{if(e.target!==app.canvas)return;dragging=true;dragStart={x:e.clientX,y:e.clientY,px:panX,py:panY};stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(!dragging||!dragStart)return;panX=dragStart.px+e.clientX-dragStart.x;panY=dragStart.py+e.clientY-dragStart.y;updateTransform()});
 stage.addEventListener('pointerup',()=>{dragging=false;dragStart=null});stage.addEventListener('pointercancel',()=>{dragging=false;dragStart=null});
