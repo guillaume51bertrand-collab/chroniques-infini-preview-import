@@ -32,7 +32,14 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
    <option value="forest-04">Forêt · Variante 04</option>
    <option value="forest-05">Forêt · Variante 05 — Clairière aux cascades</option>
   </optgroup>
-  <optgroup label="Nouveaux biomes">
+  <optgroup label="Glaciaire — 5 variantes">
+   <option value="ice-01">Glaciaire · Vallée des Aurores</option>
+   <option value="ice-02">Glaciaire · Lac des Glaces Brisées</option>
+   <option value="ice-03">Glaciaire · Hautes Terres Gelées</option>
+   <option value="ice-04">Glaciaire · Grand Lac Polaire</option>
+   <option value="ice-05">Glaciaire · Forêt Boréale Oubliée</option>
+  </optgroup>
+  <optgroup label="Autres fonds disponibles">
    <option value="glacier-aurora">Glaciaire · Lac gelé et aurores</option>
    <option value="alpine-ruins">Alpin · Sommets et ruines</option>
    <option value="ancient-forest-ruins">Forêt ancienne · Rivière et ruines</option>
@@ -332,6 +339,11 @@ const backgroundCatalog={
  'forest-03':{url:'./assets/biomes/forest-03.webp',label:'Forêt · Variante 03'},
  'forest-04':{url:'./assets/biomes/forest-04.webp',label:'Forêt · Variante 04'},
  'forest-05':{url:'./assets/biomes/forest-05.webp',label:'Forêt · Variante 05 — Clairière aux cascades'},
+ 'ice-01':{url:'./assets/biomes/ice-01-vallee-aurores.png',label:'Glaciaire · Vallée des Aurores'},
+ 'ice-02':{url:'./assets/biomes/ice-02-lac-glaces-brisees.png',label:'Glaciaire · Lac des Glaces Brisées'},
+ 'ice-03':{url:'./assets/biomes/ice-03-hautes-terres.png',label:'Glaciaire · Hautes Terres Gelées'},
+ 'ice-04':{url:'./assets/biomes/ice-04-grand-lac-polaire.png',label:'Glaciaire · Grand Lac Polaire'},
+ 'ice-05':{url:'./assets/biomes/ice-05-foret-boreale.png',label:'Glaciaire · Forêt Boréale Oubliée'},
  'glacier-aurora':{url:'./assets/biomes/glacier-aurora.webp',label:'Glaciaire · Lac gelé et aurores'},
  'alpine-ruins':{url:'./assets/biomes/alpine-ruins.webp',label:'Alpin · Sommets et ruines'},
  'ancient-forest-ruins':{url:'./assets/biomes/ancient-forest-ruins.webp',label:'Forêt ancienne · Rivière et ruines'},
@@ -387,7 +399,7 @@ async function start(){
  const [cottage,cottageAlt]=await Promise.all([Assets.load('./assets/v9/CON-002.webp'),Assets.load('./assets/v9/CON-004.webp')]);
  const loadedWallCount=await loadWallLibrary();
  makeWallGeometry();await loadVariant('forest-01');drawBoundary();drawWalls();drawPaths();drawRiver();drawVegetation();drawPlaces({cottage,cottageAlt});updateTransform();
- $('engineStatus').textContent=`PixiJS 8.17.1 · ${loadedWallCount} sprites Remparts V1 chargés · fonds multi-biomes chargés sans masque régional · forêt 05 ajoutée`;
+ $('engineStatus').textContent=`PixiJS 8.17.1 · ${loadedWallCount} sprites Remparts V1 chargés · fonds multi-biomes chargés sans masque régional · collection glaciaire 5 variantes`;
 }
 start().catch(err=>{$('engineStatus').textContent='Erreur de chargement : '+err.message;console.error(err)});
 
