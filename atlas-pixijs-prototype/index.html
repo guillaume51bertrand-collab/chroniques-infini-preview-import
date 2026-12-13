@@ -46,12 +46,26 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
    <option value="desert-04">Désert · Canyon ocre</option>
    <option value="desert-05">Désert · Oasis nocturne</option>
   </optgroup>
-  <optgroup label="Autres fonds disponibles">
-   <option value="glacier-aurora">Glaciaire · Lac gelé et aurores</option>
-   <option value="alpine-ruins">Alpin · Sommets et ruines</option>
-   <option value="ancient-forest-ruins">Forêt ancienne · Rivière et ruines</option>
-   <option value="enchanted-forest-waterfalls">Forêt enchantée · Cascades</option>
-   <option value="golden-desert-oasis">Désert · Dunes et oasis</option>
+  <optgroup label="Plaines ancestrales — 5 fonds V9">
+   <option value="plains-01">Plaines · Prairies anciennes</option>
+   <option value="plains-02">Plaines · Rivières et ruines</option>
+   <option value="plains-03">Plaines · Menhirs anciens</option>
+   <option value="plains-04">Plaines · Cercles de pierre</option>
+   <option value="plains-05">Plaines · Grandes étendues</option>
+  </optgroup>
+  <optgroup label="Océanique — 5 fonds V9">
+   <option value="ocean-01">Océan · Abysses et courants</option>
+   <option value="ocean-02">Océan · Courants profonds</option>
+   <option value="ocean-03">Océan · Fonds marins</option>
+   <option value="ocean-04">Océan · Vents hydrothermaux</option>
+   <option value="ocean-05">Océan · Jardins coralliens</option>
+  </optgroup>
+  <optgroup label="Volcanique — 5 fonds V9">
+   <option value="volcanic-01">Volcanique · Caldera</option>
+   <option value="volcanic-02">Volcanique · Basalte et lave</option>
+   <option value="volcanic-03">Volcanique · Champs de fissures</option>
+   <option value="volcanic-04">Volcanique · Rivières de lave</option>
+   <option value="volcanic-05">Volcanique · Cendres et roches</option>
   </optgroup>
  </select>
  </div>
@@ -75,7 +89,7 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
  <div class="card"><h3>État du prototype</h3><p class="status">Cette démonstration ne modifie ni l'index principal, ni le Worker, ni les sauvegardes. Elle utilise un sous-ensemble des ressources V9 disponibles dans le dossier de test.</p><p class="status danger">PixiJS est chargé depuis un CDN : une connexion Internet est nécessaire.</p></div>
 </aside>
 </main>
-<div class="footer">Prototype technique isolé — fonds forestiers, glaciaires et désertiques ; ressources V9 incluses : échantillon, pas catalogue complet.</div>
+<div class="footer">Prototype technique isolé — forêts, glaciaire et désert chargés depuis assets/biomes ; plaines, océan et volcan chargés depuis ../atlas-biomes/. Remparts existants conservés dans assets/remparts-*.</div>
 <script type="module">
 import { Application, Assets, Container, Graphics, Sprite, Text } from 'https://cdn.jsdelivr.net/npm/pixi.js@8.17.1/dist/pixi.min.mjs';
 
@@ -340,6 +354,7 @@ function addMask(texture){
  bgLayer.visible=layerState.biome!==false;
  if(world.children.includes(bgLayer)) world.setChildIndex(bgLayer,0);
 }
+// Chemins vérifiés selon l'arborescence GitHub : prototype/assets/biomes + dossier frère atlas-biomes.
 const backgroundCatalog={
  'forest-01':{url:'./assets/biomes/forest-01.webp',label:'Forêt · Variante 01'},
  'forest-02':{url:'./assets/biomes/forest-02.webp',label:'Forêt · Variante 02'},
@@ -351,16 +366,26 @@ const backgroundCatalog={
  'ice-03':{url:'./assets/biomes/ice-03-hautes-terres.png',label:'Glaciaire · Hautes Terres Gelées'},
  'ice-04':{url:'./assets/biomes/ice-04-grand-lac-polaire.png',label:'Glaciaire · Grand Lac Polaire'},
  'ice-05':{url:'./assets/biomes/ice-05-foret-boreale.png',label:'Glaciaire · Forêt Boréale Oubliée'},
- 'glacier-aurora':{url:'./assets/biomes/glacier-aurora.webp',label:'Glaciaire · Lac gelé et aurores'},
- 'alpine-ruins':{url:'./assets/biomes/alpine-ruins.webp',label:'Alpin · Sommets et ruines'},
- 'ancient-forest-ruins':{url:'./assets/biomes/ancient-forest-ruins.webp',label:'Forêt ancienne · Rivière et ruines'},
- 'enchanted-forest-waterfalls':{url:'./assets/biomes/enchanted-forest-waterfalls.webp',label:'Forêt enchantée · Cascades'},
- 'golden-desert-oasis':{url:'./assets/biomes/golden-desert-oasis.webp',label:'Désert · Dunes et oasis'},
  'desert-01':{url:'./assets/biomes/desert/desert-01.webp',label:'Désert · Dunes et mesas'},
  'desert-02':{url:'./assets/biomes/desert/desert-02.webp',label:'Désert · Vestiges enfouis'},
  'desert-03':{url:'./assets/biomes/desert/desert-03.webp',label:'Désert · Plateau salin'},
  'desert-04':{url:'./assets/biomes/desert/desert-04.webp',label:'Désert · Canyon ocre'},
- 'desert-05':{url:'./assets/biomes/desert/desert-05.webp',label:'Désert · Oasis nocturne'}
+ 'desert-05':{url:'./assets/biomes/desert/desert-05.webp',label:'Désert · Oasis nocturne'},
+ 'plains-01':{url:'../atlas-biomes/biome-plain/plaines-01-prairies-anciennes.webp',label:'Plaines ancestrales · Prairies anciennes'},
+ 'plains-02':{url:'../atlas-biomes/biome-plain/plaines-02-rivieres-et-ruines.webp',label:'Plaines ancestrales · Rivières et ruines'},
+ 'plains-03':{url:'../atlas-biomes/biome-plain/plaines-03-menhirs-anciens.webp',label:'Plaines ancestrales · Menhirs anciens'},
+ 'plains-04':{url:'../atlas-biomes/biome-plain/plaines-04-cercles-de-pierre.webp',label:'Plaines ancestrales · Cercles de pierre'},
+ 'plains-05':{url:'../atlas-biomes/biome-plain/plaines-05-grandes-etendues.webp',label:'Plaines ancestrales · Grandes étendues'},
+ 'ocean-01':{url:'../atlas-biomes/biome-ocean/oceanique-01-abysses-et-courants.webp',label:'Océanique · Abysses et courants'},
+ 'ocean-02':{url:'../atlas-biomes/biome-ocean/oceanique-02-courants-profonds.webp',label:'Océanique · Courants profonds'},
+ 'ocean-03':{url:'../atlas-biomes/biome-ocean/oceanique-03-fonds-marins.webp',label:'Océanique · Fonds marins'},
+ 'ocean-04':{url:'../atlas-biomes/biome-ocean/oceanique-04-vents-hydrothermaux.webp',label:'Océanique · Vents hydrothermaux'},
+ 'ocean-05':{url:'../atlas-biomes/biome-ocean/oceanique-05-jardins-coralliens.webp',label:'Océanique · Jardins coralliens'},
+ 'volcanic-01':{url:'../atlas-biomes/biome-volcan/volcanique-01-caldera.webp',label:'Volcanique · Caldera'},
+ 'volcanic-02':{url:'../atlas-biomes/biome-volcan/volcanique-02-basalt-lave.webp',label:'Volcanique · Basalte et lave'},
+ 'volcanic-03':{url:'../atlas-biomes/biome-volcan/volcanique-03-champs-de-fissures.webp',label:'Volcanique · Champs de fissures'},
+ 'volcanic-04':{url:'../atlas-biomes/biome-volcan/volcanique-04-rivieres-de-lave.webp',label:'Volcanique · Rivières de lave'},
+ 'volcanic-05':{url:'../atlas-biomes/biome-volcan/volcanique-05-cendres-et-roches.webp',label:'Volcanique · Cendres et roches'}
 };
 async function loadVariant(id){
  const requestVersion=++variantLoadVersion;
@@ -396,9 +421,11 @@ async function loadVariant(id){
   // Activation de la bonne bibliothèque, les deux autres restent dans leur cache.
   activeWallTextures=wallTexturesForBiome;
   activeWallBiome=wallBiome;
-  updateBiomePanel(wallBiome);
+  const family=biomeFamilyForVariant(id);
+  updateBiomePanel(family);
+  applyBiomeLayerDefaults(id);
   if(region.walls && region.walls.pieces)drawWalls();
-  $('engineStatus').textContent=`Fond chargé · ${entry.label} · ${WALL_SPRITE_IDS.length} sprites de remparts ${wallLibraryCatalog[wallBiome].label} chargés · bibliothèques conservées séparément · fond sans masque régional`;
+  $('engineStatus').textContent=`Fond chargé · ${entry.label} · famille ${family} · ${WALL_SPRITE_IDS.length} sprites de remparts ${wallLibraryCatalog[wallBiome].label} en cache · calques adaptés au biome · fond sans masque régional`;
  }catch(err){
   if(requestVersion!==variantLoadVersion)return;
   console.error('Échec du changement de biome/remparts',entry.url,err);
@@ -410,6 +437,7 @@ async function loadVariant(id){
 // Les chemins des PNG sont lus dans leur manifeste, car les dossiers n'ont pas
 // tous la même organisation (ex. sprites/*.png pour le désert).
 const WALL_SPRITE_IDS=['R01','R02','R03','R04','A01','A02','A03','A04','P01','P02','P03','P04','V01','V02','V03','V04','T01','T02','T03','T04'];
+// Bibliothèques de remparts conservées dans atlas-pixijs-prototype/assets/.
 const wallLibraryCatalog={
  forest:{base:'./assets/remparts-v1',manifest:'./assets/remparts-v1/manifest.json',label:'forestière'},
  glacier:{base:'./assets/remparts-glacier-v1',manifest:'./assets/remparts-glacier-v1/manifest.json',label:'glaciaire'},
@@ -424,8 +452,35 @@ function wallBiomeForVariant(id){
  const key=String(id);
  if(key.startsWith('desert-') || key==='golden-desert-oasis') return 'desert';
  if(key.startsWith('ice-') || key==='glacier-aurora') return 'glacier';
- // Les anciens fonds sans collection dédiée gardent le comportement forestier.
+ // Les nouveaux biomes n'ont pas encore de bibliothèque de remparts dédiée.
+ // On conserve la bibliothèque forêt en cache, mais les remparts sont masqués par défaut.
  return 'forest';
+}
+function biomeFamilyForVariant(id){
+ const key=String(id);
+ if(key.startsWith('plains-')) return 'plains';
+ if(key.startsWith('ocean-')) return 'ocean';
+ if(key.startsWith('volcanic-')) return 'volcanic';
+ if(key.startsWith('desert-') || key==='golden-desert-oasis') return 'desert';
+ if(key.startsWith('ice-') || key==='glacier-aurora') return 'glacier';
+ return 'forest';
+}
+function applyBiomeLayerDefaults(id){
+ const family=biomeFamilyForVariant(id);
+ const defaults={
+  forest:{walls:true,vegetation:true,routes:true,water:true,places:true},
+  glacier:{walls:true,vegetation:true,routes:true,water:true,places:true},
+  desert:{walls:true,vegetation:true,routes:true,water:true,places:true},
+  plains:{walls:false,vegetation:true,routes:true,water:true,places:true},
+  ocean:{walls:false,vegetation:false,routes:false,water:false,places:false},
+  volcanic:{walls:false,vegetation:false,routes:false,water:false,places:false}
+ }[family];
+ for(const [id,value] of Object.entries(defaults)){
+  layerState[id]=value;
+  const input=document.querySelector(`[data-layer="${id}"]`);
+  if(input)input.checked=value;
+ }
+ updateLayerVisibility();
 }
 
 async function loadWallLibrary(biomeKey){
@@ -459,7 +514,10 @@ function updateBiomePanel(biomeKey){
  const info={
   forest:{label:'Forêt',name:'Forêt d’Émeraude'},
   glacier:{label:'Glaciaire',name:'Vallée des Glaces Brisées'},
-  desert:{label:'Désert',name:'Désert des Grandes Dunes'}
+  desert:{label:'Désert',name:'Désert des Grandes Dunes'},
+  plains:{label:'Plaines ancestrales',name:'Plaines Ancestrales'},
+  ocean:{label:'Océanique',name:'Étendues Océaniques'},
+  volcanic:{label:'Volcanique',name:'Terres Volcaniques'}
  }[biomeKey] || {label:'Inconnu',name:'Région de démonstration'};
  region.biome=biomeKey;
  region.name=info.name;
@@ -477,7 +535,7 @@ async function start(){
  makeWallGeometry();
  await loadVariant('forest-01');
  drawBoundary();drawWalls();drawPaths();drawRiver();drawVegetation();drawPlaces({cottage,cottageAlt});updateTransform();
- $('engineStatus').textContent=`PixiJS 8.17.1 · ${WALL_SPRITE_IDS.length} sprites forestiers chargés · bibliothèques forêt, glace et désert isolées · fonds multi-biomes sans masque régional`;
+ $('engineStatus').textContent=`PixiJS 8.17.1 · fonds multi-biomes · calques indépendants · nouveaux fonds V9 prêts au test`;
 
 }
 start().catch(err=>{$('engineStatus').textContent='Erreur de chargement : '+err.message;console.error(err)});
