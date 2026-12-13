@@ -19,7 +19,7 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
 </style>
 </head>
 <body>
-<header><div><div class="brand">✧ Les Chroniques de l'Infini</div><div class="sub">PROTOTYPE INDÉPENDANT · ATLAS PIXIJS 8.17.1 · TEST DE RENDU</div></div><div class="sub">Forêt d'Émeraude · Région de démonstration</div></header>
+<header><div><div class="brand">✧ Les Chroniques de l'Infini</div><div class="sub">PROTOTYPE INDÉPENDANT · ATLAS PIXIJS 8.17.1 · TEST DE RENDU</div></div><div class="sub" id="regionHeaderInfo">Forêt d'Émeraude · Région de démonstration</div></header>
 <main>
 <section class="panel">
  <div class="toolbar"><strong>Atlas des Contrées — moteur PixiJS</strong>
@@ -68,14 +68,14 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
 </section>
 <aside class="panel">
  <div class="side-title">L'Archiviste de l'Infini</div>
- <div class="card"><h3>Région de test</h3><p><b>Forêt d'Émeraude</b></p><p>Biome : Forêt · Taille : moyenne</p><p>Projection : oblique 2D libre, sans grille imposée.</p><p id="wallSummary" class="status">Remparts : génération en cours…</p></div>
+ <div class="card"><h3>Région de test</h3><p><b id="regionNameDisplay">Forêt d'Émeraude</b></p><p id="regionBiomeDisplay">Biome : Forêt · Taille : moyenne</p><p>Projection : oblique 2D libre, sans grille imposée.</p><p id="wallSummary" class="status">Remparts : génération en cours…</p></div>
  <div class="card"><h3>Éléments affichés</h3><div class="legend"><span><i class="dot" style="background:#78934d"></i>Végétation</span><span><i class="dot" style="background:#b88b4e"></i>Chemins</span><span><i class="dot" style="background:#4b9aaa"></i>Eau</span><span><i class="dot" style="background:#d7b875"></i>Lieux</span></div><p class="status" id="engineStatus">Initialisation du moteur…</p></div>
  <div class="card"><h3>Lieu sélectionné</h3><p id="selectedName">Aucun lieu sélectionné.</p><p id="selectedDescription" class="status">Clique sur un repère de la carte.</p></div>
- <div class="card"><h3>Test de compatibilité</h3><ul><li>Coordonnées mondiales X/Y libres.</li><li>Fonds de biome découpés par un masque de région.</li><li>Calques indépendants.</li><li>Remparts V1 · sections orientées selon les arêtes réelles · ouvertures élargies.</li><li>Export JSON de la région de test.</li></ul><button id="export">Exporter la région JSON</button></div>
+ <div class="card"><h3>Test de compatibilité</h3><ul><li>Coordonnées mondiales X/Y libres.</li><li>Fonds de biome affichés comme décors complets, sur un calque indépendant.</li><li>Calques indépendants.</li><li>Remparts V1 · sections orientées selon les arêtes réelles · ouvertures élargies.</li><li>Export JSON de la région de test.</li></ul><button id="export">Exporter la région JSON</button></div>
  <div class="card"><h3>État du prototype</h3><p class="status">Cette démonstration ne modifie ni l'index principal, ni le Worker, ni les sauvegardes. Elle utilise un sous-ensemble des ressources V9 disponibles dans le dossier de test.</p><p class="status danger">PixiJS est chargé depuis un CDN : une connexion Internet est nécessaire.</p></div>
 </aside>
 </main>
-<div class="footer">Prototype technique isolé — les fonds forestiers sont des prototypes graphiques ; les ressources V9 incluses sont un échantillon, pas le catalogue complet.</div>
+<div class="footer">Prototype technique isolé — fonds forestiers, glaciaires et désertiques ; ressources V9 incluses : échantillon, pas catalogue complet.</div>
 <script type="module">
 import { Application, Assets, Container, Graphics, Sprite, Text } from 'https://cdn.jsdelivr.net/npm/pixi.js@8.17.1/dist/pixi.min.mjs';
 
@@ -224,7 +224,7 @@ function drawWalls(){
   if(len<24)return;
   const useRuin=rng()<.08;
   const id=useRuin?ruinIds[Math.floor(rng()*ruinIds.length)]:wallIds[(piece.edgeIndex+i)%wallIds.length];
-  const texture=wallTextures[id];
+  const texture=activeWallTextures && activeWallTextures[id];
   if(!texture)return;
   const sprite=new Sprite(texture);
   sprite.anchor.set(.5,.91);
@@ -241,7 +241,7 @@ function drawWalls(){
   const prev=region.boundary[(i-1+region.boundary.length)%region.boundary.length];
   const next=region.boundary[(i+1)%region.boundary.length];
   const p=project(point[0],point[1]);
-  const texture=wallTextures[cornerIds[i%cornerIds.length]];
+  const texture=activeWallTextures && activeWallTextures[cornerIds[i%cornerIds.length]];
   if(!texture)return;
   const incoming=project(point[0]-prev[0],point[1]-prev[1]);
   const outgoing=project(next[0]-point[0],next[1]-point[1]);
@@ -272,7 +272,7 @@ function drawWalls(){
   opening.ellipse(p.x,p.y-4,17,7).fill({color:0x080908,alpha:.88});
   wallLayer.addChild(opening);
 
-  const texture=wallTextures[passageIds[i%passageIds.length]];
+  const texture=activeWallTextures && activeWallTextures[passageIds[i%passageIds.length]];
   if(!texture)return;
   const sprite=new Sprite(texture);
   sprite.anchor.set(.5,.91);
@@ -286,7 +286,7 @@ function drawWalls(){
  ordered.sort((a,b)=>a.y-b.y||a.x-b.x);
  for(const item of ordered)wallLayer.addChild(item.obj);
 
- $('wallSummary').textContent=`Remparts monumentaux · ${region.walls.gateCount} ${region.walls.gateCount>1?'passages':'passage'} réellement ouverts · sprites V1 · chemins raccordés`;
+ $('wallSummary').textContent=`Remparts ${wallLibraryCatalog[activeWallBiome].label} · ${region.walls.gateCount} ${region.walls.gateCount>1?'passages':'passage'} réellement ouverts · 20 sprites V1 · chemins raccordés`;
 }
 function drawRiver(){
  waterLayer.removeChildren();const g=new Graphics();smoothLine(g,region.river,0xe5e3c9,13,.75);smoothLine(g,region.river,0x4f9baa,8,.98);smoothLine(g,region.river,0xa9d5d4,2,.75);waterLayer.addChild(g);
@@ -363,11 +363,19 @@ const backgroundCatalog={
  'desert-05':{url:'./assets/biomes/desert/desert-05.webp',label:'Désert · Oasis nocturne'}
 };
 async function loadVariant(id){
+ const requestVersion=++variantLoadVersion;
  const entry=backgroundCatalog[String(id)];
  if(!entry)throw new Error(`Fond inconnu : ${id}`);
+ const wallBiome=wallBiomeForVariant(id);
  try{
-  const texture=await Assets.load(entry.url);
-  // Affichage volontairement sans masque régional : conserve la correction validée du fond.
+  // Charger les deux ressources avant de modifier l'affichage : aucun mélange
+  // temporaire de fond désertique avec des remparts forestiers (ou inversement).
+  const [texture,wallTexturesForBiome]=await Promise.all([
+   Assets.load(entry.url),
+   loadWallLibrary(wallBiome)
+  ]);
+  if(requestVersion!==variantLoadVersion)return;
+
   bgLayer.removeChildren();
   if(biomeMask){
    if(world.children.includes(biomeMask))world.removeChild(biomeMask);
@@ -384,24 +392,81 @@ async function loadVariant(id){
   biomeSprite=sprite;
   bgLayer.visible=layerState.biome!==false;
   if(world.children.includes(bgLayer))world.setChildIndex(bgLayer,0);
-  $('engineStatus').textContent=`Fond chargé · ${entry.label} · affichage sans masque régional`;
+
+  // Activation de la bonne bibliothèque, les deux autres restent dans leur cache.
+  activeWallTextures=wallTexturesForBiome;
+  activeWallBiome=wallBiome;
+  updateBiomePanel(wallBiome);
+  if(region.walls && region.walls.pieces)drawWalls();
+  $('engineStatus').textContent=`Fond chargé · ${entry.label} · ${WALL_SPRITE_IDS.length} sprites de remparts ${wallLibraryCatalog[wallBiome].label} chargés · bibliothèques conservées séparément · fond sans masque régional`;
  }catch(err){
-  console.error('Échec chargement du fond',entry.url,err);
-  $('engineStatus').textContent=`Impossible de charger ${entry.label} : ${err.message}`;
+  if(requestVersion!==variantLoadVersion)return;
+  console.error('Échec du changement de biome/remparts',entry.url,err);
+  $('engineStatus').textContent=`Changement annulé : ${entry.label} ou remparts ${wallBiome} indisponibles. ${err.message}`;
   throw err;
  }
 }
-const wallTextures={};
-async function loadWallLibrary(){
- const ids=['R01','R02','R03','R04','A01','A02','A03','A04','P01','P02','P03','P04','V01','V02','V03','V04','T01','T02','T03','T04'];
- const manifest=await (await fetch('./assets/remparts-v1/manifest.json')).json();
- const byId=Object.fromEntries(manifest.assets.map(a=>[a.id,a]));
- await Promise.all(ids.map(async id=>{
-  const item=byId[id];
-  if(!item)throw new Error(`Sprite ${id} absent du manifeste Remparts V1`);
-  wallTextures[id]=await Assets.load(`./assets/remparts-v1/${item.file}`);
- }));
- return ids.length;
+// Bibliothèques de remparts isolées : chaque biome conserve son cache de textures.
+// Les chemins des PNG sont lus dans leur manifeste, car les dossiers n'ont pas
+// tous la même organisation (ex. sprites/*.png pour le désert).
+const WALL_SPRITE_IDS=['R01','R02','R03','R04','A01','A02','A03','A04','P01','P02','P03','P04','V01','V02','V03','V04','T01','T02','T03','T04'];
+const wallLibraryCatalog={
+ forest:{base:'./assets/remparts-v1',manifest:'./assets/remparts-v1/manifest.json',label:'forestière'},
+ glacier:{base:'./assets/remparts-glacier-v1',manifest:'./assets/remparts-glacier-v1/manifest.json',label:'glaciaire'},
+ desert:{base:'./assets/remparts-desert-v1',manifest:'./assets/remparts-desert-v1/manifest.json',label:'désertique'}
+};
+const wallTextureCache=new Map();
+let activeWallTextures=null;
+let activeWallBiome='forest';
+let variantLoadVersion=0;
+
+function wallBiomeForVariant(id){
+ const key=String(id);
+ if(key.startsWith('desert-') || key==='golden-desert-oasis') return 'desert';
+ if(key.startsWith('ice-') || key==='glacier-aurora') return 'glacier';
+ // Les anciens fonds sans collection dédiée gardent le comportement forestier.
+ return 'forest';
+}
+
+async function loadWallLibrary(biomeKey){
+ const config=wallLibraryCatalog[biomeKey];
+ if(!config)throw new Error(`Aucune bibliothèque de remparts configurée pour le biome : ${biomeKey}`);
+ if(wallTextureCache.has(biomeKey)) return wallTextureCache.get(biomeKey);
+
+ const loading=(async()=>{
+  const response=await fetch(config.manifest,{cache:'no-cache'});
+  if(!response.ok)throw new Error(`Manifeste ${config.label} introuvable (${response.status}) : ${config.manifest}`);
+  const manifest=await response.json();
+  if(!Array.isArray(manifest.assets))throw new Error(`Manifeste ${config.label} invalide : tableau assets absent`);
+  const byId=Object.fromEntries(manifest.assets.map(asset=>[asset.id,asset]));
+  const missing=WALL_SPRITE_IDS.filter(id=>!byId[id] || !byId[id].file);
+  if(missing.length)throw new Error(`Sprites manquants dans le manifeste ${config.label} : ${missing.join(', ')}`);
+  const loaded=await Promise.all(WALL_SPRITE_IDS.map(async id=>{
+   const item=byId[id];
+   const url=`${config.base}/${String(item.file).replace(/^\//,'')}`;
+   const texture=await Assets.load(url);
+   return [id,texture];
+  }));
+  return Object.fromEntries(loaded);
+ })();
+
+ wallTextureCache.set(biomeKey,loading);
+ try{return await loading;}
+ catch(error){wallTextureCache.delete(biomeKey);throw error;}
+}
+
+function updateBiomePanel(biomeKey){
+ const info={
+  forest:{label:'Forêt',name:'Forêt d’Émeraude'},
+  glacier:{label:'Glaciaire',name:'Vallée des Glaces Brisées'},
+  desert:{label:'Désert',name:'Désert des Grandes Dunes'}
+ }[biomeKey] || {label:'Inconnu',name:'Région de démonstration'};
+ region.biome=biomeKey;
+ region.name=info.name;
+ region.id=`demo-${biomeKey}`;
+ $('regionHeaderInfo').textContent=`${info.name} · Région de démonstration`;
+ $('regionNameDisplay').textContent=info.name;
+ $('regionBiomeDisplay').textContent=`Biome : ${info.label} · Taille : moyenne`;
 }
 async function start(){
  await app.init({background:0xc9bea3,resizeTo:stage,antialias:true,autoDensity:true,resolution:Math.min(window.devicePixelRatio||1,2),preference:'webgl'});
@@ -409,17 +474,25 @@ async function start(){
  layers.biome=bgLayer;layers.boundary=boundaryLayer;layers.walls=wallLayer;layers.routes=routeLayer;layers.water=waterLayer;layers.vegetation=vegLayer;layers.places=placeLayer;
  world.setChildIndex(bgLayer,0);
  const [cottage,cottageAlt]=await Promise.all([Assets.load('./assets/v9/CON-002.webp'),Assets.load('./assets/v9/CON-004.webp')]);
- const loadedWallCount=await loadWallLibrary();
- makeWallGeometry();await loadVariant('forest-01');drawBoundary();drawWalls();drawPaths();drawRiver();drawVegetation();drawPlaces({cottage,cottageAlt});updateTransform();
- $('engineStatus').textContent=`PixiJS 8.17.1 · ${loadedWallCount} sprites Remparts V1 chargés · fonds multi-biomes chargés sans masque régional · collection glaciaire 5 variantes · désert 5 variantes V1`;
+ makeWallGeometry();
+ await loadVariant('forest-01');
+ drawBoundary();drawWalls();drawPaths();drawRiver();drawVegetation();drawPlaces({cottage,cottageAlt});updateTransform();
+ $('engineStatus').textContent=`PixiJS 8.17.1 · ${WALL_SPRITE_IDS.length} sprites forestiers chargés · bibliothèques forêt, glace et désert isolées · fonds multi-biomes sans masque régional`;
+
 }
 start().catch(err=>{$('engineStatus').textContent='Erreur de chargement : '+err.message;console.error(err)});
 
+function regenerateWalls(){
+ region.wallSeed=Math.floor(Math.random()*0x7fffffff);
+ makeWallGeometry();
+ drawWalls();
+ drawPaths();
+}
 $('rerollWalls').onclick=()=>regenerateWalls();
 $('zoomIn').onclick=()=>{zoom=Math.min(2.2,zoom*1.15);updateTransform()};$('zoomOut').onclick=()=>{zoom=Math.max(.55,zoom/1.15);updateTransform()};$('reset').onclick=()=>{zoom=1;panX=0;panY=0;updateTransform()};
 $('variant').onchange=e=>loadVariant(e.target.value).catch(console.error);
 document.querySelectorAll('[data-layer]').forEach(input=>input.addEventListener('change',()=>{layerState[input.dataset.layer]=input.checked;updateLayerVisibility()}));
-$('export').onclick=()=>{const blob=new Blob([JSON.stringify({...region,wallLibrary:{version:'1.0.0',spriteCount:20,manifest:'./assets/remparts-v1/manifest.json'}},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='foret-emeraude-pixi-prototype.json';a.click();URL.revokeObjectURL(url)};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify({...region,wallLibrary:{version:'1.0.0',spriteCount:20,biome:activeWallBiome,manifest:wallLibraryCatalog[activeWallBiome].manifest}},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`atlas-${activeWallBiome}-pixi-prototype.json`;a.click();URL.revokeObjectURL(url)};
 stage.addEventListener('pointerdown',e=>{if(e.target!==app.canvas)return;dragging=true;dragStart={x:e.clientX,y:e.clientY,px:panX,py:panY};stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(!dragging||!dragStart)return;panX=dragStart.px+e.clientX-dragStart.x;panY=dragStart.py+e.clientY-dragStart.y;updateTransform()});
 stage.addEventListener('pointerup',()=>{dragging=false;dragStart=null});stage.addEventListener('pointercancel',()=>{dragging=false;dragStart=null});
