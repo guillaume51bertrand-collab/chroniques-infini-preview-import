@@ -593,9 +593,7 @@ const WALL_SPRITE_IDS=[
 ];
 // Une seule géométrie modulaire, six déclinaisons graphiques compatibles.
 const wallLibraryCatalog={
- // V3 est une bibliothèque commune aux six biomes : les PNG et le manifeste
- // sont attendus dans assets/remparts-v3/base/.
- base:{base:'./assets/remparts-v3/base',manifest:'./assets/remparts-v3/base/manifest.json',label:'commune V3'},
+ base:{base:'./assets/remparts-v3/base',manifest:'./assets/remparts-v3/base/manifest.json',label:'V3 commune'},
  forest:{base:'./assets/remparts-v2/foret',manifest:'./assets/remparts-v2/foret/manifest.json',label:'forestière'},
  glacier:{base:'./assets/remparts-v2/glaciaire',manifest:'./assets/remparts-v2/glaciaire/manifest.json',label:'glaciaire'},
  desert:{base:'./assets/remparts-v2/desert',manifest:'./assets/remparts-v2/desert/manifest.json',label:'désertique'},
@@ -711,16 +709,18 @@ $('variant').onchange=e=>loadVariant(e.target.value).catch(console.error);
 $('wallVersion').onchange=async e=>{
  const requested=e.target.value, previous=activeWallVersion;
  $('engineStatus').textContent=`Chargement de la bibliothèque ${requested.toUpperCase()}…`;
+ if(requested===previous){return;}
  try{
   const textures=await loadWallLibrary(activeWallBiome,requested);
   activeWallTextures=textures;
   activeWallVersion=requested;
   drawWalls();
-  $('engineStatus').textContent=`Bibliothèque ${requested.toUpperCase()} chargée · 40 sprites vérifiés · biome ${wallLibraryCatalog[activeWallBiome].label}`;
+  $('engineStatus').textContent=`Bibliothèque ${requested.toUpperCase()} chargée · 40 sprites vérifiés · ${requested==='v3'?'base commune':wallLibraryCatalog[activeWallBiome].label}`;
  }catch(err){
-  e.target.value=previous;
+  // Ne pas réinitialiser le select : l'utilisateur doit pouvoir voir et diagnostiquer V3.
+  // Le rendu reste sur la dernière bibliothèque effectivement chargée.
   activeWallVersion=previous;
-  $('engineStatus').textContent=`Bibliothèque ${requested.toUpperCase()} indisponible : ${err.message} · V2 conservée`;
+  $('engineStatus').textContent=`V3 sélectionnée mais non chargée : ${err.message} · rendu ${previous.toUpperCase()} conservé`;
   console.error('Échec du changement de bibliothèque de remparts',err);
  }
 };
