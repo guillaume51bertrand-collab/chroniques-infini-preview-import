@@ -88,7 +88,7 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
  <div class="card"><h3>Région de test</h3><p><b id="regionNameDisplay">Forêt d'Émeraude</b></p><p id="regionBiomeDisplay">Biome : Forêt · Taille : moyenne</p><p>Projection : oblique 2D libre, sans grille imposée.</p><p id="wallSummary" class="status">Remparts : génération en cours…</p></div>
  <div class="card"><h3>Éléments affichés</h3><div class="legend"><span><i class="dot" style="background:#78934d"></i>Végétation</span><span><i class="dot" style="background:#b88b4e"></i>Chemins</span><span><i class="dot" style="background:#4b9aaa"></i>Eau</span><span><i class="dot" style="background:#d7b875"></i>Lieux</span></div><p class="status" id="engineStatus">Initialisation du moteur…</p></div>
  <div class="card"><h3>Lieu sélectionné</h3><p id="selectedName">Aucun lieu sélectionné.</p><p id="selectedDescription" class="status">Clique sur un repère de la carte.</p></div>
- <div class="card"><h3>Test de compatibilité</h3><ul><li>Coordonnées mondiales X/Y libres.</li><li>Fonds de biome affichés comme décors complets, sur un calque indépendant.</li><li>Calques indépendants.</li><li>Remparts V2.1 · murs continus, angles raccordés et ouvertures transparentes.</li><li>Export JSON de la région de test.</li></ul><button id="export">Exporter la région JSON</button></div>
+ <div class="card"><h3>Test de compatibilité</h3><ul><li>Coordonnées mondiales X/Y libres.</li><li>Fonds de biome découpés par masque régional dans bgLayer (structure PixiJS validée).</li><li>Calques indépendants.</li><li>Remparts V2.1 · murs continus, angles raccordés et ouvertures transparentes.</li><li>Export JSON de la région de test.</li></ul><button id="export">Exporter la région JSON</button></div>
  <div class="card"><h3>État du prototype</h3><p class="status">Cette démonstration ne modifie ni l'index principal, ni le Worker, ni les sauvegardes. Elle utilise un sous-ensemble des ressources V9 disponibles dans le dossier de test.</p><p class="status danger">PixiJS est chargé depuis un CDN : une connexion Internet est nécessaire.</p></div>
 </aside>
 </main>
@@ -221,9 +221,11 @@ function fitBiomeToRoom(texture){
  sprite.scale.set(scale);
  const mask=new Graphics();
  mask.poly(pts.flatMap(p=>[p.x,p.y])).fill({color:0xffffff});
+ // Reprise stricte de la structure validée dans index-fond-corrige-remparts.html :
+ // sprite et masque restent frères dans bgLayer, dans le même repère local.
+ // L'ordre est important : le masque est ajouté après le sprite puis rendu invisible.
  bgLayer.addChild(sprite,mask);
- // In PixiJS 8, the Graphics mask stays in the scene graph; the renderer
- // suppresses its visible draw while using it to clip the biome sprite.
+ mask.renderable=false;
  sprite.mask=mask;
  biomeSprite=sprite;biomeMask=mask;
  bgLayer.visible=layerState.biome!==false;
@@ -571,7 +573,7 @@ async function loadVariant(id){
   updateBiomePanel(family);
   applyBiomeLayerDefaults(id);
   if(region.walls && region.walls.pieces)drawWalls();
-  $('engineStatus').textContent=`Fond chargé · ${entry.label} · famille ${family} · ${WALL_SPRITE_IDS.length} sprites de remparts ${wallLibraryCatalog[wallBiome].label} en cache · calques adaptés au biome · fond sans masque régional`;
+  $('engineStatus').textContent=`Fond chargé · ${entry.label} · famille ${family} · masque régional PixiJS actif dans bgLayer · ${WALL_SPRITE_IDS.length} sprites de remparts ${wallLibraryCatalog[wallBiome].label} en cache`;
  }catch(err){
   if(requestVersion!==variantLoadVersion)return;
   console.error('Échec du changement de biome/remparts',entry.url,err);
