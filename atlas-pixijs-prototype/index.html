@@ -89,11 +89,11 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
  <div class="card"><h3>Région de test</h3><p><b id="regionNameDisplay">Forêt d'Émeraude</b></p><p id="regionBiomeDisplay">Biome : Forêt · Taille : moyenne</p><p>Projection : oblique 2D libre, sans grille imposée.</p><p id="wallSummary" class="status">Remparts : génération en cours…</p></div>
  <div class="card"><h3>Éléments affichés</h3><div class="legend"><span><i class="dot" style="background:#78934d"></i>Végétation</span><span><i class="dot" style="background:#b88b4e"></i>Chemins</span><span><i class="dot" style="background:#4b9aaa"></i>Eau</span><span><i class="dot" style="background:#d7b875"></i>Lieux</span></div><p class="status" id="engineStatus">Initialisation du moteur…</p></div>
  <div class="card"><h3>Lieu sélectionné</h3><p id="selectedName">Aucun lieu sélectionné.</p><p id="selectedDescription" class="status">Clique sur un repère de la carte.</p></div>
- <div class="card"><h3>Test de compatibilité</h3><ul><li>Coordonnées mondiales X/Y libres.</li><li>Fonds de biome découpés par masque régional dans bgLayer (structure PixiJS validée).</li><li>Calques indépendants.</li><li>Remparts V2.1 / V3 · murs continus, angles raccordés et ouvertures transparentes.</li><li>Export JSON de la région de test.</li></ul><button id="export">Exporter la région JSON</button></div>
+ <div class="card"><h3>Test de compatibilité</h3><ul><li>Coordonnées mondiales X/Y libres.</li><li>Fonds de biome découpés par masque régional dans bgLayer (structure PixiJS validée).</li><li>Calques indépendants.</li><li>Remparts V2.1 / V3 · même assemblage, mêmes pivots et mêmes orientations ; V3 remplace uniquement les textures.</li><li>Export JSON de la région de test.</li></ul><button id="export">Exporter la région JSON</button></div>
  <div class="card"><h3>État du prototype</h3><p class="status">Cette démonstration ne modifie ni l'index principal, ni le Worker, ni les sauvegardes. Elle utilise un sous-ensemble des ressources V9 disponibles dans le dossier de test.</p><p class="status danger">PixiJS est chargé depuis un CDN : une connexion Internet est nécessaire.</p></div>
 </aside>
 </main>
-<div class="footer">Prototype technique isolé — forêts, glaciaire et désert chargés depuis assets/biomes ; plaines, océan et volcan chargés depuis ../atlas-biomes/. Remparts modulaires V2 (six biomes) ou V3 (base commune) sélectionnables depuis le prototype.</div>
+<div class="footer">Prototype technique isolé — forêts, glaciaire et désert chargés depuis assets/biomes ; plaines, océan et volcan chargés depuis ../atlas-biomes/. Remparts V2 (six biomes) ou V3 (textures de remplacement à assemblage V2 identique).</div>
 <script type="module">
 import { Application, Assets, Container, Graphics, Sprite, Text } from 'https://cdn.jsdelivr.net/npm/pixi.js@8.17.1/dist/pixi.min.mjs';
 
@@ -369,12 +369,7 @@ function drawRoomWallsV2(){
  wallLayer.removeChildren();
  const rng=seededRandom((region.wallSeed||1)^0x72a51d);
  const corners=region.boundary.map(([x,y])=>project(x,y));
- // L'ordre des sommets est haut -> droite -> bas -> gauche.
- // Les façades suivent les côtés, donc leur orientation est décalée d'un sommet.
- const cornerOrientations=['haut','droite','bas','gauche'];
- const edgeOrientations=activeWallVersion==='v3'
-  ? ['droite','bas','gauche','haut']
-  : ['haut','droite','bas','gauche'];
+ const orientations=['haut','droite','bas','gauche'];
  const edgeLength=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
  const wallArtLength=150;       // longueur réelle du mur dans le PNG (px source)
  const cornerArmLength=86;      // longueur d'un bras de l'angle dans le PNG
@@ -394,8 +389,7 @@ function drawRoomWallsV2(){
  const pushWall=(texture,x,y,visibleLength,kind='mur')=>{
   if(!texture)return;
   const s=new Sprite(texture);
-  // V3 documente un pivot central ; V2 conserve son ancien pivot de pose.
-  s.anchor.set(.5,activeWallVersion==='v3' ? .5 : 76/192);
+  s.anchor.set(.5,76/192);
   const scale=visibleLength/wallArtLength;
   s.scale.set(scale);
   s.position.set(x,y);
@@ -404,7 +398,7 @@ function drawRoomWallsV2(){
  for(let edgeIndex=0;edgeIndex<4;edgeIndex++){
   const a=corners[edgeIndex],b=corners[(edgeIndex+1)%4];
   const dx=b.x-a.x,dy=b.y-a.y,len=edgeLength(a,b);
-  const ori=edgeOrientations[edgeIndex];
+  const ori=orientations[edgeIndex];
   const gate=roomGates.find(g=>g.edgeIndex===edgeIndex);
   const gateSpan=gate?Math.min(94,Math.max(76,len*.17)):0;
   const intervals=gate
@@ -439,12 +433,11 @@ function drawRoomWallsV2(){
  for(const item of orderedWalls)wallLayer.addChild(item.obj);
 
  for(let i=0;i<4;i++){
-  const p=corners[i],ori=cornerOrientations[i],variant=1+Math.floor(rng()*3);
+  const p=corners[i],ori=orientations[i],variant=1+Math.floor(rng()*3);
   const texture=activeWallTextures?.[`ANGLE_${ori.toUpperCase()}_V${variant}`];
   if(!texture)continue;
   const s=new Sprite(texture);
-  // Les PNG V3 déclarent un pivot central dans leur manifeste.
-  s.anchor.set(.5,activeWallVersion==='v3' ? .5 : 93/224);
+  s.anchor.set(.5,93/224); // pivot sur la jonction réelle des deux bras
   s.scale.set(cornerArmLength===0?1:0.52);
   s.position.set(p.x,p.y);
   cornerSprites.push({y:p.y+29,x:p.x,obj:s});
@@ -455,10 +448,10 @@ function drawRoomWallsV2(){
  region.walls={
   gateCount,
   gates:roomGates.map((g,i)=>({id:`gate-${i+1}`,side:orientations[g.edgeIndex],edgeIndex:g.edgeIndex,position:+g.t.toFixed(3),variant:g.variant})),
-  moduleSystem:activeWallVersion==='v3'?'remparts-v3-orientation-corrigee':'remparts-modulaires-v2.1',
+  moduleSystem:activeWallVersion==='v3'?'remparts-v3-remplacement-identique-v2':'remparts-modulaires-v2.1',
   moduleCount:orderedWalls.length+cornerSprites.length
  };
- $('wallSummary').textContent=`Remparts ${activeWallVersion.toUpperCase()} · côtés orientés · 4 angles · ${gateCount} ouvertures · biome ${wallLibraryCatalog[activeWallBiome].label}`;
+ $('wallSummary').textContent=`Remparts ${activeWallVersion.toUpperCase()} · assemblage V2.1 conservé · 4 angles · ${gateCount} ouvertures · biome ${wallLibraryCatalog[activeWallVersion==='v3'?'base':activeWallBiome].label}`;
 }
 
 function drawRiver(){
@@ -722,7 +715,7 @@ $('wallVersion').onchange=async e=>{
   activeWallTextures=textures;
   activeWallVersion=requested;
   drawWalls();
-  $('engineStatus').textContent=`Bibliothèque ${requested.toUpperCase()} chargée · 40 sprites vérifiés · ${requested==='v3'?'base commune':wallLibraryCatalog[activeWallBiome].label}`;
+  $('engineStatus').textContent=`Bibliothèque ${requested.toUpperCase()} chargée · 40 sprites vérifiés · assemblage V2.1 conservé`;
  }catch(err){
   // Ne pas réinitialiser le select : l'utilisateur doit pouvoir voir et diagnostiquer V3.
   // Le rendu reste sur la dernière bibliothèque effectivement chargée.
