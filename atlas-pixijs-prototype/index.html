@@ -26,6 +26,7 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
   <button id="zoomOut" title="Dézoomer">−</button><button id="zoomIn" title="Zoomer">+</button><button id="reset">Recentrer</button><button id="rerollWalls">Régénérer les remparts</button>
   <select id="roomShape" aria-label="Forme de la pièce"><option value="random" selected>Forme aléatoire</option><option value="square">Pièce carrée</option><option value="rectangle">Pièce rectangulaire</option></select>
   <select id="roomSize" aria-label="Dimensions de la pièce"><option value="random" selected>Dimensions aléatoires</option><option value="small">Petite</option><option value="medium">Moyenne</option><option value="large">Grande</option></select>
+  <select id="wallVersion" aria-label="Bibliothèque de remparts"><option value="v2" selected>Remparts V2 — stable</option><option value="v3">Remparts V3 — test</option></select>
   <button id="generateRoom" class="active">Nouvelle pièce aléatoire</button><button id="returnRegion">Retour région de test</button>
   <select id="variant" aria-label="Fond du biome">
   <optgroup label="Forêts existantes">
@@ -88,11 +89,11 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
  <div class="card"><h3>Région de test</h3><p><b id="regionNameDisplay">Forêt d'Émeraude</b></p><p id="regionBiomeDisplay">Biome : Forêt · Taille : moyenne</p><p>Projection : oblique 2D libre, sans grille imposée.</p><p id="wallSummary" class="status">Remparts : génération en cours…</p></div>
  <div class="card"><h3>Éléments affichés</h3><div class="legend"><span><i class="dot" style="background:#78934d"></i>Végétation</span><span><i class="dot" style="background:#b88b4e"></i>Chemins</span><span><i class="dot" style="background:#4b9aaa"></i>Eau</span><span><i class="dot" style="background:#d7b875"></i>Lieux</span></div><p class="status" id="engineStatus">Initialisation du moteur…</p></div>
  <div class="card"><h3>Lieu sélectionné</h3><p id="selectedName">Aucun lieu sélectionné.</p><p id="selectedDescription" class="status">Clique sur un repère de la carte.</p></div>
- <div class="card"><h3>Test de compatibilité</h3><ul><li>Coordonnées mondiales X/Y libres.</li><li>Fonds de biome découpés par masque régional dans bgLayer (structure PixiJS validée).</li><li>Calques indépendants.</li><li>Remparts V2.1 · murs continus, angles raccordés et ouvertures transparentes.</li><li>Export JSON de la région de test.</li></ul><button id="export">Exporter la région JSON</button></div>
+ <div class="card"><h3>Test de compatibilité</h3><ul><li>Coordonnées mondiales X/Y libres.</li><li>Fonds de biome découpés par masque régional dans bgLayer (structure PixiJS validée).</li><li>Calques indépendants.</li><li>Remparts V2.1 / V3 · murs continus, angles raccordés et ouvertures transparentes.</li><li>Export JSON de la région de test.</li></ul><button id="export">Exporter la région JSON</button></div>
  <div class="card"><h3>État du prototype</h3><p class="status">Cette démonstration ne modifie ni l'index principal, ni le Worker, ni les sauvegardes. Elle utilise un sous-ensemble des ressources V9 disponibles dans le dossier de test.</p><p class="status danger">PixiJS est chargé depuis un CDN : une connexion Internet est nécessaire.</p></div>
 </aside>
 </main>
-<div class="footer">Prototype technique isolé — forêts, glaciaire et désert chargés depuis assets/biomes ; plaines, océan et volcan chargés depuis ../atlas-biomes/. Remparts modulaires V2 chargés depuis assets/remparts-v2/ (six biomes).</div>
+<div class="footer">Prototype technique isolé — forêts, glaciaire et désert chargés depuis assets/biomes ; plaines, océan et volcan chargés depuis ../atlas-biomes/. Remparts modulaires V2 (six biomes) ou V3 (base commune) sélectionnables depuis le prototype.</div>
 <script type="module">
 import { Application, Assets, Container, Graphics, Sprite, Text } from 'https://cdn.jsdelivr.net/npm/pixi.js@8.17.1/dist/pixi.min.mjs';
 
@@ -450,7 +451,7 @@ function drawRoomWallsV2(){
   moduleSystem:'remparts-modulaires-v2.1',
   moduleCount:orderedWalls.length+cornerSprites.length
  };
- $('wallSummary').textContent=`Remparts V2.1 · enceinte continue · 4 angles raccordés · ${gateCount} ouvertures · biome ${wallLibraryCatalog[activeWallBiome].label}`;
+ $('wallSummary').textContent=`Remparts ${activeWallVersion.toUpperCase()} · enceinte continue · 4 angles raccordés · ${gateCount} ouvertures · biome ${wallLibraryCatalog[activeWallBiome].label}`;
 }
 
 function drawRiver(){
@@ -548,7 +549,7 @@ async function loadVariant(id){
   // temporaire de fond désertique avec des remparts forestiers (ou inversement).
   const [texture,wallTexturesForBiome]=await Promise.all([
    Assets.load(entry.url),
-   loadWallLibrary(wallBiome)
+   loadWallLibrary(wallBiome,activeWallVersion)
   ]);
   if(!texture || !texture.width || !texture.height) throw new Error(`Texture de biome invalide : ${entry.url}`);
   if(requestVersion!==variantLoadVersion)return;
@@ -602,6 +603,7 @@ const wallLibraryCatalog={
 const wallTextureCache=new Map();
 let activeWallTextures=null;
 let activeWallBiome='forest';
+let activeWallVersion='v2';
 let variantLoadVersion=0;
 
 function wallBiomeForVariant(id){
@@ -634,31 +636,31 @@ function applyBiomeLayerDefaults(id){
  updateLayerVisibility();
 }
 
-async function loadWallLibrary(biomeKey){
- const config=wallLibraryCatalog[biomeKey];
- if(!config)throw new Error(`Aucune bibliothèque de remparts configurée pour le biome : ${biomeKey}`);
- if(wallTextureCache.has(biomeKey)) return wallTextureCache.get(biomeKey);
-
- const loading=(async()=>{
-  const response=await fetch(config.manifest,{cache:'no-cache'});
-  if(!response.ok)throw new Error(`Manifeste ${config.label} introuvable (${response.status}) : ${config.manifest}`);
-  const manifest=await response.json();
-  if(!Array.isArray(manifest.assets))throw new Error(`Manifeste ${config.label} invalide : tableau assets absent`);
-  const byId=Object.fromEntries(manifest.assets.map(asset=>[asset.id,asset]));
-  const missing=WALL_SPRITE_IDS.filter(id=>!byId[id] || !byId[id].file);
-  if(missing.length)throw new Error(`Sprites manquants dans le manifeste ${config.label} : ${missing.join(', ')}`);
-  const loaded=await Promise.all(WALL_SPRITE_IDS.map(async id=>{
-   const item=byId[id];
-   const url=`${config.base}/${String(item.file).replace(/^\//,'')}`;
-   const texture=await Assets.load(url);
-   return [id,texture];
-  }));
-  return Object.fromEntries(loaded);
- })();
-
- wallTextureCache.set(biomeKey,loading);
- try{return await loading;}
- catch(error){wallTextureCache.delete(biomeKey);throw error;}
+async function loadWallLibrary(biomeKey,version=activeWallVersion){
+  const config=version==='v3'?wallLibraryCatalog.base:wallLibraryCatalog[biomeKey];
+  if(!config)throw new Error(`Aucune bibliothèque de remparts configurée pour ${version} / ${biomeKey}`);
+  const cacheKey=`${version}:${version==='v3'?'base':biomeKey}`;
+  if(wallTextureCache.has(cacheKey)) return wallTextureCache.get(cacheKey);
+  const loading=(async()=>{
+   const response=await fetch(config.manifest,{cache:'no-cache'});
+   if(!response.ok)throw new Error(`Manifeste ${config.label} introuvable (${response.status}) : ${config.manifest}`);
+   const manifest=await response.json();
+   if(!Array.isArray(manifest.assets))throw new Error(`Manifeste ${config.label} invalide : tableau assets absent`);
+   const byId=Object.fromEntries(manifest.assets.map(asset=>[asset.id,asset]));
+   const missing=WALL_SPRITE_IDS.filter(id=>!byId[id] || !byId[id].file);
+   if(missing.length)throw new Error(`Sprites manquants dans le manifeste ${config.label} : ${missing.join(', ')}`);
+   const loaded=await Promise.all(WALL_SPRITE_IDS.map(async id=>{
+    const item=byId[id];
+    const url=`${config.base}/${String(item.file).replace(/^\//,'')}`;
+    const texture=await Assets.load(url);
+    if(!texture || !texture.width || !texture.height)throw new Error(`Texture invalide pour ${id} : ${url}`);
+    return [id,texture];
+   }));
+   return Object.fromEntries(loaded);
+  })();
+  wallTextureCache.set(cacheKey,loading);
+  try{return await loading;}
+  catch(error){wallTextureCache.delete(cacheKey);throw error;}
 }
 
 function updateBiomePanel(biomeKey){
@@ -703,8 +705,24 @@ $('generateRoom').onclick=()=>generateRoom();
 $('returnRegion').onclick=()=>returnToRegionDemo();
 $('zoomIn').onclick=()=>{zoom=Math.min(2.2,zoom*1.15);updateTransform()};$('zoomOut').onclick=()=>{zoom=Math.max(.55,zoom/1.15);updateTransform()};$('reset').onclick=()=>{zoom=1;panX=0;panY=0;updateTransform()};
 $('variant').onchange=e=>loadVariant(e.target.value).catch(console.error);
+$('wallVersion').onchange=async e=>{
+ const requested=e.target.value, previous=activeWallVersion;
+ $('engineStatus').textContent=`Chargement de la bibliothèque ${requested.toUpperCase()}…`;
+ try{
+  const textures=await loadWallLibrary(activeWallBiome,requested);
+  activeWallTextures=textures;
+  activeWallVersion=requested;
+  drawWalls();
+  $('engineStatus').textContent=`Bibliothèque ${requested.toUpperCase()} chargée · 40 sprites vérifiés · biome ${wallLibraryCatalog[activeWallBiome].label}`;
+ }catch(err){
+  e.target.value=previous;
+  activeWallVersion=previous;
+  $('engineStatus').textContent=`Bibliothèque ${requested.toUpperCase()} indisponible : ${err.message} · V2 conservée`;
+  console.error('Échec du changement de bibliothèque de remparts',err);
+ }
+};
 document.querySelectorAll('[data-layer]').forEach(input=>input.addEventListener('change',()=>{layerState[input.dataset.layer]=input.checked;updateLayerVisibility()}));
-$('export').onclick=()=>{const blob=new Blob([JSON.stringify({...region,room:{enabled:roomMode,shape:region.roomShape||$('roomShape').value,size:region.roomSize||$('roomSize').value,dimensions:region.size,biomeFamily:currentBiomeFamily},wallLibrary:{version:'2.1.0',spriteCount:40,biome:activeWallBiome,manifest:wallLibraryCatalog[activeWallBiome].manifest}},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`atlas-${activeWallBiome}-pixi-prototype.json`;a.click();URL.revokeObjectURL(url)};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify({...region,room:{enabled:roomMode,shape:region.roomShape||$('roomShape').value,size:region.roomSize||$('roomSize').value,dimensions:region.size,biomeFamily:currentBiomeFamily},wallLibrary:{version:activeWallVersion==='v3'?'3.0.0-test':'2.1.0',spriteCount:40,biome:activeWallBiome,library:activeWallVersion,manifest:activeWallVersion==='v3'?wallLibraryCatalog.base.manifest:wallLibraryCatalog[activeWallBiome].manifest}},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`atlas-${activeWallBiome}-pixi-prototype.json`;a.click();URL.revokeObjectURL(url)};
 stage.addEventListener('pointerdown',e=>{if(e.target!==app.canvas)return;dragging=true;dragStart={x:e.clientX,y:e.clientY,px:panX,py:panY};stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(!dragging||!dragStart)return;panX=dragStart.px+e.clientX-dragStart.x;panY=dragStart.py+e.clientY-dragStart.y;updateTransform()});
 stage.addEventListener('pointerup',()=>{dragging=false;dragStart=null});stage.addEventListener('pointercancel',()=>{dragging=false;dragStart=null});
