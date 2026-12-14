@@ -369,7 +369,12 @@ function drawRoomWallsV2(){
  wallLayer.removeChildren();
  const rng=seededRandom((region.wallSeed||1)^0x72a51d);
  const corners=region.boundary.map(([x,y])=>project(x,y));
- const orientations=['haut','droite','bas','gauche'];
+ // L'ordre des sommets est haut -> droite -> bas -> gauche.
+ // Les façades suivent les côtés, donc leur orientation est décalée d'un sommet.
+ const cornerOrientations=['haut','droite','bas','gauche'];
+ const edgeOrientations=activeWallVersion==='v3'
+  ? ['droite','bas','gauche','haut']
+  : ['haut','droite','bas','gauche'];
  const edgeLength=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
  const wallArtLength=150;       // longueur réelle du mur dans le PNG (px source)
  const cornerArmLength=86;      // longueur d'un bras de l'angle dans le PNG
@@ -389,7 +394,8 @@ function drawRoomWallsV2(){
  const pushWall=(texture,x,y,visibleLength,kind='mur')=>{
   if(!texture)return;
   const s=new Sprite(texture);
-  s.anchor.set(.5,76/192);
+  // V3 documente un pivot central ; V2 conserve son ancien pivot de pose.
+  s.anchor.set(.5,activeWallVersion==='v3' ? .5 : 76/192);
   const scale=visibleLength/wallArtLength;
   s.scale.set(scale);
   s.position.set(x,y);
@@ -398,7 +404,7 @@ function drawRoomWallsV2(){
  for(let edgeIndex=0;edgeIndex<4;edgeIndex++){
   const a=corners[edgeIndex],b=corners[(edgeIndex+1)%4];
   const dx=b.x-a.x,dy=b.y-a.y,len=edgeLength(a,b);
-  const ori=orientations[edgeIndex];
+  const ori=edgeOrientations[edgeIndex];
   const gate=roomGates.find(g=>g.edgeIndex===edgeIndex);
   const gateSpan=gate?Math.min(94,Math.max(76,len*.17)):0;
   const intervals=gate
@@ -433,11 +439,12 @@ function drawRoomWallsV2(){
  for(const item of orderedWalls)wallLayer.addChild(item.obj);
 
  for(let i=0;i<4;i++){
-  const p=corners[i],ori=orientations[i],variant=1+Math.floor(rng()*3);
+  const p=corners[i],ori=cornerOrientations[i],variant=1+Math.floor(rng()*3);
   const texture=activeWallTextures?.[`ANGLE_${ori.toUpperCase()}_V${variant}`];
   if(!texture)continue;
   const s=new Sprite(texture);
-  s.anchor.set(.5,93/224); // pivot sur la jonction réelle des deux bras
+  // Les PNG V3 déclarent un pivot central dans leur manifeste.
+  s.anchor.set(.5,activeWallVersion==='v3' ? .5 : 93/224);
   s.scale.set(cornerArmLength===0?1:0.52);
   s.position.set(p.x,p.y);
   cornerSprites.push({y:p.y+29,x:p.x,obj:s});
@@ -448,10 +455,10 @@ function drawRoomWallsV2(){
  region.walls={
   gateCount,
   gates:roomGates.map((g,i)=>({id:`gate-${i+1}`,side:orientations[g.edgeIndex],edgeIndex:g.edgeIndex,position:+g.t.toFixed(3),variant:g.variant})),
-  moduleSystem:'remparts-modulaires-v2.1',
+  moduleSystem:activeWallVersion==='v3'?'remparts-v3-orientation-corrigee':'remparts-modulaires-v2.1',
   moduleCount:orderedWalls.length+cornerSprites.length
  };
- $('wallSummary').textContent=`Remparts ${activeWallVersion.toUpperCase()} · enceinte continue · 4 angles raccordés · ${gateCount} ouvertures · biome ${wallLibraryCatalog[activeWallBiome].label}`;
+ $('wallSummary').textContent=`Remparts ${activeWallVersion.toUpperCase()} · côtés orientés · 4 angles · ${gateCount} ouvertures · biome ${wallLibraryCatalog[activeWallBiome].label}`;
 }
 
 function drawRiver(){
