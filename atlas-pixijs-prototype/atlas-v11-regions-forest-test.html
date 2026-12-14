@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas V11 — Régions forestières & remparts V4</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#11180f;color:#eee8d5;font:14px system-ui,sans-serif}
+header{padding:10px 15px;background:#202a1b;border-bottom:1px solid #536044;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header b{font: bold 18px Georgia,serif}header span{color:#c6c1ae}
+#tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 14px;background:#172014;border-bottom:1px solid #3d4a31}
+button{background:#344329;color:#f5efd9;border:1px solid #718455;border-radius:6px;padding:7px 10px;cursor:pointer}
+button:hover{background:#4a5b36}label{display:flex;align-items:center;gap:6px;color:#ddd5c1}
+input{width:110px;accent-color:#b4c77c}#status{margin-left:auto;color:#b9d397}
+#stage{height:calc(100vh - 106px);min-height:500px;position:relative;overflow:hidden}
+#hint{position:absolute;bottom:10px;left:12px;padding:7px 10px;border-radius:6px;background:#10150fce;border:1px solid #68754b;color:#e5dfcb;pointer-events:none}
+</style></head>
+<body>
+<header><b>Les Chroniques de l’Infini — Atlas V11</b><span>Régions autonomes · Remparts colossaux V4 · Test d’assemblage forestier</span></header>
+<div id="tools">
+<button id="showBoth">Afficher les 2 régions</button><button id="showSquare">Région carrée</button><button id="showRect">Région rectangulaire</button>
+<button id="gridBtn">Grille : non</button>
+<label>Zoom <input id="zoom" type="range" min="25" max="100" value="48"><output id="zoomOut">48%</output></label>
+<label>Opacité murs <input id="opacity" type="range" min="20" max="100" value="100"><output id="opacityOut">100%</output></label>
+<button id="reset">Recentrer</button><span id="status">Chargement…</span>
+</div>
+<div id="stage"><div id="hint">Glisser pour déplacer la carte · Molette : zoom · Les deux salles sont des régions indépendantes</div></div>
+<script type="module">
+import * as PIXI from 'https://cdn.jsdelivr.net/npm/pixi.js@8.17.1/dist/pixi.mjs';
+const bgUrl='../atlas-biomes/biome-forest/forest-01.webp';
+const wallUrl='../atlas-structures/walls/forest/v4/wall-straight-long.png';
+const host=document.getElementById('stage'),status=document.getElementById('status');
+const app=new PIXI.Application();
+await app.init({resizeTo:host,background:'#182016',antialias:true,autoDensity:true,resolution:Math.min(devicePixelRatio||1,2)});
+host.appendChild(app.canvas);
+const world=new PIXI.Container();app.stage.addChild(world);
+let backgroundTexture,wallTexture,grid,gridOn=false,regions=[],dragging=false,last={x:0,y:0},zoom=0.48,wallOpacity=1;
+function say(t,err=false){status.textContent=t;status.style.color=err?'#ffb4a8':'#b9d397'}
+function addLabel(text,x,y){const t=new PIXI.Text({text,style:{fontFamily:'Georgia',fontSize:25,fill:0xfff0cf,stroke:{color:0x1b2415,width:4},fontWeight:'bold'}});t.anchor.set(.5);t.position.set(x,y);world.addChild(t)}
+function makeWall(x,y,length,thickness,rotation=0){
+  const s=new PIXI.Sprite(wallTexture);s.anchor.set(.5);s.position.set(x,y);s.rotation=rotation;
+  if(rotation===0){s.scale.set(length/wallTexture.width,thickness/wallTexture.height);}
+  else{s.scale.set(length/wallTexture.width,thickness/wallTexture.height);}
+  s.alpha=wallOpacity;s.eventMode='none';return s;
+}
+function makeRegion(cx,cy,innerW,innerH,label){
+  const t=100,totalW=innerW+2*t,totalH=innerH+2*t;
+  const floor=new PIXI.Sprite(backgroundTexture);floor.anchor.set(.5);floor.position.set(cx,cy);floor.width=innerW;floor.height=innerH;floor.eventMode='none';world.addChild(floor);
+  // Vertical boundaries first; horizontal boundaries overlap them to make closed rectangular regions.
+  world.addChild(makeWall(cx-innerW/2-t/2,cy,totalH,t,Math.PI/2));
+  world.addChild(makeWall(cx+innerW/2+t/2,cy,totalH,t,Math.PI/2));
+  world.addChild(makeWall(cx,cy-innerH/2-t/2,totalW,t,0));
+  world.addChild(makeWall(cx,cy+innerH/2+t/2,totalW,t,0));
+  // Corner caps are neutral geometry markers, not additional medieval towers.
+  const corner=new PIXI.Graphics();
+  for(const [x,y] of [[cx-totalW/2,cy-totalH/2],[cx+totalW/2,cy-totalH/2],[cx-totalW/2,cy+totalH/2],[cx+totalW/2,cy+totalH/2]]){
+    corner.roundRect(x-9,y-9,18,18,4).fill({color:0x9b956f,alpha:.8}).stroke({color:0x343b27,width:2});
+  }
+  world.addChild(corner);
+  addLabel(label,cx,cy-totalH/2-34);
+  regions.push({cx,cy,innerW,innerH});
+}
+function clearWorld(){world.removeChildren();regions=[];grid=null;}
+function drawGrid(){grid=new PIXI.Graphics();const step=100;for(let x=-2600;x<=2600;x+=step)grid.moveTo(x,-1600).lineTo(x,1600);for(let y=-1600;y<=1600;y+=step)grid.moveTo(-2600,y).lineTo(2600,y);grid.stroke({color:0xffffff,alpha:.14,width:1});grid.visible=gridOn;world.addChildAt(grid,0);}
+function fit(){world.scale.set(zoom);world.position.set(app.screen.width/2,app.screen.height/2);}
+function render(mode='both'){
+  if(!backgroundTexture||!wallTexture)return;
+  clearWorld();
+  if(mode==='both'){
+    makeRegion(-650,0,800,800,'RÉGION A · CARRÉE');
+    makeRegion(650,0,1120,800,'RÉGION B · RECTANGULAIRE');
+  }else if(mode==='square'){makeRegion(0,0,900,900,'RÉGION · CARRÉE');}
+  else{makeRegion(0,0,1320,760,'RÉGION · RECTANGULAIRE');}
+  drawGrid();fit();
+}
+try{
+  [backgroundTexture,wallTexture]=await Promise.all([PIXI.Assets.load(bgUrl),PIXI.Assets.load(wallUrl)]);
+  render('both');say('Fond forestier + rempart V4 chargés · 2 régions assemblées');
+}catch(e){console.error(e);say('Erreur de chargement : vérifier les chemins GitHub Pages.',true);}
+document.getElementById('showBoth').onclick=()=>render('both');
+document.getElementById('showSquare').onclick=()=>render('square');
+document.getElementById('showRect').onclick=()=>render('rect');
+document.getElementById('gridBtn').onclick=e=>{gridOn=!gridOn;if(grid)grid.visible=gridOn;e.target.textContent='Grille : '+(gridOn?'oui':'non');};
+document.getElementById('zoom').oninput=e=>{zoom=+e.target.value/100;document.getElementById('zoomOut').value=e.target.value+'%';world.scale.set(zoom);};
+document.getElementById('opacity').oninput=e=>{wallOpacity=+e.target.value/100;document.getElementById('opacityOut').value=e.target.value+'%';for(const child of world.children){if(child instanceof PIXI.Sprite && child.texture===wallTexture)child.alpha=wallOpacity;}};
+document.getElementById('reset').onclick=()=>{zoom=.48;document.getElementById('zoom').value=48;document.getElementById('zoomOut').value='48%';fit();};
+app.stage.eventMode='static';app.stage.hitArea=app.screen;
+app.stage.on('pointerdown',e=>{dragging=true;last={x:e.global.x,y:e.global.y};});
+app.stage.on('pointerup',()=>dragging=false);app.stage.on('pointerupoutside',()=>dragging=false);
+app.stage.on('pointermove',e=>{if(dragging){world.position.x+=e.global.x-last.x;world.position.y+=e.global.y-last.y;last={x:e.global.x,y:e.global.y};}});
+app.canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.2,Math.min(1.2,zoom*(e.deltaY<0?1.08:.92)));world.scale.set(zoom);document.getElementById('zoom').value=Math.round(zoom*100);document.getElementById('zoomOut').value=Math.round(zoom*100)+'%';},{passive:false});
+app.canvas.addEventListener('dblclick',()=>fit());
+window.addEventListener('resize',()=>{world.position.set(app.screen.width/2,app.screen.height/2);});
+</script></body></html>
