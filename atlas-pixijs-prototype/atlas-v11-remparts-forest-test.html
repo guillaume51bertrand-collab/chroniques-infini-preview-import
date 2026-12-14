@@ -1,204 +1,34 @@
 <!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Atlas V11 — Test rempart forestier V4</title>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas V11 — Remparts V4 Forêt</title>
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:#10150f; color:#eee9d8; font:14px/1.4 system-ui, sans-serif; }
-  header { display:flex; flex-wrap:wrap; align-items:center; gap:12px 22px; padding:12px 16px; background:#20291b; border-bottom:1px solid #536044; }
-  header strong { font-family:Georgia,serif; font-size:17px; }
-  header span { color:#c8c3ad; }
-  #toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; padding:10px 16px; background:#171e14; border-bottom:1px solid #39442e; }
-  label { display:flex; align-items:center; gap:7px; color:#d7d2c2; }
-  input[type=range] { width:125px; accent-color:#a6b96c; }
-  button { background:#39472b; border:1px solid #738653; color:#fff5d8; border-radius:6px; padding:7px 11px; cursor:pointer; }
-  button:hover { background:#4a5b36; }
-  #status { margin-left:auto; color:#b9c99a; }
-  #stage-wrap { height:calc(100vh - 112px); min-height:420px; overflow:hidden; position:relative; }
-  #stage { width:100%; height:100%; display:block; touch-action:none; }
-  #hint { position:absolute; left:12px; bottom:10px; padding:7px 10px; background:#10150fce; border:1px solid #68754b; border-radius:6px; color:#ddd8c6; pointer-events:none; }
-  .error { color:#ffb5a8 !important; }
-</style>
-</head>
-<body>
-<header>
-  <strong>Les Chroniques de l’Infini — Atlas V11</strong>
-  <span>Test isolé · Remparts colossaux V4 · Biome forêt</span>
-</header>
-<div id="toolbar">
-  <label>Échelle du rempart <input id="scale" type="range" min="20" max="120" value="78"><output id="scaleOut">78%</output></label>
-  <label>Opacité <input id="opacity" type="range" min="20" max="100" value="100"><output id="opacityOut">100%</output></label>
-  <button id="toggleWall">Masquer le rempart</button>
-  <button id="gridBtn">Afficher la grille</button>
-  <button id="resetBtn">Réinitialiser</button>
-  <span id="status">Chargement des ressources…</span>
-</div>
-<div id="stage-wrap">
-  <div id="stage"></div>
-  <div id="hint">Glisser le rempart pour le déplacer · Molette pour zoomer le décor · Double-clic pour recentrer</div>
-</div>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#11180f;color:#eee8d5;font:14px system-ui,sans-serif}header{padding:11px 16px;background:#202a1b;border-bottom:1px solid #536044;display:flex;gap:12px;align-items:center;flex-wrap:wrap}header b{font: bold 18px Georgia,serif}header span{color:#c6c1ae}#tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 14px;background:#172014;border-bottom:1px solid #3d4a31}button,select{background:#344329;color:#f5efd9;border:1px solid #718455;border-radius:6px;padding:7px 10px}button{cursor:pointer}label{display:flex;align-items:center;gap:6px;color:#ddd5c1}input{width:115px;accent-color:#b4c77c}#status{margin-left:auto;color:#b9d397}#stage{height:calc(100vh - 106px);min-height:500px;position:relative;overflow:hidden}#hint{position:absolute;bottom:10px;left:12px;padding:7px 10px;border-radius:6px;background:#10150fce;border:1px solid #68754b;color:#e5dfcb;pointer-events:none}
+</style></head><body>
+<header><b>Les Chroniques de l’Infini — Atlas V11</b><span>Remparts colossaux V4 · Forêt · Assemblage de validation</span></header>
+<div id="tools">
+<label>Module <select id="module"><option value="long">Mur droit long</option><option value="medium">Mur droit moyen</option><option value="short">Mur droit court</option><option value="pillar">Pilier d'extrémité</option><option value="corner">Angle 90° (aperçu)</option><option value="gate">Passage ouvert (aperçu)</option></select></label>
+<button id="add">Ajouter un module</button><button id="sample">Afficher assemblage</button><button id="grid">Grille : non</button><label>Échelle <input id="scale" type="range" min="10" max="100" value="35"><output id="scaleOut">35%</output></label><label>Opacité <input id="opacity" type="range" min="20" max="100" value="100"><output id="opacityOut">100%</output></label><button id="reset">Réinitialiser</button><span id="status">Chargement…</span>
+</div><div id="stage"><div id="hint">Glisse les modules pour les déplacer · Molette : zoom · Double-clic : recentrer</div></div>
 <script type="module">
 import * as PIXI from 'https://cdn.jsdelivr.net/npm/pixi.js@8.17.1/dist/pixi.mjs';
-
-const BG_URL = '../atlas-biomes/biome-forest/forest-01.webp';
-const WALL_URL = '../atlas-structures/walls/forest/prototypes/RV4-forest-wall-straight-topdown.png';
-
-const statusEl = document.getElementById('status');
-const scaleInput = document.getElementById('scale');
-const opacityInput = document.getElementById('opacity');
-const scaleOut = document.getElementById('scaleOut');
-const opacityOut = document.getElementById('opacityOut');
-const wallToggle = document.getElementById('toggleWall');
-const gridBtn = document.getElementById('gridBtn');
-const resetBtn = document.getElementById('resetBtn');
-const stageHost = document.getElementById('stage');
-
-const app = new PIXI.Application();
-await app.init({
-  background: '#182016',
-  resizeTo: stageHost,
-  antialias: true,
-  autoDensity: true,
-  resolution: Math.min(window.devicePixelRatio || 1, 2)
-});
-stageHost.appendChild(app.canvas);
-
-const world = new PIXI.Container();
-app.stage.addChild(world);
-
-let bg, wall, grid, wallVisible = true, gridVisible = false;
-let baseWallScale = 1;
-let draggingWall = false, draggingWorld = false;
-let dragOffset = {x:0,y:0}, lastPointer = {x:0,y:0};
-let initialWallPosition = {x:0,y:0};
-
-function setStatus(message, isError=false) {
-  statusEl.textContent = message;
-  statusEl.classList.toggle('error', isError);
-}
-function fitBackground() {
-  if (!bg) return;
-  const scale = Math.max(app.screen.width / bg.texture.width, app.screen.height / bg.texture.height);
-  bg.scale.set(scale);
-  bg.position.set((app.screen.width - bg.width)/2, (app.screen.height - bg.height)/2);
-}
-function makeGrid() {
-  if (grid) world.removeChild(grid);
-  grid = new PIXI.Graphics();
-  const step = 64;
-  for (let x=0; x<=app.screen.width; x+=step) grid.moveTo(x,0).lineTo(x,app.screen.height);
-  for (let y=0; y<=app.screen.height; y+=step) grid.moveTo(0,y).lineTo(app.screen.width,y);
-  grid.stroke({color:0xffffff, alpha:0.22, width:1});
-  grid.visible = gridVisible;
-  world.addChild(grid);
-  if (wall) world.setChildIndex(wall, world.children.length-1);
-}
-function resetWall() {
-  if (!wall) return;
-  const targetWidth = app.screen.width * 0.78;
-  baseWallScale = targetWidth / wall.texture.width;
-  const factor = Number(scaleInput.value)/78;
-  wall.scale.set(baseWallScale * factor);
-  wall.position.set(app.screen.width/2, app.screen.height*0.55);
-  initialWallPosition = {x:wall.x,y:wall.y};
-  wall.alpha = Number(opacityInput.value)/100;
-  scaleOut.value = scaleInput.value + '%';
-  opacityOut.value = opacityInput.value + '%';
-}
-function resize() {
-  fitBackground();
-  makeGrid();
-  if (wall && !draggingWall) resetWall();
-}
-try {
-  const [bgTexture, wallTexture] = await Promise.all([
-    PIXI.Assets.load(BG_URL),
-    PIXI.Assets.load(WALL_URL)
-  ]);
-  bg = new PIXI.Sprite(bgTexture);
-  bg.eventMode = 'none';
-  world.addChild(bg);
-  wall = new PIXI.Sprite(wallTexture);
-  wall.anchor.set(0.5);
-  wall.eventMode = 'static';
-  wall.cursor = 'grab';
-  wall.on('pointerdown', (event) => {
-    draggingWall = true;
-    wall.cursor = 'grabbing';
-    const p = event.global;
-    dragOffset.x = wall.x - p.x;
-    dragOffset.y = wall.y - p.y;
-  });
-  app.stage.on('pointerup', () => { draggingWall=false; if(wall) wall.cursor='grab'; draggingWorld=false; });
-  app.stage.on('pointerupoutside', () => { draggingWall=false; if(wall) wall.cursor='grab'; draggingWorld=false; });
-  app.stage.on('pointermove', (event) => {
-    const p = event.global;
-    if (draggingWall) {
-      wall.position.set(p.x + dragOffset.x, p.y + dragOffset.y);
-    } else if (draggingWorld) {
-      world.position.set(world.x + p.x-lastPointer.x, world.y + p.y-lastPointer.y);
-    }
-    lastPointer = {x:p.x,y:p.y};
-  });
-  app.stage.eventMode = 'static';
-  app.stage.hitArea = app.screen;
-  app.stage.on('pointerdown', (event) => {
-    if (event.target === app.stage) {
-      draggingWorld = true;
-      lastPointer = {x:event.global.x,y:event.global.y};
-    }
-  });
-  world.addChild(wall);
-  fitBackground();
-  makeGrid();
-  resetWall();
-  app.canvas.addEventListener('wheel', (event) => {
-    event.preventDefault();
-    const factor = event.deltaY < 0 ? 1.08 : 0.92;
-    world.scale.set(Math.max(0.5, Math.min(3, world.scale.x * factor)));
-  }, {passive:false});
-  app.canvas.addEventListener('dblclick', () => {
-    world.position.set(0,0);
-    world.scale.set(1);
-    resetWall();
-  });
-  setStatus('Fond et rempart chargés');
-} catch (error) {
-  console.error(error);
-  setStatus('Erreur de chargement : vérifier les chemins GitHub Pages et les noms de fichiers.', true);
-}
-
-scaleInput.addEventListener('input', () => {
-  if (!wall) return;
-  const factor = Number(scaleInput.value)/78;
-  wall.scale.set(baseWallScale*factor);
-  scaleOut.value = scaleInput.value + '%';
-});
-opacityInput.addEventListener('input', () => {
-  if (!wall) return;
-  wall.alpha = Number(opacityInput.value)/100;
-  opacityOut.value = opacityInput.value + '%';
-});
-wallToggle.addEventListener('click', () => {
-  if (!wall) return;
-  wallVisible = !wallVisible;
-  wall.visible = wallVisible;
-  wallToggle.textContent = wallVisible ? 'Masquer le rempart' : 'Afficher le rempart';
-});
-gridBtn.addEventListener('click', () => {
-  gridVisible = !gridVisible;
-  if (grid) grid.visible = gridVisible;
-  gridBtn.textContent = gridVisible ? 'Masquer la grille' : 'Afficher la grille';
-});
-resetBtn.addEventListener('click', () => {
-  world.position.set(0,0);
-  world.scale.set(1);
-  if (wall) resetWall();
-});
-window.addEventListener('resize', resize);
-</script>
-</body>
-</html>
+const base='../atlas-structures/walls/forest/v4/';
+const urls={long:base+'wall-straight-long.png',medium:base+'wall-straight-medium.png',short:base+'wall-straight-short.png',pillar:base+'wall-end-pillar.png',corner:base+'wall-corner-90-preview.png',gate:base+'wall-gate-opening-preview.png',longV:base+'wall-straight-long-vertical.png'};
+const bgUrl='../atlas-biomes/biome-forest/forest-01.webp';
+const host=document.getElementById('stage'),status=document.getElementById('status');
+const app=new PIXI.Application();await app.init({resizeTo:host,background:'#172014',antialias:true,autoDensity:true,resolution:Math.min(devicePixelRatio||1,2)});host.appendChild(app.canvas);
+const world=new PIXI.Container();app.stage.addChild(world);let bg=null,grid=null,gridOn=false,active=[],textures={},drag=null,scalePct=35,opacity=1;
+const say=t=>status.textContent=t;
+function makeGrid(){if(grid)world.removeChild(grid);grid=new PIXI.Graphics();const step=64;for(let x=0;x<app.screen.width;x+=step)grid.moveTo(x,0).lineTo(x,app.screen.height);for(let y=0;y<app.screen.height;y+=step)grid.moveTo(0,y).lineTo(app.screen.width,y);grid.stroke({color:0xffffff,alpha:.22,width:1});grid.visible=gridOn;world.addChild(grid);}
+function addSprite(key,x=app.screen.width/2,y=app.screen.height/2,rotation=0){const s=new PIXI.Sprite(textures[key]);s.anchor.set(.5);s.position.set(x,y);s.rotation=rotation;s.scale.set(scalePct/100);s.alpha=opacity;s.eventMode='static';s.cursor='grab';s.on('pointerdown',e=>{drag={sprite:s,dx:s.x-e.global.x,dy:s.y-e.global.y};s.cursor='grabbing';});app.stage.on('pointerup',()=>{if(drag){drag.sprite.cursor='grab';drag=null;}});app.stage.on('pointerupoutside',()=>{if(drag){drag.sprite.cursor='grab';drag=null;}});active.push(s);world.addChild(s);return s;}
+function clearSprites(){for(const s of active)world.removeChild(s);active=[];}
+function sampleAssembly(){clearSprites();const cx=app.screen.width/2,cy=app.screen.height/2;const sc=Math.min((app.screen.width*.58)/2212,(app.screen.height*.42)/1130);const top=addSprite('gate',cx,cy-190);top.scale.set(sc);const bottom=addSprite('long',cx,cy+190);bottom.scale.set(sc);const left=addSprite('mediumV',cx-330,cy);left.scale.set(sc);const right=addSprite('mediumV',cx+330,cy);right.scale.set(sc);}
+function resize(){if(bg){const s=Math.max(app.screen.width/bg.texture.width,app.screen.height/bg.texture.height);bg.scale.set(s);bg.position.set((app.screen.width-bg.width)/2,(app.screen.height-bg.height)/2);}makeGrid();}
+try{const [b,...loaded]=await Promise.all([PIXI.Assets.load(bgUrl),...Object.values(urls).map(u=>PIXI.Assets.load(u))]);bg=new PIXI.Sprite(b);bg.eventMode='none';world.addChild(bg);Object.keys(urls).forEach((k,i)=>textures[k]=loaded[i]);resize();sampleAssembly();say('Fond + 7 ressources V4 chargés');}catch(e){console.error(e);say('Erreur de chargement : vérifier le dépôt et les chemins des PNG.');}
+app.stage.eventMode='static';app.stage.hitArea=app.screen;app.stage.on('pointermove',e=>{if(drag){drag.sprite.position.set(e.global.x+drag.dx,e.global.y+drag.dy);}});
+document.getElementById('add').onclick=()=>{const key=document.getElementById('module').value;addSprite(key,app.screen.width/2,app.screen.height/2);};
+document.getElementById('sample').onclick=sampleAssembly;
+document.getElementById('grid').onclick=e=>{gridOn=!gridOn;if(grid)grid.visible=gridOn;e.target.textContent='Grille : '+(gridOn?'oui':'non');};
+document.getElementById('scale').oninput=e=>{scalePct=+e.target.value;document.getElementById('scaleOut').value=scalePct+'%';for(const s of active)s.scale.set(scalePct/100);};
+document.getElementById('opacity').oninput=e=>{opacity=+e.target.value/100;document.getElementById('opacityOut').value=e.target.value+'%';for(const s of active)s.alpha=opacity;};
+document.getElementById('reset').onclick=()=>{world.position.set(0,0);world.scale.set(1);sampleAssembly();};
+app.canvas.addEventListener('wheel',e=>{e.preventDefault();const f=e.deltaY<0?1.08:.92;world.scale.set(Math.max(.45,Math.min(3,world.scale.x*f)));},{passive:false});app.canvas.addEventListener('dblclick',()=>{world.position.set(0,0);world.scale.set(1);});window.addEventListener('resize',resize);
+</script></body></html>
