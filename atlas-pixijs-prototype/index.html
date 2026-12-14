@@ -24,8 +24,8 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
 <section class="panel">
  <div class="toolbar"><strong>Atlas des Contrées — moteur PixiJS</strong>
   <button id="zoomOut" title="Dézoomer">−</button><button id="zoomIn" title="Zoomer">+</button><button id="reset">Recentrer</button><button id="rerollWalls">Régénérer les remparts</button>
-  <select id="roomShape" aria-label="Forme de la pièce"><option value="random" selected>Forme aléatoire</option><option value="square">Pièce carrée</option><option value="rectangle">Pièce rectangulaire</option></select>
-  <select id="roomSize" aria-label="Dimensions de la pièce"><option value="random" selected>Dimensions aléatoires</option><option value="small">Petite</option><option value="medium">Moyenne</option><option value="large">Grande</option></select>
+  <select id="roomShape" aria-label="Forme de la pièce ou de la région"><option value="random" selected>Forme aléatoire</option><option value="square">Pièce carrée</option><option value="rectangle">Pièce rectangulaire</option></select>
+  <select id="roomSize" aria-label="Dimensions de la pièce ou de la région"><option value="random" selected>Dimensions aléatoires</option><option value="small">Petite</option><option value="medium">Moyenne</option><option value="large">Grande</option></select>
   <select id="wallVersion" aria-label="Bibliothèque de remparts"><option value="v2" selected>Remparts V2 — stable</option><option value="v3">Remparts V3 — test</option></select>
   <button id="generateRoom" class="active">Nouvelle pièce aléatoire</button><button id="returnRegion">Retour région de test</button>
   <select id="variant" aria-label="Fond du biome">
@@ -179,16 +179,32 @@ function randomBiomeVariant(){
  const choices=variants[family];
  return choices[Math.floor(Math.random()*choices.length)];
 }
+function makeWorldMapBoundary(){
+ // La carte monde reprend exactement les formes carrées/rectangulaires des pièces.
+ // Les lieux, chemins et cours d'eau sont remis à l'échelle pour rester dans la zone.
+ const [w,h]=roomDimensions(), sx=(w*.82)/52, sy=(h*.82)/50;
+ const scalePoint=([x,y])=>[x*sx,y*sy];
+ region.boundary=[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]];
+ region.places=(region.places||[]).map(place=>({...place,x:place.x*sx,y:place.y*sy}));
+ region.river=(region.river||[]).map(scalePoint);
+ region.paths=(region.paths||[]).map(path=>({...path,points:path.points.map(scalePoint)}));
+ region.center={x:0,y:0};
+ region.mapShape=region.roomShape;
+ region.size=`${w} × ${h}`;
+}
 function returnToRegionDemo(){
  roomMode=false;
  Object.assign(region,JSON.parse(JSON.stringify(regionDemoSnapshot)));
+ makeWorldMapBoundary();
+ region.wallSeed=regionDemoSnapshot.wallSeed||20261212;
  makeWallGeometry();
+ drawBoundary();drawWalls();
  loadVariant('forest-01').then(()=>{
   drawBoundary();drawWalls();drawPaths();drawRiver();drawVegetation();
   if(roomTextures)drawPlaces(roomTextures);
-  $('regionBiomeDisplay').textContent='Biome : Forêt · Taille : moyenne';
-  $('engineStatus').textContent='Région de démonstration restaurée · remparts V2.1 actifs';
- }).catch(err=>console.error('Restauration de la région impossible',err));
+  $('regionBiomeDisplay').textContent=`Carte monde · ${region.roomShape==='square'?'carrée':'rectangulaire'} · ${region.size} · biome Forêt`;
+  $('engineStatus').textContent=`Carte monde ${region.roomShape==='square'?'carrée':'rectangulaire'} · fond forestier découpé dans la zone · remparts ${activeWallVersion.toUpperCase()}`;
+ }).catch(err=>console.error('Restauration de la carte monde impossible',err));
 }
 async function generateRoom(){
  roomMode=true;
@@ -205,28 +221,27 @@ async function generateRoom(){
  catch(err){$('engineStatus').textContent=`Échec de génération : ${err.message}`;console.error('Génération de pièce impossible',err);}
 }
 function fitBiomeToRoom(texture){
- // Le sol de la pièce reçoit le fond complet, découpé par le polygone isométrique.
- // Le masque est ajouté au même conteneur que le sprite afin que PixiJS conserve
- // le même repère local lors des transformations/zooms.
+ // Un fond texturé unique pour la pièce OU la carte monde, découpé par le polygone.
+ // PixiJS v8 exige que le Graphics de masque soit dans la display list du parent.
+ // Le masque est ajouté AVANT le sprite masqué, dans le même conteneur et repère.
+ if(biomeSprite)biomeSprite.mask=null;
  bgLayer.removeChildren();
+ if(biomeMask){biomeMask.destroy();biomeMask=null;}
+ biomeSprite=null;
  const pts=pathToScreen(region.boundary);
  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
  const floorPalette={forest:0x78875a,glacier:0x9eb7c2,desert:0xc39a62,plains:0x9a9b65,ocean:0x477f91,volcanic:0x66534b};
  const floor=new Graphics();
  floor.poly(pts.flatMap(p=>[p.x,p.y])).fill({color:floorPalette[currentBiomeFamily]||0x827b68});
- bgLayer.addChild(floor);
+ const mask=new Graphics();
+ mask.poly(pts.flatMap(p=>[p.x,p.y])).fill({color:0xffffff});
  const sprite=new Sprite(texture);sprite.anchor.set(.5);
  sprite.position.set((minX+maxX)/2,(minY+maxY)/2);
  const scale=Math.max((maxX-minX)*1.28/texture.width,(maxY-minY)*1.28/texture.height);
  sprite.scale.set(scale);
- const mask=new Graphics();
- mask.poly(pts.flatMap(p=>[p.x,p.y])).fill({color:0xffffff});
- // Reprise stricte de la structure validée dans index-fond-corrige-remparts.html :
- // sprite et masque restent frères dans bgLayer, dans le même repère local.
- // L'ordre est important : le masque est ajouté après le sprite puis rendu invisible.
- bgLayer.addChild(sprite,mask);
- mask.renderable=false;
+ // Ordre de scène : sol de secours, masque (non dessiné par PixiJS), puis texture.
+ bgLayer.addChild(floor,mask,sprite);
  sprite.mask=mask;
  biomeSprite=sprite;biomeMask=mask;
  bgLayer.visible=layerState.biome!==false;
@@ -559,12 +574,14 @@ async function loadVariant(id){
   // Si le joueur change V2/V3 pendant le chargement du biome, on relance avec la version choisie.
   if(requestedWallVersion!==activeWallVersion)return loadVariant(id);
 
+  if(biomeSprite)biomeSprite.mask=null;
   bgLayer.removeChildren();
-  if(biomeMask){biomeMask.destroy({children:true});biomeMask=null;}
+  if(biomeMask){biomeMask.destroy();biomeMask=null;}
+  biomeSprite=null;
   biomeTexture=texture;
   const family=biomeFamilyForVariant(id);
   currentBiomeFamily=family;
-  if(roomMode) fitBiomeToRoom(texture);
+  if(roomMode || region.mapShape) fitBiomeToRoom(texture);
   else {
    const sprite=new Sprite(texture);sprite.anchor.set(.5);sprite.x=500;sprite.y=325;
    sprite.scale.set(Math.max(810/texture.width,470/texture.height));
@@ -579,8 +596,10 @@ async function loadVariant(id){
   activeWallLibraryInfo=wallLibraryInfo.get(`${activeWallVersion}:${activeWallVersion==='v3'?'base':wallBiome}`)||null;
   updateBiomePanel(family);
   applyBiomeLayerDefaults(id);
-  if(region.walls && region.walls.pieces)drawWalls();
-  $('engineStatus').textContent=`Fond chargé · ${entry.label} · ${wallLibraryStatusText()}`;
+  // Redessiner après activation des textures : la pièce et la carte monde
+  // doivent toutes deux utiliser la bibliothèque réellement chargée.
+  drawWalls();
+  $('engineStatus').textContent=`Fond chargé · ${entry.label} · ${wallLibraryStatusText()} · fond découpé dans ${roomMode?'la pièce':'la carte monde'}`;
  }catch(err){
   if(requestVersion!==variantLoadVersion)return;
   console.error('Échec du changement de biome/remparts',entry.url,err);
@@ -756,7 +775,7 @@ $('wallVersion').onchange=async e=>{
  }
 };
 document.querySelectorAll('[data-layer]').forEach(input=>input.addEventListener('change',()=>{layerState[input.dataset.layer]=input.checked;updateLayerVisibility()}));
-$('export').onclick=()=>{const blob=new Blob([JSON.stringify({...region,room:{enabled:roomMode,shape:region.roomShape||$('roomShape').value,size:region.roomSize||$('roomSize').value,dimensions:region.size,biomeFamily:currentBiomeFamily},wallLibrary:{version:activeWallLibraryInfo?.version||(activeWallVersion==='v3'?'V3 non confirmé':'2.1.0'),spriteCount:activeWallLibraryInfo?.count||0,biome:activeWallBiome,library:activeWallVersion,assetBase:activeWallLibraryInfo?.base||null,manifest:activeWallLibraryInfo?.manifest||(activeWallVersion==='v3'?wallLibraryCatalog.base.manifest:wallLibraryCatalog[activeWallBiome].manifest)}},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`atlas-${activeWallBiome}-pixi-prototype.json`;a.click();URL.revokeObjectURL(url)};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify({...region,room:{enabled:roomMode,shape:region.roomShape||$('roomShape').value,size:region.roomSize||$('roomSize').value,dimensions:region.size,worldMapShape:region.mapShape||null,biomeFamily:currentBiomeFamily},wallLibrary:{version:activeWallLibraryInfo?.version||(activeWallVersion==='v3'?'V3 non confirmé':'2.1.0'),spriteCount:activeWallLibraryInfo?.count||0,biome:activeWallBiome,library:activeWallVersion,assetBase:activeWallLibraryInfo?.base||null,manifest:activeWallLibraryInfo?.manifest||(activeWallVersion==='v3'?wallLibraryCatalog.base.manifest:wallLibraryCatalog[activeWallBiome].manifest)}},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`atlas-${activeWallBiome}-pixi-prototype.json`;a.click();URL.revokeObjectURL(url)};
 stage.addEventListener('pointerdown',e=>{if(e.target!==app.canvas)return;dragging=true;dragStart={x:e.clientX,y:e.clientY,px:panX,py:panY};stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(!dragging||!dragStart)return;panX=dragStart.px+e.clientX-dragStart.x;panY=dragStart.py+e.clientY-dragStart.y;updateTransform()});
 stage.addEventListener('pointerup',()=>{dragging=false;dragStart=null});stage.addEventListener('pointercancel',()=>{dragging=false;dragStart=null});
