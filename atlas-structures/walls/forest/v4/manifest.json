@@ -1,0 +1,57 @@
+{
+  "project": "Les Chroniques de l’Infini",
+  "atlas": "V11",
+  "family": "colossal-walls",
+  "version": "V4-preview",
+  "biome": "forest",
+  "view": "top-down plan-view cutout; vertical facade cropped away from the reference art",
+  "assets": [
+    {
+      "file": "wall-straight-long.png",
+      "type": "straight",
+      "length": "long"
+    },
+    {
+      "file": "wall-straight-medium.png",
+      "type": "straight",
+      "length": "medium"
+    },
+    {
+      "file": "wall-straight-short.png",
+      "type": "straight",
+      "length": "short"
+    },
+    {
+      "file": "wall-end-pillar.png",
+      "type": "end-pillar"
+    },
+    {
+      "file": "wall-straight-long-vertical.png",
+      "type": "straight",
+      "length": "long",
+      "rotation": 90
+    },
+    {
+      "file": "wall-straight-medium-vertical.png",
+      "type": "straight",
+      "length": "medium",
+      "rotation": 90
+    },
+    {
+      "file": "wall-straight-short-vertical.png",
+      "type": "straight",
+      "length": "short",
+      "rotation": 90
+    },
+    {
+      "file": "wall-corner-90-preview.png",
+      "type": "corner-preview",
+      "status": "composite-preview"
+    },
+    {
+      "file": "wall-gate-opening-preview.png",
+      "type": "gate-preview",
+      "status": "composite-preview"
+    }
+  ]
+}
