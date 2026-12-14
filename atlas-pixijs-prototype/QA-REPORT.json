@@ -1,0 +1,47 @@
+{
+  "version": "2.1.1-package",
+  "javascript_syntax": "passed",
+  "manifests": [
+    {
+      "folder": "base",
+      "version": "2.1.0",
+      "assets": 40
+    },
+    {
+      "folder": "foret",
+      "version": "2.1.0",
+      "assets": 40
+    },
+    {
+      "folder": "volcanique",
+      "version": "2.1.0",
+      "assets": 40
+    },
+    {
+      "folder": "glaciaire",
+      "version": "2.1.0",
+      "assets": 40
+    },
+    {
+      "folder": "oceanique",
+      "version": "2.1.0",
+      "assets": 40
+    },
+    {
+      "folder": "plaines-ancestrales",
+      "version": "2.1.0",
+      "assets": 40
+    },
+    {
+      "folder": "desert",
+      "version": "2.1.0",
+      "assets": 40
+    }
+  ],
+  "runtime_png_count": 280,
+  "missing_files": [],
+  "notes": [
+    "The package is structurally validated.",
+    "Browser rendering with the user's live GitHub Pages asset paths remains unverified."
+  ]
+}
