@@ -88,7 +88,7 @@ aside{padding:15px;display:flex;flex-direction:column;gap:13px}.side-title{font-
  <div class="card"><h3>Région de test</h3><p><b id="regionNameDisplay">Forêt d'Émeraude</b></p><p id="regionBiomeDisplay">Biome : Forêt · Taille : moyenne</p><p>Projection : oblique 2D libre, sans grille imposée.</p><p id="wallSummary" class="status">Remparts : génération en cours…</p></div>
  <div class="card"><h3>Éléments affichés</h3><div class="legend"><span><i class="dot" style="background:#78934d"></i>Végétation</span><span><i class="dot" style="background:#b88b4e"></i>Chemins</span><span><i class="dot" style="background:#4b9aaa"></i>Eau</span><span><i class="dot" style="background:#d7b875"></i>Lieux</span></div><p class="status" id="engineStatus">Initialisation du moteur…</p></div>
  <div class="card"><h3>Lieu sélectionné</h3><p id="selectedName">Aucun lieu sélectionné.</p><p id="selectedDescription" class="status">Clique sur un repère de la carte.</p></div>
- <div class="card"><h3>Test de compatibilité</h3><ul><li>Coordonnées mondiales X/Y libres.</li><li>Fonds de biome affichés comme décors complets, sur un calque indépendant.</li><li>Calques indépendants.</li><li>Remparts V2 · angles, murs et ouvertures orientés par côté.</li><li>Export JSON de la région de test.</li></ul><button id="export">Exporter la région JSON</button></div>
+ <div class="card"><h3>Test de compatibilité</h3><ul><li>Coordonnées mondiales X/Y libres.</li><li>Fonds de biome affichés comme décors complets, sur un calque indépendant.</li><li>Calques indépendants.</li><li>Remparts V2.1 · murs continus, angles raccordés et ouvertures transparentes.</li><li>Export JSON de la région de test.</li></ul><button id="export">Exporter la région JSON</button></div>
  <div class="card"><h3>État du prototype</h3><p class="status">Cette démonstration ne modifie ni l'index principal, ni le Worker, ni les sauvegardes. Elle utilise un sous-ensemble des ressources V9 disponibles dans le dossier de test.</p><p class="status danger">PixiJS est chargé depuis un CDN : une connexion Internet est nécessaire.</p></div>
 </aside>
 </main>
@@ -186,7 +186,7 @@ function returnToRegionDemo(){
   drawBoundary();drawWalls();drawPaths();drawRiver();drawVegetation();
   if(roomTextures)drawPlaces(roomTextures);
   $('regionBiomeDisplay').textContent='Biome : Forêt · Taille : moyenne';
-  $('engineStatus').textContent='Région de démonstration restaurée · remparts V2 actifs';
+  $('engineStatus').textContent='Région de démonstration restaurée · remparts V2.1 actifs';
  }).catch(err=>console.error('Restauration de la région impossible',err));
 }
 async function generateRoom(){
@@ -217,12 +217,13 @@ function fitBiomeToRoom(texture){
  bgLayer.addChild(floor);
  const sprite=new Sprite(texture);sprite.anchor.set(.5);
  sprite.position.set((minX+maxX)/2,(minY+maxY)/2);
- const scale=Math.max((maxX-minX)*1.45/texture.width,(maxY-minY)*1.45/texture.height);
+ const scale=Math.max((maxX-minX)*1.28/texture.width,(maxY-minY)*1.28/texture.height);
  sprite.scale.set(scale);
  const mask=new Graphics();
  mask.poly(pts.flatMap(p=>[p.x,p.y])).fill({color:0xffffff});
- bgLayer.addChild(mask,sprite);
- mask.renderable=false;
+ bgLayer.addChild(sprite,mask);
+ // In PixiJS 8, the Graphics mask stays in the scene graph; the renderer
+ // suppresses its visible draw while using it to clip the biome sprite.
  sprite.mask=mask;
  biomeSprite=sprite;biomeMask=mask;
  bgLayer.visible=layerState.biome!==false;
@@ -236,6 +237,7 @@ function drawBoundary(){
 }
 function drawPaths(){
  routeLayer.removeChildren();
+ if(roomMode)return;
  for(const r of [...region.paths,...(region.gatePaths||[])]){const g=new Graphics();smoothLine(g,r.points,0x684d2e,8,.35);smoothLine(g,r.points,0xc49b61,4,.95);smoothLine(g,r.points,0xf2d9a8,1.2,.8);routeLayer.addChild(g)}
 }
 // Génération procédurale des remparts : un périmètre fermé, interrompu uniquement aux portes.
@@ -299,6 +301,9 @@ function makeWallGeometry(){
   segments:pieces.map(p=>[[p.a.x,p.a.y],[p.b.x,p.b.y]])
  };
 
+ // Les pièces sont des espaces autonomes : pas de traits de liaison
+ // artificiels traversant le sol. Les connexions seront ajoutées par l'Atlas.
+ if(roomMode){ region.gatePaths=[]; return; }
  // Chaque accès reçoit une liaison depuis le lieu habité le plus proche.
  region.gatePaths=gates.map(g=>{
   const nearest=[...region.places].sort((a,b)=>Math.hypot(a.x-g.x,a.y-g.y)-Math.hypot(b.x-g.x,b.y-g.y))[0];
@@ -356,74 +361,94 @@ function drawLegacyWalls(){
  $('wallSummary').textContent=`Remparts V2 · modules adaptés au contour libre · région de test`;
 }
 
+
 function drawRoomWallsV2(){
  wallLayer.removeChildren();
- const ordered=[],rng=seededRandom((region.wallSeed||1)^0x72a51d);
+ const rng=seededRandom((region.wallSeed||1)^0x72a51d);
  const corners=region.boundary.map(([x,y])=>project(x,y));
  const orientations=['haut','droite','bas','gauche'];
  const edgeLength=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
- const moduleVisualWidth=68;
+ const wallArtLength=150;       // longueur réelle du mur dans le PNG (px source)
+ const cornerArmLength=86;      // longueur d'un bras de l'angle dans le PNG
+ const targetTile=54;           // longueur visible cible d'un module mural (px écran)
+ const orderedWalls=[];
+ const cornerSprites=[];
  const roomGates=[];
  const gateCount=1+Math.floor(rng()*4);
  const edgeOrder=[0,1,2,3].sort(()=>rng()-.5);
  for(let i=0;i<gateCount;i++){
-  const edgeIndex=edgeOrder[i%4];
-  const t=.22+rng()*.56;
-  roomGates.push({edgeIndex,t,variant:1+Math.floor(rng()*3)});
+  const edgeIndex=edgeOrder[i];
+  roomGates.push({edgeIndex,t:.30+rng()*.40,variant:1+Math.floor(rng()*3)});
  }
- const push=(texture,x,y,width,depth=0)=>{
+
+ // Les murs sont posés sur leur axe supérieur (y=76 dans le PNG),
+ // et non au centre du canevas : cela supprime le décalage vertical.
+ const pushWall=(texture,x,y,visibleLength,kind='mur')=>{
   if(!texture)return;
   const s=new Sprite(texture);
-  s.anchor.set(.5,.5);
-  s.position.set(x,y+depth);
-  s.scale.set(width/texture.width);
-  ordered.push({y:s.y+s.height*.15,x:s.x,obj:s});
+  s.anchor.set(.5,76/192);
+  const scale=visibleLength/wallArtLength;
+  s.scale.set(scale);
+  s.position.set(x,y);
+  orderedWalls.push({y:y+34*scale,x,obj:s});
  };
- // Murs droits : chaque côté utilise son orientation dédiée, sans rotation
- // approximative ni miroir ; les ouvertures remplacent un segment complet.
  for(let edgeIndex=0;edgeIndex<4;edgeIndex++){
   const a=corners[edgeIndex],b=corners[(edgeIndex+1)%4];
   const dx=b.x-a.x,dy=b.y-a.y,len=edgeLength(a,b);
   const ori=orientations[edgeIndex];
   const gate=roomGates.find(g=>g.edgeIndex===edgeIndex);
-  const gateWidth=Math.min(82,Math.max(58,len*.19));
+  const gateSpan=gate?Math.min(94,Math.max(76,len*.17)):0;
   const intervals=gate
-   ? [[0,Math.max(0,gate.t-gateWidth/len/2)],[Math.min(1,gate.t+gateWidth/len/2),1]]
+   ? [[0,Math.max(0,gate.t-gateSpan/(2*len))],[Math.min(1,gate.t+gateSpan/(2*len)),1]]
    : [[0,1]];
+
   for(const [t0,t1] of intervals){
-   const runLen=(t1-t0)*len;if(runLen<14)continue;
-   const count=Math.max(1,Math.ceil(runLen/moduleVisualWidth));
-   const step=runLen/count;
+   const runLen=(t1-t0)*len;
+   if(runLen<8)continue;
+   const count=Math.max(1,Math.ceil(runLen/targetTile));
+   const tileSpan=runLen/count;
    for(let j=0;j<count;j++){
     const t=t0+(j+.5)/count*(t1-t0);
     const x=a.x+dx*t,y=a.y+dy*t;
     const variant=1+Math.floor(rng()*4);
-    const tex=activeWallTextures?.[`MUR_${ori.toUpperCase()}_V${variant}`];
-    push(tex,x,y,Math.min(78,step*1.04),0);
+    const texture=activeWallTextures?.[`MUR_${ori.toUpperCase()}_V${variant}`];
+    // Un léger chevauchement garantit une enceinte visuellement continue.
+    pushWall(texture,x,y,tileSpan*1.045);
    }
   }
   if(gate){
    const x=a.x+dx*gate.t,y=a.y+dy*gate.t;
-   const tex=activeWallTextures?.[`OUVERTURE_${ori.toUpperCase()}_V${gate.variant}`];
-   push(tex,x,y,Math.min(90,gateWidth*1.08),-1);
+   const texture=activeWallTextures?.[`OUVERTURE_${ori.toUpperCase()}_V${gate.variant}`];
+   // L'ouverture est un segment architectural complet, avec un vide transparent.
+   pushWall(texture,x,y,gateSpan*1.02,'ouverture');
   }
  }
- // Quatre angles orientés, posés sur les sommets réels de la pièce.
+
+ // D'abord les murs, puis les angles : les angles recouvrent les raccords
+ // des deux façades adjacentes et ferment les éventuels jours aux sommets.
+ orderedWalls.sort((a,b)=>a.y-b.y||a.x-b.x);
+ for(const item of orderedWalls)wallLayer.addChild(item.obj);
+
  for(let i=0;i<4;i++){
   const p=corners[i],ori=orientations[i],variant=1+Math.floor(rng()*3);
-  const tex=activeWallTextures?.[`ANGLE_${ori.toUpperCase()}_V${variant}`];
-  push(tex,p.x,p.y,78,-2);
+  const texture=activeWallTextures?.[`ANGLE_${ori.toUpperCase()}_V${variant}`];
+  if(!texture)continue;
+  const s=new Sprite(texture);
+  s.anchor.set(.5,93/224); // pivot sur la jonction réelle des deux bras
+  s.scale.set(cornerArmLength===0?1:0.52);
+  s.position.set(p.x,p.y);
+  cornerSprites.push({y:p.y+29,x:p.x,obj:s});
  }
- // Tri de profondeur cohérent : les éléments situés plus bas à l'écran passent devant.
- ordered.sort((a,b)=>a.y-b.y||a.x-b.x);
- for(const item of ordered)wallLayer.addChild(item.obj);
+ cornerSprites.sort((a,b)=>a.y-b.y||a.x-b.x);
+ for(const item of cornerSprites)wallLayer.addChild(item.obj);
+
  region.walls={
   gateCount,
   gates:roomGates.map((g,i)=>({id:`gate-${i+1}`,side:orientations[g.edgeIndex],edgeIndex:g.edgeIndex,position:+g.t.toFixed(3),variant:g.variant})),
-  moduleSystem:'remparts-modulaires-v2',
-  moduleCount:ordered.length
+  moduleSystem:'remparts-modulaires-v2.1',
+  moduleCount:orderedWalls.length+cornerSprites.length
  };
- $('wallSummary').textContent=`Remparts modulaires V2 · 4 angles orientés · ${gateCount} ouvertures · 4 familles de murs · biome ${wallLibraryCatalog[activeWallBiome].label}`;
+ $('wallSummary').textContent=`Remparts V2.1 · enceinte continue · 4 angles raccordés · ${gateCount} ouvertures · biome ${wallLibraryCatalog[activeWallBiome].label}`;
 }
 
 function drawRiver(){
@@ -660,7 +685,7 @@ async function start(){
  makeRoomBoundary();region.wallSeed=20261213;makeWallGeometry();
  await loadVariant(randomBiomeVariant());
  drawBoundary();drawWalls();updateTransform();
- $('engineStatus').textContent=`PixiJS 8.17.1 · pièce Colostle · remparts V2 modulaires · fonds des six biomes V9 tirés au hasard`;
+ $('engineStatus').textContent=`PixiJS 8.17.1 · pièce Colostle · remparts V2.1 continus · fonds des six biomes V9 tirés au hasard`;
 
 }
 start().catch(err=>{$('engineStatus').textContent='Erreur de chargement : '+err.message;console.error(err)});
@@ -677,7 +702,7 @@ $('returnRegion').onclick=()=>returnToRegionDemo();
 $('zoomIn').onclick=()=>{zoom=Math.min(2.2,zoom*1.15);updateTransform()};$('zoomOut').onclick=()=>{zoom=Math.max(.55,zoom/1.15);updateTransform()};$('reset').onclick=()=>{zoom=1;panX=0;panY=0;updateTransform()};
 $('variant').onchange=e=>loadVariant(e.target.value).catch(console.error);
 document.querySelectorAll('[data-layer]').forEach(input=>input.addEventListener('change',()=>{layerState[input.dataset.layer]=input.checked;updateLayerVisibility()}));
-$('export').onclick=()=>{const blob=new Blob([JSON.stringify({...region,room:{enabled:roomMode,shape:region.roomShape||$('roomShape').value,size:region.roomSize||$('roomSize').value,dimensions:region.size,biomeFamily:currentBiomeFamily},wallLibrary:{version:'2.0.0',spriteCount:40,biome:activeWallBiome,manifest:wallLibraryCatalog[activeWallBiome].manifest}},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`atlas-${activeWallBiome}-pixi-prototype.json`;a.click();URL.revokeObjectURL(url)};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify({...region,room:{enabled:roomMode,shape:region.roomShape||$('roomShape').value,size:region.roomSize||$('roomSize').value,dimensions:region.size,biomeFamily:currentBiomeFamily},wallLibrary:{version:'2.1.0',spriteCount:40,biome:activeWallBiome,manifest:wallLibraryCatalog[activeWallBiome].manifest}},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`atlas-${activeWallBiome}-pixi-prototype.json`;a.click();URL.revokeObjectURL(url)};
 stage.addEventListener('pointerdown',e=>{if(e.target!==app.canvas)return;dragging=true;dragStart={x:e.clientX,y:e.clientY,px:panX,py:panY};stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(!dragging||!dragStart)return;panX=dragStart.px+e.clientX-dragStart.x;panY=dragStart.py+e.clientY-dragStart.y;updateTransform()});
 stage.addEventListener('pointerup',()=>{dragging=false;dragStart=null});stage.addEventListener('pointercancel',()=>{dragging=false;dragStart=null});
