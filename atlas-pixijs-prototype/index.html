@@ -338,11 +338,12 @@ function drawLegacyWalls(){
   const a=project(piece.a.x,piece.a.y),b=project(piece.b.x,piece.b.y);
   const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<22)continue;
   const count=Math.max(1,Math.ceil(len/72)),angle=Math.atan2(dy,dx)-baseAngle;
-  const tex=activeWallTextures?.['MUR_HAUT_V1'];
+  const fallback=activeWallTextures?.['MUR_HAUT_V1'];
   for(let j=0;j<count;j++){
    const t=(j+.5)/count;
-   const variant=(rng()<.35?2:1);
-   const texture=activeWallTextures?.[`MUR_HAUT_V${variant}`]||tex;
+   // V2 et V3 utilisent les mêmes identifiants modulaires ; seule la texture change.
+   const variant=1+Math.floor(rng()*4);
+   const texture=activeWallTextures?.[`MUR_HAUT_V${variant}`]||fallback;
    push(texture,a.x+dx*t,a.y+dy*t,angle,Math.min(76,len/count*.98));
   }
  }
@@ -356,12 +357,13 @@ function drawLegacyWalls(){
   const outwardPrev=incoming+Math.PI;
   const delta=Math.atan2(Math.sin(outgoing-outwardPrev),Math.cos(outgoing-outwardPrev));
   const bisector=outwardPrev+delta*.5;
-  const tex=activeWallTextures?.['ANGLE_HAUT_V1'];
+  const angleVariant=1+Math.floor(rng()*3);
+  const tex=activeWallTextures?.[`ANGLE_HAUT_V${angleVariant}`]||activeWallTextures?.['ANGLE_HAUT_V1'];
   push(tex,p.x,p.y,bisector-Math.PI/2,76,-1);
  });
  ordered.sort((a,b)=>a.y-b.y||a.x-b.x);
  for(const item of ordered)wallLayer.addChild(item.obj);
- $('wallSummary').textContent=`Remparts V2 · modules adaptés au contour libre · région de test`;
+ $('wallSummary').textContent=`Remparts ${activeWallVersion.toUpperCase()} · modules adaptés au contour libre · région de test`;
 }
 
 
@@ -541,6 +543,7 @@ const backgroundCatalog={
 };
 async function loadVariant(id){
  const requestVersion=++variantLoadVersion;
+ const requestedWallVersion=activeWallVersion;
  const entry=backgroundCatalog[String(id)];
  if(!entry)throw new Error(`Fond inconnu : ${id}`);
  const wallBiome=wallBiomeForVariant(id);
@@ -553,6 +556,8 @@ async function loadVariant(id){
   ]);
   if(!texture || !texture.width || !texture.height) throw new Error(`Texture de biome invalide : ${entry.url}`);
   if(requestVersion!==variantLoadVersion)return;
+  // Si le joueur change V2/V3 pendant le chargement du biome, on relance avec la version choisie.
+  if(requestedWallVersion!==activeWallVersion)return loadVariant(id);
 
   bgLayer.removeChildren();
   if(biomeMask){biomeMask.destroy({children:true});biomeMask=null;}
@@ -571,10 +576,11 @@ async function loadVariant(id){
   // famille architecturale n'est inventée pour les biomes V9 restants.
   activeWallTextures=wallTexturesForBiome;
   activeWallBiome=wallBiome;
+  activeWallLibraryInfo=wallLibraryInfo.get(`${activeWallVersion}:${activeWallVersion==='v3'?'base':wallBiome}`)||null;
   updateBiomePanel(family);
   applyBiomeLayerDefaults(id);
   if(region.walls && region.walls.pieces)drawWalls();
-  $('engineStatus').textContent=`Fond chargé · ${entry.label} · famille ${family} · masque régional PixiJS actif dans bgLayer · ${WALL_SPRITE_IDS.length} sprites de remparts ${wallLibraryCatalog[wallBiome].label} en cache`;
+  $('engineStatus').textContent=`Fond chargé · ${entry.label} · ${wallLibraryStatusText()}`;
  }catch(err){
   if(requestVersion!==variantLoadVersion)return;
   console.error('Échec du changement de biome/remparts',entry.url,err);
@@ -602,7 +608,9 @@ const wallLibraryCatalog={
  volcanic:{base:'./assets/remparts-v2/volcanique',manifest:'./assets/remparts-v2/volcanique/manifest.json',label:'volcanique'}
 };
 const wallTextureCache=new Map();
+const wallLibraryInfo=new Map();
 let activeWallTextures=null;
+let activeWallLibraryInfo=null;
 let activeWallBiome='forest';
 let activeWallVersion='v2';
 let variantLoadVersion=0;
@@ -637,31 +645,52 @@ function applyBiomeLayerDefaults(id){
  updateLayerVisibility();
 }
 
+function wallLibraryStatusText(){
+ const info=activeWallLibraryInfo;
+ if(!info)return `bibliothèque ${activeWallVersion.toUpperCase()} · chargement non confirmé`;
+ return `remparts ${activeWallVersion.toUpperCase()} · manifeste ${info.version} · ${info.count}/${WALL_SPRITE_IDS.length} PNG chargés · ${info.base}`;
+}
+
 async function loadWallLibrary(biomeKey,version=activeWallVersion){
-  const config=version==='v3'?wallLibraryCatalog.base:wallLibraryCatalog[biomeKey];
-  if(!config)throw new Error(`Aucune bibliothèque de remparts configurée pour ${version} / ${biomeKey}`);
-  const cacheKey=`${version}:${version==='v3'?'base':biomeKey}`;
-  if(wallTextureCache.has(cacheKey)) return wallTextureCache.get(cacheKey);
-  const loading=(async()=>{
-   const response=await fetch(config.manifest,{cache:'no-cache'});
-   if(!response.ok)throw new Error(`Manifeste ${config.label} introuvable (${response.status}) : ${config.manifest}`);
-   const manifest=await response.json();
-   if(!Array.isArray(manifest.assets))throw new Error(`Manifeste ${config.label} invalide : tableau assets absent`);
-   const byId=Object.fromEntries(manifest.assets.map(asset=>[asset.id,asset]));
-   const missing=WALL_SPRITE_IDS.filter(id=>!byId[id] || !byId[id].file);
-   if(missing.length)throw new Error(`Sprites manquants dans le manifeste ${config.label} : ${missing.join(', ')}`);
-   const loaded=await Promise.all(WALL_SPRITE_IDS.map(async id=>{
-    const item=byId[id];
-    const url=`${config.base}/${String(item.file).replace(/^\//,'')}`;
-    const texture=await Assets.load(url);
-    if(!texture || !texture.width || !texture.height)throw new Error(`Texture invalide pour ${id} : ${url}`);
-    return [id,texture];
-   }));
-   return Object.fromEntries(loaded);
-  })();
-  wallTextureCache.set(cacheKey,loading);
-  try{return await loading;}
-  catch(error){wallTextureCache.delete(cacheKey);throw error;}
+ const config=version==='v3'?wallLibraryCatalog.base:wallLibraryCatalog[biomeKey];
+ if(!config)throw new Error(`Aucune bibliothèque de remparts configurée pour ${version} / ${biomeKey}`);
+ const cacheKey=`${version}:${version==='v3'?'base':biomeKey}`;
+ if(wallTextureCache.has(cacheKey)) return wallTextureCache.get(cacheKey);
+ const loading=(async()=>{
+  const response=await fetch(config.manifest,{cache:'no-store'});
+  if(!response.ok)throw new Error(`Manifeste ${config.label} introuvable (${response.status}) : ${config.manifest}`);
+  const manifest=await response.json();
+  if(!Array.isArray(manifest.assets))throw new Error(`Manifeste ${config.label} invalide : tableau assets absent`);
+  if(version==='v3' && !String(manifest.version||'').startsWith('3.')){
+   throw new Error(`Le chemin V3 renvoie le manifeste ${manifest.version||'sans version'} au lieu d'un manifeste 3.x : ${config.manifest}`);
+  }
+  const byId=Object.fromEntries(manifest.assets.map(asset=>[asset.id,asset]));
+  const missing=WALL_SPRITE_IDS.filter(id=>!byId[id] || !byId[id].file);
+  if(missing.length)throw new Error(`Sprites manquants dans le manifeste ${config.label} : ${missing.join(', ')}`);
+  if(version==='v3' && manifest.assets.length!==WALL_SPRITE_IDS.length){
+   throw new Error(`Manifeste V3 incomplet : ${manifest.assets.length} entrées au lieu de ${WALL_SPRITE_IDS.length}`);
+  }
+  const assetRevision=encodeURIComponent(manifest.version||'unversioned');
+  const loaded=await Promise.all(WALL_SPRITE_IDS.map(async id=>{
+   const item=byId[id];
+   const relativeFile=String(item.file).replace(/^\//,'');
+   const url=`${config.base}/${relativeFile}?assetVersion=${assetRevision}`;
+   const texture=await Assets.load(url);
+   if(!texture || !texture.width || !texture.height)throw new Error(`Texture invalide pour ${id} : ${url}`);
+   return [id,texture];
+  }));
+  wallLibraryInfo.set(cacheKey,{
+   version:String(manifest.version||'inconnue'),
+   count:loaded.length,
+   base:config.base,
+   manifest:config.manifest,
+   files:WALL_SPRITE_IDS.map(id=>byId[id].file)
+  });
+  return Object.fromEntries(loaded);
+ })();
+ wallTextureCache.set(cacheKey,loading);
+ try{return await loading;}
+ catch(error){wallTextureCache.delete(cacheKey);wallLibraryInfo.delete(cacheKey);throw error;}
 }
 
 function updateBiomePanel(biomeKey){
@@ -690,7 +719,8 @@ async function start(){
  makeRoomBoundary();region.wallSeed=20261213;makeWallGeometry();
  await loadVariant(randomBiomeVariant());
  drawBoundary();drawWalls();updateTransform();
- $('engineStatus').textContent=`PixiJS 8.17.1 · pièce Colostle · remparts V2.1 continus · fonds des six biomes V9 tirés au hasard`;
+ activeWallLibraryInfo=wallLibraryInfo.get(`${activeWallVersion}:${activeWallVersion==='v3'?'base':activeWallBiome}`)||null;
+ $('engineStatus').textContent=`PixiJS 8.17.1 · pièce Colostle · ${wallLibraryStatusText()} · fonds V9`;
 
 }
 start().catch(err=>{$('engineStatus').textContent='Erreur de chargement : '+err.message;console.error(err)});
@@ -709,23 +739,24 @@ $('variant').onchange=e=>loadVariant(e.target.value).catch(console.error);
 $('wallVersion').onchange=async e=>{
  const requested=e.target.value, previous=activeWallVersion;
  $('engineStatus').textContent=`Chargement de la bibliothèque ${requested.toUpperCase()}…`;
- if(requested===previous){return;}
+ if(requested===previous)return;
  try{
   const textures=await loadWallLibrary(activeWallBiome,requested);
   activeWallTextures=textures;
   activeWallVersion=requested;
+  activeWallLibraryInfo=wallLibraryInfo.get(`${requested}:${requested==='v3'?'base':activeWallBiome}`)||null;
+  // Le même moteur d'assemblage est redessiné immédiatement avec les textures nouvellement chargées.
   drawWalls();
-  $('engineStatus').textContent=`Bibliothèque ${requested.toUpperCase()} chargée · 40 sprites vérifiés · assemblage V2.1 conservé`;
+  $('engineStatus').textContent=`Bibliothèque activée · ${wallLibraryStatusText()} · assemblage V2.1 conservé`;
  }catch(err){
-  // Ne pas réinitialiser le select : l'utilisateur doit pouvoir voir et diagnostiquer V3.
-  // Le rendu reste sur la dernière bibliothèque effectivement chargée.
   activeWallVersion=previous;
-  $('engineStatus').textContent=`V3 sélectionnée mais non chargée : ${err.message} · rendu ${previous.toUpperCase()} conservé`;
+  $('wallVersion').value=previous;
+  $('engineStatus').textContent=`Échec du chargement V3 : ${err.message} · rendu ${previous.toUpperCase()} conservé`;
   console.error('Échec du changement de bibliothèque de remparts',err);
  }
 };
 document.querySelectorAll('[data-layer]').forEach(input=>input.addEventListener('change',()=>{layerState[input.dataset.layer]=input.checked;updateLayerVisibility()}));
-$('export').onclick=()=>{const blob=new Blob([JSON.stringify({...region,room:{enabled:roomMode,shape:region.roomShape||$('roomShape').value,size:region.roomSize||$('roomSize').value,dimensions:region.size,biomeFamily:currentBiomeFamily},wallLibrary:{version:activeWallVersion==='v3'?'3.0.0-test':'2.1.0',spriteCount:40,biome:activeWallBiome,library:activeWallVersion,manifest:activeWallVersion==='v3'?wallLibraryCatalog.base.manifest:wallLibraryCatalog[activeWallBiome].manifest}},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`atlas-${activeWallBiome}-pixi-prototype.json`;a.click();URL.revokeObjectURL(url)};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify({...region,room:{enabled:roomMode,shape:region.roomShape||$('roomShape').value,size:region.roomSize||$('roomSize').value,dimensions:region.size,biomeFamily:currentBiomeFamily},wallLibrary:{version:activeWallLibraryInfo?.version||(activeWallVersion==='v3'?'V3 non confirmé':'2.1.0'),spriteCount:activeWallLibraryInfo?.count||0,biome:activeWallBiome,library:activeWallVersion,assetBase:activeWallLibraryInfo?.base||null,manifest:activeWallLibraryInfo?.manifest||(activeWallVersion==='v3'?wallLibraryCatalog.base.manifest:wallLibraryCatalog[activeWallBiome].manifest)}},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`atlas-${activeWallBiome}-pixi-prototype.json`;a.click();URL.revokeObjectURL(url)};
 stage.addEventListener('pointerdown',e=>{if(e.target!==app.canvas)return;dragging=true;dragStart={x:e.clientX,y:e.clientY,px:panX,py:panY};stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(!dragging||!dragStart)return;panX=dragStart.px+e.clientX-dragStart.x;panY=dragStart.py+e.clientY-dragStart.y;updateTransform()});
 stage.addEventListener('pointerup',()=>{dragging=false;dragStart=null});stage.addEventListener('pointercancel',()=>{dragging=false;dragStart=null});
