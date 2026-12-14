@@ -593,6 +593,9 @@ const WALL_SPRITE_IDS=[
 ];
 // Une seule géométrie modulaire, six déclinaisons graphiques compatibles.
 const wallLibraryCatalog={
+ // V3 est une bibliothèque commune aux six biomes : les PNG et le manifeste
+ // sont attendus dans assets/remparts-v3/base/.
+ base:{base:'./assets/remparts-v3/base',manifest:'./assets/remparts-v3/base/manifest.json',label:'commune V3'},
  forest:{base:'./assets/remparts-v2/foret',manifest:'./assets/remparts-v2/foret/manifest.json',label:'forestière'},
  glacier:{base:'./assets/remparts-v2/glaciaire',manifest:'./assets/remparts-v2/glaciaire/manifest.json',label:'glaciaire'},
  desert:{base:'./assets/remparts-v2/desert',manifest:'./assets/remparts-v2/desert/manifest.json',label:'désertique'},
