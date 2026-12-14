@@ -1,0 +1,19 @@
+{
+  "project": "Les Chroniques de l’Infini — Atlas V11",
+  "pack": "Remparts colossaux V4 — Forêt",
+  "architecture": "Regions are independent square or rectangular rooms with variable dimensions and individual biome backgrounds.",
+  "asset_role": "Forest wall appearance prototype; room geometry is assembled by the PixiJS test page.",
+  "assets": [
+    "wall-corner-90-preview.png",
+    "wall-end-pillar.png",
+    "wall-gate-opening-preview.png",
+    "wall-straight-long-vertical.png",
+    "wall-straight-long.png",
+    "wall-straight-medium-vertical.png",
+    "wall-straight-medium.png",
+    "wall-straight-short-vertical.png",
+    "wall-straight-short.png"
+  ],
+  "test_page": "atlas-pixijs-prototype/atlas-v11-regions-forest-test.html",
+  "status": "prototype for visual integration; not yet validated in the user's live app"
+}
