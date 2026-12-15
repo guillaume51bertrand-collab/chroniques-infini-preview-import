@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0",
+  "library": "Atlas V11 corridor modules",
+  "version": "V1 prototype",
+  "coordinate_system": "top-down orthographic; N/E/S/W connectors",
+  "corridor_width_rule": "corridor outer width must be slightly narrower than the host region wall thickness; use the measured port width from the wall opening as the snap target, never scale the corridor independently to force a fit.",
+  "sprites": [
+    {
+      "id": "C01",
+      "file": "C01-straight-horizontal.png",
+      "path": "atlas-structures/corridors/forest/v1/C01-straight-horizontal.png",
+      "kind": "straight",
+      "connectors": [
+        "W",
+        "E"
+      ],
+      "width_px": 483,
+      "height_px": 189,
+      "notes": "Prototype asset extracted from generated concept sheet; inspect alpha edges and snap alignment in PixiJS before production approval."
+    },
+    {
+      "id": "C02",
+      "file": "C02-straight-vertical.png",
+      "path": "atlas-structures/corridors/forest/v1/C02-straight-vertical.png",
+      "kind": "straight",
+      "connectors": [
+        "N",
+        "S"
+      ],
+      "width_px": 183,
+      "height_px": 331,
+      "notes": "Prototype asset extracted from generated concept sheet; inspect alpha edges and snap alignment in PixiJS before production approval."
+    },
+    {
+      "id": "C03",
+      "file": "C03-elbow-east-south.png",
+      "path": "atlas-structures/corridors/forest/v1/C03-elbow-east-south.png",
+      "kind": "elbow",
+      "connectors": [
+        "E",
+        "S"
+      ],
+      "width_px": 304,
+      "height_px": 303,
+      "notes": "Prototype asset extracted from generated concept sheet; inspect alpha edges and snap alignment in PixiJS before production approval."
+    },
+    {
+      "id": "C04",
+      "file": "C04-elbow-west-south.png",
+      "path": "atlas-structures/corridors/forest/v1/C04-elbow-west-south.png",
+      "kind": "elbow",
+      "connectors": [
+        "W",
+        "S"
+      ],
+      "width_px": 305,
+      "height_px": 309,
+      "notes": "Prototype asset extracted from generated concept sheet; inspect alpha edges and snap alignment in PixiJS before production approval."
+    },
+    {
+      "id": "C05",
+      "file": "C05-tee-north.png",
+      "path": "atlas-structures/corridors/forest/v1/C05-tee-north.png",
+      "kind": "tee",
+      "connectors": [
+        "N",
+        "E",
+        "W"
+      ],
+      "width_px": 352,
+      "height_px": 288,
+      "notes": "Prototype asset extracted from generated concept sheet; inspect alpha edges and snap alignment in PixiJS before production approval."
+    },
+    {
+      "id": "C06",
+      "file": "C06-tee-south.png",
+      "path": "atlas-structures/corridors/forest/v1/C06-tee-south.png",
+      "kind": "tee",
+      "connectors": [
+        "S",
+        "E",
+        "W"
+      ],
+      "width_px": 373,
+      "height_px": 259,
+      "notes": "Prototype asset extracted from generated concept sheet; inspect alpha edges and snap alignment in PixiJS before production approval."
+    },
+    {
+      "id": "C07",
+      "file": "C07-tee-west.png",
+      "path": "atlas-structures/corridors/forest/v1/C07-tee-west.png",
+      "kind": "tee",
+      "connectors": [
+        "N",
+        "S",
+        "W"
+      ],
+      "width_px": 252,
+      "height_px": 303,
+      "notes": "Prototype asset extracted from generated concept sheet; inspect alpha edges and snap alignment in PixiJS before production approval."
+    },
+    {
+      "id": "C08",
+      "file": "C08-tee-east.png",
+      "path": "atlas-structures/corridors/forest/v1/C08-tee-east.png",
+      "kind": "tee",
+      "connectors": [
+        "N",
+        "S",
+        "E"
+      ],
+      "width_px": 270,
+      "height_px": 303,
+      "notes": "Prototype asset extracted from generated concept sheet; inspect alpha edges and snap alignment in PixiJS before production approval."
+    },
+    {
+      "id": "C09",
+      "file": "C09-crossroad.png",
+      "path": "atlas-structures/corridors/forest/v1/C09-crossroad.png",
+      "kind": "cross",
+      "connectors": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ],
+      "width_px": 338,
+      "height_px": 334,
+      "notes": "Prototype asset extracted from generated concept sheet; inspect alpha edges and snap alignment in PixiJS before production approval."
+    },
+    {
+      "id": "C10",
+      "file": "C10-node.png",
+      "path": "atlas-structures/corridors/forest/v1/C10-node.png",
+      "kind": "node",
+      "connectors": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ],
+      "width_px": 345,
+      "height_px": 333,
+      "notes": "Prototype asset extracted from generated concept sheet; inspect alpha edges and snap alignment in PixiJS before production approval."
+    }
+  ]
+}
