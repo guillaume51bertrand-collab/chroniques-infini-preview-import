@@ -1,0 +1,36 @@
+{
+  "schema": "atlas-v11-geometry-modules-v2",
+  "status": "prototype_geometry_only",
+  "units": "pixels_at_reference_scale",
+  "normalization": {
+    "wallThicknessW": 32,
+    "thresholdDepth": "W",
+    "passageWidth": "W * passageWidthFactor",
+    "defaultPassageWidthFactor": 1,
+    "connectorDirections": ["north", "east", "south", "west"],
+    "anchor": "center_of_wall_opening",
+    "overlayRule": "closed_wall_is_drawn_first_then_connector_overlay_covers_the_wall_and_threshold_is_drawn_over_it",
+    "regionOwnership": "regions_remain_independent_rectangles_or_squares"
+  },
+  "modules": [
+    {"id":"C01","type":"straight","connectors":["west","east"]},
+    {"id":"C02","type":"straight","connectors":["north","south"]},
+    {"id":"C03","type":"elbow","connectors":["north","east"]},
+    {"id":"C04","type":"elbow","connectors":["east","south"]},
+    {"id":"C05","type":"elbow","connectors":["south","west"]},
+    {"id":"C06","type":"elbow","connectors":["west","north"]},
+    {"id":"C07","type":"tee","connectors":["north","east","west"]},
+    {"id":"C08","type":"tee","connectors":["north","east","south"]},
+    {"id":"C09","type":"cross","connectors":["north","east","south","west"]},
+    {"id":"C10","type":"terminal","connectors":["east"]}
+  ],
+  "rules": [
+    "Do not create a connection unless a corresponding region opening is planned.",
+    "Select a module only when its connector set matches the intended network topology.",
+    "Keep all regions autonomous and square or rectangular.",
+    "Keep the wall closed as the base layer; the connector overlay defines the traversable passage.",
+    "The threshold depth is exactly W; its visual thickness equals the wall thickness.",
+    "The corridor passage width is normalized by one shared factor across modules.",
+    "Apply the same geometry to all future biome texture skins; never resize the final PNG independently."
+  ]
+}
