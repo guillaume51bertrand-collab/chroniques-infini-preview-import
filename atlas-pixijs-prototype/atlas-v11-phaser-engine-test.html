@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Les Chroniques de l’Infini — Atlas V11 · Test Phaser 4</title>
+<style>
+:root{color-scheme:dark;--bg:#111a12;--panel:#202d1d;--line:#526345;--txt:#eee8d5;--muted:#c4c9ad;--accent:#b4c979}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font:14px system-ui,Arial,sans-serif}
+header{padding:10px 15px;background:#24311f;border-bottom:1px solid var(--line)}h1{font:700 19px Georgia;margin:0 0 3px}header p{margin:0;color:var(--muted);font-size:12px}
+#controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 12px;background:#1b281a;border-bottom:1px solid var(--line)}button,select{background:#34452a;border:1px solid #71844e;border-radius:6px;color:#fff4d8;padding:7px 9px;font:inherit}button{cursor:pointer}label{display:flex;align-items:center;gap:6px;color:var(--muted)}input[type=range]{width:105px;accent-color:var(--accent)}#status{margin-left:auto;color:#c5d69c;font-size:12px}
+#stageWrap{position:relative;width:100%;height:calc(100dvh - 122px);min-height:320px;overflow:hidden;background:#121a11}#game{width:100%;height:100%;touch-action:none}#game canvas{display:block;width:100%;height:100%}#help{position:absolute;left:10px;bottom:9px;padding:6px 9px;background:#10170edb;border:1px solid #536345;border-radius:6px;color:#d7d2bd;font-size:11px;pointer-events:none}
+#error{display:none;position:absolute;inset:12px 12px auto;padding:12px;background:#4b211c;border:1px solid #b75a4d;border-radius:8px;color:#ffe4dc;z-index:5;white-space:pre-wrap}
+@media(max-width:650px){header{padding:8px 10px}h1{font-size:16px}header p{font-size:11px}#controls{gap:6px;padding:7px}button,select{font-size:12px;padding:6px 8px}#status{width:100%;margin-left:0}#stageWrap{height:calc(100dvh - 184px)}}
+</style>
+</head>
+<body>
+<header><h1>Les Chroniques de l’Infini — Atlas V11</h1><p>Banc d’essai indépendant · Phaser 4.3.0 · géométrie orthographique · aucune modification de l’application principale</p></header>
+<div id="controls">
+<label>Configuration <select id="layout"><option value="h">2 régions — horizontal</option><option value="v">2 régions — vertical</option><option value="t">3 régions — jonction T</option><option value="x">4 régions — croisement X</option></select></label>
+<label>Régions <select id="size"><option value="small">Petites</option><option value="medium" selected>Moyennes</option><option value="large">Grandes</option></select></label>
+<label>Épaisseur W <input id="wall" type="range" min="20" max="48" step="2" value="32"><output id="wallOut">32 px</output></label>
+<label>Passage <input id="passage" type="range" min="0.75" max="1.5" step="0.05" value="1"><output id="passageOut">1,00 W</output></label>
+<button id="grid">Grille : non</button><label>Zoom <input id="zoom" type="range" min="50" max="150" value="100"><output id="zoomOut">100%</output></label><button id="reset">Recentrer</button><span id="status">Chargement du moteur…</span>
+</div>
+<div id="stageWrap"><div id="game"></div><div id="error"></div><div id="help">Glisser pour déplacer · Molette pour zoomer · Les régions restent autonomes · les raccords recouvrent les remparts fermés.</div></div>
+<script>
+(() => {
+ const status=document.getElementById('status'),errorBox=document.getElementById('error');
+ const showError=(message)=>{status.textContent='Échec du démarrage';errorBox.style.display='block';errorBox.textContent='Le moteur n’a pas pu démarrer.\n\n'+message+'\n\nVérifie la connexion au CDN ou recharge la page. Aucun blocage silencieux.';};
+ const urls=['https://cdn.jsdelivr.net/npm/phaser@4.3.0/dist/phaser.min.js','https://unpkg.com/phaser@4.3.0/dist/phaser.min.js'];
+ function loadScript(i){if(i>=urls.length){showError('Impossible de télécharger Phaser 4.3.0 depuis les deux CDN.');return;}const s=document.createElement('script');s.src=urls[i];s.onload=()=>{if(!window.Phaser){loadScript(i+1);return;}start();};s.onerror=()=>loadScript(i+1);document.head.appendChild(s);}
+ function start(){
+  try {
+   const PhaserRef=window.Phaser;
+   let game=null,sceneRef=null,panX=0,panY=0,zoom=1,drag=null,showGrid=false;
+   const $=id=>document.getElementById(id);
+   class AtlasScene extends PhaserRef.Scene{
+    constructor(){super('AtlasTest');}
+    create(){sceneRef=this;this.g=this.add.graphics();this.drawAtlas();this.scale.on('resize',()=>this.drawAtlas());status.textContent='Phaser 4.3.0 prêt · rendu initialisé';}
+    dims(){const s=$('size').value;return s==='small'?{w:210,h:190}:s==='large'?{w:310,h:270}:{w:260,h:225};}
+    rect(x,y,w,h,fill,stroke=0x555943,lw=2){this.g.fillStyle(fill,1);this.g.fillRect(x,y,w,h);if(stroke!==null){this.g.lineStyle(lw,stroke,1);this.g.strokeRect(x,y,w,h);}}
+    line(x1,y1,x2,y2,color=0x555943,lw=1){this.g.lineStyle(lw,color,1);this.g.lineBetween(x1,y1,x2,y2);}
+    room(r,id,W){this.rect(r.x,r.y,r.w,r.h,0x29392a,0x71805b,1);for(let yy=r.y+18;yy<r.y+r.h-12;yy+=34)for(let xx=r.x+18;xx<r.x+r.w-12;xx+=34){this.g.fillStyle(0x91a078,.22);this.g.fillCircle(xx,yy,1.3);}this.wall(r,W);this.add.text(r.x+r.w/2,r.y-13,`RÉGION ${id} · FORÊT`,{fontFamily:'Georgia',fontSize:'13px',color:'#e9dfbd',fontStyle:'bold'}).setOrigin(.5,1);}
+    wall(r,W){const c=0x9a936f,e=0x555943,h=0xc8bd8b;this.rect(r.x,r.y-W/2,r.w,W,c,e,2);this.rect(r.x,r.y+r.h-W/2,r.w,W,c,e,2);this.rect(r.x-W/2,r.y,W,r.h,c,e,2);this.rect(r.x+r.w-W/2,r.y,W,r.h,c,e,2);for(let x=r.x+W;x<r.x+r.w-W/2;x+=W*1.35){this.line(x,r.y-W/2+2,x,r.y+W/2-2,e,1);this.line(x,r.y+r.h-W/2+2,x,r.y+r.h+W/2-2,e,1);}for(let y=r.y+W;y<r.y+r.h-W/2;y+=W*1.35){this.line(r.x-W/2+2,y,r.x+W/2-2,y,e,1);this.line(r.x+r.w-W/2+2,y,r.x+r.w+W/2-2,y,e,1);}for(const [x,y] of [[r.x-W/2,r.y-W/2],[r.x+r.w-W/2,r.y-W/2],[r.x-W/2,r.y+r.h-W/2],[r.x+r.w-W/2,r.y+r.h-W/2]])this.rect(x,y,W,W,h,e,2);}
+    hLink(x1,x2,y,W,pw){const d=W;this.rect(x1,y-pw/2,x2-x1,pw,0x77775c,0x555943,2);this.rect(x1,y-pw/2,d,pw,0xcabf91,0x5b5943,2);this.rect(x2-d,y-pw/2,d,pw,0xcabf91,0x5b5943,2);this.line(x1+d,y-pw/2+4,x2-d,y-pw/2+4,0xb8ad7b,2);this.line(x1+d,y+pw/2-4,x2-d,y+pw/2-4,0xb8ad7b,2);}
+    vLink(x,y1,y2,W,pw){const d=W;this.rect(x-pw/2,y1,pw,y2-y1,0x77775c,0x555943,2);this.rect(x-pw/2,y1,pw,d,0xcabf91,0x5b5943,2);this.rect(x-pw/2,y2-d,pw,d,0xcabf91,0x5b5943,2);this.line(x-pw/2+4,y1+d,x-pw/2+4,y2-d,0xb8ad7b,2);this.line(x+pw/2-4,y1+d,x+pw/2-4,y2-d,0xb8ad7b,2);}
+    drawAtlas(){if(!this.g)return;this.g.clear();this.children.list.filter(o=>o.type==='Text').forEach(o=>o.destroy());const d=this.dims(),W=Number($('wall').value),pw=W*Number($('passage').value),gap=190,m=100;let bounds={w:0,h:0};
+     const R=(x,y,id)=>{const r={x,y,w:d.w,h:d.h};this.room(r,id,W);return r;};
+     const mode=$('layout').value;
+     if(mode==='h'){const a=R(m,m,'A'),b=R(m+d.w+gap,m,'B');this.hLink(a.x+a.w-W/2,b.x+W/2,a.y+a.h/2,W,pw);bounds={w:2*m+2*d.w+gap,h:2*m+d.h+W};}
+     if(mode==='v'){const a=R(m,m,'A'),b=R(m,m+d.h+gap,'B');this.vLink(a.x+a.w/2,a.y+a.h-W/2,b.y+W/2,W,pw);bounds={w:2*m+d.w+W,h:2*m+2*d.h+gap};}
+     if(mode==='t'){const top=R(m+d.w/2,m,'A'),left=R(m,m+d.h+gap,'B'),right=R(m+d.w+gap,m+d.h+gap,'C');const cx=m+d.w+gap/2,cy=m+d.h+gap/2;this.vLink(top.x+top.w/2,top.y+top.h-W/2,cy,W,pw);this.hLink(left.x+left.w-W/2,right.x+W/2,cy,W,pw);bounds={w:2*m+2*d.w+gap,h:2*m+2*d.h+gap};}
+     if(mode==='x'){const top=R(m+d.w+gap/2,m,'A'),left=R(m,m+d.h+gap,'B'),right=R(m+2*d.w+gap,m+d.h+gap,'C'),bottom=R(m+d.w+gap/2,m+2*d.h+2*gap,'D');const cx=top.x+top.w/2,cy=left.y+left.h/2;this.vLink(cx,top.y+top.h-W/2,bottom.y+W/2,W,pw);this.hLink(left.x+left.w-W/2,right.x+W/2,cy,W,pw);bounds={w:2*m+3*d.w+2*gap,h:2*m+3*d.h+2*gap};}
+     if(showGrid){this.g.lineStyle(1,0xffffff,.12);for(let x=0;x<bounds.w;x+=W)this.g.lineBetween(x,0,x,bounds.h);for(let y=0;y<bounds.h;y+=W)this.g.lineBetween(0,y,bounds.w,y);}
+     const sx=(this.scale.width-40)/bounds.w,sy=(this.scale.height-40)/bounds.h,fit=Math.min(sx,sy,1.25)*zoom;this.cameras.main.setZoom(fit);this.cameras.main.centerOn(bounds.w/2-panX/fit,bounds.h/2-panY/fit);
+     status.textContent=`Phaser 4.3.0 prêt · W=${W}px · passage=${pw.toFixed(1)}px · ${mode.toUpperCase()} · rendu actif`;
+    }
+   }
+   game=new PhaserRef.Game({type:PhaserRef.AUTO,parent:'game',backgroundColor:'#111a12',transparent:false,scale:{mode:PhaserRef.Scale.RESIZE,width:'100%',height:'100%'},render:{antialias:true,pixelArt:false},scene:[AtlasScene]});
+   $('layout').onchange=()=>sceneRef&&sceneRef.drawAtlas();$('size').onchange=()=>sceneRef&&sceneRef.drawAtlas();
+   for(const [id,out,fmt] of [['wall','wallOut',v=>`${v} px`],['passage','passageOut',v=>`${Number(v).toFixed(2).replace('.',',')} W`]])$(id).oninput=e=>{$(out).value=fmt(e.target.value);sceneRef&&sceneRef.drawAtlas();};
+   $('grid').onclick=()=>{showGrid=!showGrid;$('grid').textContent='Grille : '+(showGrid?'oui':'non');sceneRef&&sceneRef.drawAtlas();};
+   $('zoom').oninput=e=>{zoom=Number(e.target.value)/100;$('zoomOut').value=e.target.value+'%';sceneRef&&sceneRef.drawAtlas();};
+   $('reset').onclick=()=>{zoom=1;panX=panY=0;$('zoom').value=100;$('zoomOut').value='100%';sceneRef&&sceneRef.drawAtlas();};
+   const host=$('game');host.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,px:panX,py:panY};host.setPointerCapture(e.pointerId);});host.addEventListener('pointermove',e=>{if(!drag)return;panX=drag.px+e.clientX-drag.x;panY=drag.py+e.clientY-drag.y;sceneRef&&sceneRef.drawAtlas();});host.addEventListener('pointerup',()=>drag=null);host.addEventListener('pointercancel',()=>drag=null);host.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.5,Math.min(1.5,zoom*(e.deltaY<0?1.08:.92)));$('zoom').value=Math.round(zoom*100);$('zoomOut').value=$('zoom').value+'%';sceneRef&&sceneRef.drawAtlas();},{passive:false});
+   window.addEventListener('error',e=>showError(e.message||'Erreur JavaScript inconnue.'));
+   window.addEventListener('unhandledrejection',e=>showError(String(e.reason||'Erreur asynchrone inconnue.')));
+  }catch(err){showError(err&&err.stack?err.stack:String(err));}
+ }
+ loadScript(0);
+})();
+</script>
+</body></html>
