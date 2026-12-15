@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas V11 — Phaser 4.3 · Contrôle graphique V2</title>
+<style>
+:root{color-scheme:dark;--bg:#111a12;--panel:#1d2b1d;--line:#536846;--txt:#e8e2c8;--muted:#b9c3a9}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font:14px system-ui}
+header{padding:9px 14px;background:#1d2b1d;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font: bold 18px Georgia;margin:0}header small{color:var(--muted)}
+#toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#172318;border-bottom:1px solid var(--line)}
+label{display:flex;align-items:center;gap:6px;color:var(--muted)}select,button{background:#30412d;color:var(--txt);border:1px solid #71835a;border-radius:6px;padding:6px 9px}
+input{accent-color:#bdd18c}output{min-width:36px;color:#e3e7c9}
+#status{margin-left:auto;color:#c5d69c;font-size:12px}
+#stage{position:absolute;inset:105px 0 0 0;background:#111a12}
+#diagnostics{position:absolute;z-index:5;left:12px;right:12px;top:112px;max-height:42vh;overflow:auto;background:#20291feF;border:1px solid #657b50;border-radius:8px;padding:10px;display:none}
+#diagnostics h2{font: bold 15px Georgia;margin:0 0 8px}
+.assetgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.asset{border:1px solid #536846;border-radius:6px;padding:6px;min-width:0}
+.asset img{width:100%;height:86px;object-fit:contain;background:#0d140e}
+.asset b{display:block;font-size:12px;margin:4px 0}
+.asset small{display:block;color:#b9c3a9;overflow-wrap:anywhere;font-size:10px}
+.ok{color:#bce08e}.bad{color:#ff9e91}
+#help{position:absolute;left:10px;bottom:9px;padding:6px 9px;background:#10170edb;border:1px solid #536345;border-radius:6px;color:#d7d2bd;font-size:11px;pointer-events:none}
+@media(max-width:700px){#stage{inset:150px 0 0 0}#status{width:100%;margin-left:0}#diagnostics{top:155px}}
+</style>
+</head>
+<body>
+<header><h1>Les Chroniques de l’Infini — Atlas V11</h1><small>Phaser 4.3 · Diagnostic réel des PNG + rendu d'assemblage</small></header>
+<div id="toolbar">
+<label>Configuration <select id="layout"><option value="horizontal">2 régions — horizontal</option><option value="vertical">2 régions — vertical</option><option value="tee">3 régions — T</option><option value="cross">4 régions — X</option></select></label>
+<label>Dimensions <select id="size"><option value="small">Compact</option><option value="medium" selected>Standard</option><option value="large">Grande</option></select></label>
+<label>Zoom <input id="zoom" type="range" min="35" max="140" value="70"><output id="zoomOut">70%</output></label>
+<button id="grid">Grille : non</button><button id="assetsBtn">Vérifier les ressources</button><button id="reset">Recentrer</button>
+<span id="status">Vérification des fichiers…</span>
+</div>
+<div id="stage"></div>
+<section id="diagnostics"><h2>Vérification réelle des ressources — image chargée et dimensions naturelles</h2><div id="assetgrid" class="assetgrid"></div></section>
+<div id="help">Glisser pour déplacer · Molette pour zoomer · Les images ne sont affichées comme validées qu'après chargement effectif.</div>
+<script type="module">
+const $=id=>document.getElementById(id);
+const status=$('status'),diag=$('diagnostics'),assetgrid=$('assetgrid');
+const assetDefs=[
+ ['Fond forêt 01','../atlas-biomes/biome-forest/forest-01.webp','biome'],
+ ['Fond forêt 02','../atlas-biomes/biome-forest/forest-02.webp','biome'],
+ ['Rempart horizontal V4','../atlas-structures/walls/forest/v4/wall-straight-long.png','wall'],
+ ['Rempart vertical V4','../atlas-structures/walls/forest/v4/wall-straight-long-vertical.png','wall'],
+ ['Pilier V4','../atlas-structures/walls/forest/v4/wall-end-pillar.png','wall'],
+ ['Couloir C01 horizontal','../atlas-structures/corridors/forest/v1/C01-straight-horizontal.png','corridor'],
+ ['Couloir C02 vertical','../atlas-structures/corridors/forest/v1/C02-straight-vertical.png','corridor']
+];
+const assets={};
+function showAssetResults(){
+ assetgrid.innerHTML='';
+ for(const a of assetDefs){
+  const item=document.createElement('div');item.className='asset';
+  const img=document.createElement('img');img.alt=a[0];
+  const b=document.createElement('b');b.textContent=a[0];
+  const sm=document.createElement('small');sm.textContent=a[1];
+  const state=document.createElement('small');state.className=assets[a[0]]?'ok':'bad';
+  state.textContent=assets[a[0]]?`CHARGÉ · ${assets[a[0]].naturalWidth} × ${assets[a[0]].naturalHeight}`:'ÉCHEC DE CHARGEMENT';
+  if(assets[a[0]])img.src=assets[a[0]].src;else img.alt='Image indisponible';
+  item.append(img,b,state,sm);assetgrid.append(item);
+ }
+}
+async function inspectAssets(){
+ status.textContent='Contrôle individuel des 7 ressources…';status.style.color='#c5d69c';
+ const results=await Promise.all(assetDefs.map(([name,url])=>new Promise(resolve=>{
+  const im=new Image();im.onload=()=>{assets[name]=im;resolve({name,ok:true})};
+  im.onerror=()=>{delete assets[name];resolve({name,ok:false})};im.src=url+'?v='+Date.now();
+ })));
+ showAssetResults();
+ const failed=results.filter(x=>!x.ok);
+ status.textContent=failed.length?`${7-failed.length}/7 images chargées · ${failed.length} chemin(s) à corriger`:'7/7 images vérifiées · lancement Phaser…';
+ status.style.color=failed.length?'#ff9e91':'#bce08e';
+ return failed;
+}
+let Phaser,game,sceneRef,gridOn=false,zoom=.7,drag=null;
+try{
+ const mod=await import('https://cdn.jsdelivr.net/npm/phaser@4.3.0/dist/phaser.esm.js');
+ Phaser=mod.default||mod;
+}catch(e){
+ status.textContent='Phaser 4.3 impossible à charger';
+ status.style.color='#ff9e91';diag.style.display='block';
+ assetgrid.innerHTML='<p class="bad">Échec import Phaser : '+String(e.message)+'</p>';
+ throw e;
+}
+const layoutSel=$('layout'),sizeSel=$('size');
+class AtlasScene extends Phaser.Scene{
+ constructor(){super('Atlas');this.errors=[]}
+ preload(){
+  this.load.on('loaderror',file=>{this.errors.push({key:file.key,url:file.src||file.url||'URL inconnue'});});
+  for(const [name,url] of assetDefs){
+   const key=name.replace(/[^a-z0-9]/gi,'_');
+   this.load.image(key,url);
+  }
+  this.load.once('complete',()=>{
+   const missing=assetDefs.filter(([name])=>!this.textures.exists(name.replace(/[^a-z0-9]/gi,'_')));
+   if(this.errors.length||missing.length){
+    status.textContent=`Chargement Phaser incomplet : ${this.errors.length||missing.length} erreur(s)`;
+    status.style.color='#ff9e91';diag.style.display='block';
+   }else{
+    status.textContent='7/7 ressources chargées par Phaser 4.3';
+    status.style.color='#bce08e';
+   }
+  });
+ }
+ create(){
+  sceneRef=this;this.cameras.main.setBackgroundColor('#111a12');
+  this.world=this.add.container(0,0);this.gridG=this.add.graphics();
+  this.world.add(this.gridG);this.drawAssembly();
+  this.input.on('pointerdown',p=>{drag={x:p.x,y:p.y,sx:this.cameras.main.scrollX,sy:this.cameras.main.scrollY}});
+  this.input.on('pointerup',()=>drag=null);
+  this.input.on('pointermove',p=>{if(drag&&p.isDown){this.cameras.main.scrollX=drag.sx-(p.x-drag.x)/this.cameras.main.zoom;this.cameras.main.scrollY=drag.sy-(p.y-drag.y)/this.cameras.main.zoom}});
+  this.input.on('wheel',(p,objs,dx,dy)=>{zoom=Phaser.Math.Clamp(zoom*(dy>0?.92:1.08),.25,1.5);this.cameras.main.setZoom(zoom);$('zoom').value=Math.round(zoom*100);$('zoomOut').value=Math.round(zoom*100)+'%'});
+ }
+ tex(name){return name.replace(/[^a-z0-9]/gi,'_')}
+ addImg(name,x,y,w,h,originX=0,originY=0){
+  const key=this.tex(name);if(!this.textures.exists(key))return null;
+  const im=this.add.image(x,y,key).setOrigin(originX,originY).setDisplaySize(w,h);this.world.add(im);return im;
+ }
+ dims(){return sizeSel.value==='small'?{w:290,h:230}:sizeSel.value==='large'?{w:460,h:360}:{w:370,h:290}}
+ room(x,y,w,h,bg,label){
+  this.addImg(bg,x,y,w,h);
+  const t=34,p=32;
+  this.addImg('Rempart horizontal V4',x+w/2,y-t/2,w,t,.5,.5);
+  this.addImg('Rempart horizontal V4',x+w/2,y+h-t/2,w,t,.5,.5);
+  this.addImg('Rempart vertical V4',x-t/2,y+h/2,t,h,.5,.5);
+  this.addImg('Rempart vertical V4',x+w-t/2,y+h/2,t,h,.5,.5);
+  for(const [cx,cy] of [[x,y],[x+w,y],[x,y+h],[x+w,y+h]])this.addImg('Pilier V4',cx,cy,p,p,.5,.5);
+  const txt=this.add.text(x+w/2,y-9,label,{fontFamily:'Georgia',fontSize:'13px',fontStyle:'bold',color:'#f0e4bd',stroke:'#182016',strokeThickness:4}).setOrigin(.5,1);this.world.add(txt);
+ }
+ drawAssembly(){
+  if(!this.world)return;this.world.removeAll(true);this.world.add(this.gridG);this.gridG.clear();
+  const d=this.dims(),m=80,g=190,L=layoutSel.value;
+  let bounds;
+  if(L==='horizontal'){
+   this.room(m,m,d.w,d.h,'Fond forêt 01','RÉGION A · FORÊT');this.room(m+d.w+g,m,d.w,d.h,'Fond forêt 02','RÉGION B · FORÊT');
+   this.addImg('Couloir C01 horizontal',m+d.w+g/2,m+d.h/2,g+50,70,.5,.5);
+   bounds={w:2*m+2*d.w+g,h:2*m+d.h};
+  }else if(L==='vertical'){
+   this.room(m,m,d.w,d.h,'Fond forêt 01','RÉGION A · FORÊT');this.room(m,m+d.h+g,d.w,d.h,'Fond forêt 02','RÉGION B · FORÊT');
+   this.addImg('Couloir C02 vertical',m+d.w/2,m+d.h+g/2,70,g+50,.5,.5);
+   bounds={w:2*m+d.w,h:2*m+2*d.h+g};
+  }else if(L==='tee'){
+   this.room(m+d.w+g/2,m,d.w,d.h,'Fond forêt 01','RÉGION A · FORÊT');
+   this.room(m,m+d.h+g,d.w,d.h,'Fond forêt 02','RÉGION B · FORÊT');
+   this.room(m+2*d.w+g,m+d.h+g,d.w,d.h,'Fond forêt 01','RÉGION C · FORÊT');
+   this.addImg('Couloir C01 horizontal',m+d.w+g/2,m+d.h+g/2,2*d.w+g+50,70,.5,.5);
+   this.addImg('Couloir C02 vertical',m+d.w+g/2+d.w/2,m+d.h+g/2,d.w*.28+26,g+50,.5,.5);
+   bounds={w:2*m+3*d.w+g,h:2*m+2*d.h+g};
+  }else{
+   const cx=m+d.w+g/2,cy=m+d.h+g/2;
+   this.room(cx-d.w/2,m,d.w,d.h,'Fond forêt 01','RÉGION N · FORÊT');
+   this.room(m,cy-d.h/2,d.w,d.h,'Fond forêt 02','RÉGION O · FORÊT');
+   this.room(cx+d.w/2+g,m,d.w,d.h,'Fond forêt 01','RÉGION E · FORÊT');
+   this.room(cx-d.w/2,cy+d.h/2+g,d.w,d.h,'Fond forêt 02','RÉGION S · FORÊT');
+   this.addImg('Couloir C02 vertical',cx,m+d.h+g/2,70,2*d.h+g+50,.5,.5);
+   this.addImg('Couloir C01 horizontal',m+d.w+g/2,cy,2*d.w+g+50,70,.5,.5);
+   bounds={w:2*m+3*d.w+2*g,h:2*m+3*d.h+2*g};
+  }
+  if(gridOn){this.gridG.lineStyle(1,0xffffff,.13);for(let x=0;x<bounds.w;x+=32){this.gridG.beginPath();this.gridG.moveTo(x,0);this.gridG.lineTo(x,bounds.h);this.gridG.strokePath()}for(let y=0;y<bounds.h;y+=32){this.gridG.beginPath();this.gridG.moveTo(0,y);this.gridG.lineTo(bounds.w,y);this.gridG.strokePath()}}
+  this.bounds=bounds;this.center();
+ }
+ center(){if(this.bounds)this.cameras.main.centerOn(this.bounds.w/2,this.bounds.h/2)}
+}
+const stage=$('stage');
+game=new Phaser.Game({type:Phaser.AUTO,parent:stage,width:stage.clientWidth,height:stage.clientHeight,backgroundColor:'#111a12',antialias:true,scale:{mode:Phaser.Scale.RESIZE},scene:[AtlasScene],render:{antialias:true,pixelArt:false,roundPixels:false}});
+$('layout').addEventListener('change',()=>sceneRef?.drawAssembly());
+$('size').addEventListener('change',()=>sceneRef?.drawAssembly());
+$('grid').addEventListener('click',()=>{gridOn=!gridOn;$('grid').textContent='Grille : '+(gridOn?'oui':'non');sceneRef?.drawAssembly()});
+$('zoom').addEventListener('input',e=>{zoom=Number(e.target.value)/100;$('zoomOut').value=e.target.value+'%';if(sceneRef)sceneRef.cameras.main.setZoom(zoom)});
+$('reset').addEventListener('click',()=>{zoom=.7;$('zoom').value=70;$('zoomOut').value='70%';if(sceneRef){sceneRef.cameras.main.setZoom(zoom);sceneRef.center()}});
+$('assetsBtn').addEventListener('click',()=>{diag.style.display=diag.style.display==='block'?'none':'block'});
+await inspectAssets();
+</script>
+</body></html>
