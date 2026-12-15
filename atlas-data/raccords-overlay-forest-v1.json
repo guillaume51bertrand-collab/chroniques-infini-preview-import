@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "project": "Les Chroniques de l’Infini",
+  "atlas": "V11",
+  "system": "closed-walls-with-overlay-connectors",
+  "status": "prototype-validation",
+  "principles": {
+    "regions": "Autonomous square or rectangular regions, each with its own biome background.",
+    "walls": "Every region perimeter is generated as a continuous closed wall. No doorway is cut into the wall geometry.",
+    "connectors": "A connector sprite is layered above the closed wall and provides the visible doorway, threshold and corridor mouth.",
+    "navigation": "The covered wall interval must be disabled in collision/navigation data only after the connector is registered and validated.",
+    "corridors": "Corridors remain independent links; they never merge region terrain or region identities."
+  },
+  "normalization": {
+    "port_width_source": "single shared project constant, to be measured against the actual V4 wall PNG and C01/C02 corridor sprite alpha bounds",
+    "connector_outer_width": "shared constant across all connector types",
+    "wall_overlap_depth": "shared constant, adjustable only during prototype calibration",
+    "threshold_anchor": "center of the wall thickness",
+    "cardinal_ports": ["N", "E", "S", "W"]
+  },
+  "prototype": {
+    "test_page": "atlas-pixijs-prototype/atlas-v11-raccords-overlay-test.html",
+    "wall_assets": "atlas-structures/walls/forest/v4/",
+    "corridor_assets": "atlas-structures/corridors/forest/v1/",
+    "biome_assets": "atlas-biomes/biome-forest/",
+    "tested_layouts": ["two regions horizontally connected", "two regions vertically connected"],
+    "adjustable_parameters": ["port width ratio", "wall overlap depth", "opening offset"]
+  },
+  "archiviste_rules": [
+    "Never alter or cut the closed wall sprite geometry.",
+    "Place a connector only on a declared connection between two existing regions.",
+    "Match the connector threshold anchor to the wall centerline.",
+    "Disable collision only for the wall interval physically covered by the registered connector.",
+    "Verify that the corridor width and connector mouth use the same normalized port width.",
+    "Keep each region's biome, background, identity and exploration state independent."
+  ]
+}
