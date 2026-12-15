@@ -1,0 +1,43 @@
+{
+  "version": "4.0.0-test",
+  "biome": "forest",
+  "architecture": {
+    "regions": "Autonomous square or rectangular rooms with independent biome backgrounds and persistent identities.",
+    "walls": "V4 perimeter remains authoritative. Corridors are separate connecting structures and never replace or reshape region walls.",
+    "corridors": "Place a corridor only when every required port is matched to a registered wall opening or another corridor port."
+  },
+  "port_order": ["N", "E", "S", "W"],
+  "simple_links": {
+    "horizontal": {"asset": "C01", "ports": ["W", "E"], "regions": 2},
+    "vertical": {"asset": "C02", "ports": ["N", "S"], "regions": 2}
+  },
+  "three_region_junction": {
+    "asset": "C05",
+    "ports": ["N", "E", "W"],
+    "regions": 3,
+    "top_region_opening": "S",
+    "left_region_opening": "E",
+    "right_region_opening": "W"
+  },
+  "other_modules": {
+    "C03": {"ports": ["N", "E"], "requires_registered_connections": true},
+    "C04": {"ports": ["N", "W"], "requires_registered_connections": true},
+    "C06": {"ports": ["S", "E", "W"], "requires_registered_connections": true},
+    "C07": {"ports": ["N", "S", "W"], "requires_registered_connections": true},
+    "C08": {"ports": ["N", "S", "E"], "requires_registered_connections": true},
+    "C09": {"ports": ["N", "E", "S", "W"], "requires_registered_connections": true},
+    "C10": {"ports": ["N", "E", "S", "W"], "requires_registered_connections": true}
+  },
+  "rendering_rules": [
+    "Do not draw a rectangular underlay or dark backing panel beneath transparent corridor PNGs.",
+    "Keep corridor PNGs on an independent layer above the wall layer so their end caps can overlap the wall opening edges slightly.",
+    "Never widen a wall opening to fit a corridor. Fit the corridor's clear path to the existing opening geometry.",
+    "Do not mark a branch as connected unless a region or another corridor is registered at that port.",
+    "Keep region biome sprites separate and do not stretch one biome texture across multiple rooms."
+  ],
+  "asset_paths": {
+    "corridors": "../atlas-structures/corridors/forest/v1/",
+    "walls": "../atlas-structures/walls/forest/v4/",
+    "biomes": "../atlas-biomes/biome-forest/"
+  }
+}
