@@ -1,0 +1,109 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas V11 — Phaser 4.3 · Diagnostic chemins V3</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111a12;color:#eee8d5;font:14px system-ui}
+header{padding:9px 14px;background:#20301e;border-bottom:1px solid #536846}h1{font:700 18px Georgia;margin:0}header small{color:#c6c9b5}
+#bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#172318;border-bottom:1px solid #536846}
+button,select{background:#30412d;color:#eee8d5;border:1px solid #71835a;border-radius:6px;padding:7px 9px}label{display:flex;gap:6px;align-items:center}input{accent-color:#bdd18c}#status{margin-left:auto;font-size:12px;color:#c5d69c}
+#stage{position:absolute;inset:102px 0 0;background:#111a12}
+#diag{position:absolute;z-index:5;top:110px;left:10px;right:10px;max-height:47vh;overflow:auto;background:#20291fee;border:1px solid #657b50;border-radius:8px;padding:9px}
+#diag h2{font:700 15px Georgia;margin:0 0 8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px}
+.item{border:1px solid #536846;border-radius:6px;padding:6px;min-width:0}.item img{width:100%;height:82px;object-fit:contain;background:#0d140e}.item b,.item small{display:block;overflow-wrap:anywhere}.item b{font-size:12px;margin:3px 0}.item small{font-size:10px;color:#bec8ad}.ok{color:#bce08e!important}.bad{color:#ff9e91!important}
+#help{position:absolute;bottom:9px;left:10px;background:#111a12dd;padding:6px 9px;border:1px solid #536846;border-radius:6px;font-size:11px}
+</style></head><body>
+<header><h1>Les Chroniques de l’Infini — Atlas V11</h1><small>Phaser 4.3 · V3 diagnostic automatique des chemins PNG</small></header>
+<div id="bar"><label>Assemblage <select id="layout"><option value="h">2 régions horizontales</option><option value="v">2 régions verticales</option></select></label><label>Zoom <input id="zoom" type="range" min="35" max="130" value="70"></label><button id="verify">Vérifier les ressources</button><button id="toggle">Masquer le diagnostic</button><span id="status">Recherche des fichiers…</span></div>
+<div id="stage"></div>
+<section id="diag"><h2>Résolution des chemins — plusieurs emplacements testés automatiquement</h2><div id="items" class="grid"></div></section>
+<div id="help">Cette version teste plusieurs profondeurs de dossiers GitHub Pages et affiche le chemin réellement trouvé.</div>
+<script type="module">
+const $=id=>document.getElementById(id);
+const defs=[
+ ['Fond forêt 01','atlas-biomes/biome-forest/forest-01.webp','biome'],
+ ['Fond forêt 02','atlas-biomes/biome-forest/forest-02.webp','biome'],
+ ['Fond forêt 03','atlas-biomes/biome-forest/forest-03.webp','biome'],
+ ['Mur long V4','atlas-structures/walls/forest/v4/wall-straight-long.png','wallH'],
+ ['Mur long vertical V4','atlas-structures/walls/forest/v4/wall-straight-long-vertical.png','wallV'],
+ ['Pilier V4','atlas-structures/walls/forest/v4/wall-end-pillar.png','pillar'],
+ ['Couloir C01','atlas-structures/corridors/forest/v1/C01-straight-horizontal.png','corridorH'],
+ ['Couloir C02','atlas-structures/corridors/forest/v1/C02-straight-vertical.png','corridorV'],
+ ['Couloir C05 en T','atlas-structures/corridors/forest/v1/C05-tee-north.png','tee']
+];
+const prefixes=['../','../../','../../../','/chroniques-infini-preview-import/','/'];
+const resolved={};
+function tryImage(url){return new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=url;});}
+async function resolveOne([name,path,role]){
+ for(const prefix of prefixes){const url=prefix+path;const im=await tryImage(url);if(im)return {name,path,url,im,role};}
+ return {name,path,url:null,im:null,role};
+}
+function renderDiagnostic(results){
+ $('items').innerHTML='';
+ for(const r of results){const el=document.createElement('div');el.className='item';
+  const img=document.createElement('img');if(r.url)img.src=r.url;else img.alt='Introuvable';
+  const b=document.createElement('b');b.textContent=r.name;
+  const state=document.createElement('small');state.className=r.url?'ok':'bad';state.textContent=r.url?`TROUVÉ · ${r.im.naturalWidth} × ${r.im.naturalHeight}`:'INTROUVABLE dans les 5 chemins testés';
+  const path=document.createElement('small');path.textContent=r.url||r.path;
+  el.append(img,b,state,path);$('items').append(el);
+ }
+}
+let Phaser,game,sceneRef,loaded={};
+try{const m=await import('https://cdn.jsdelivr.net/npm/phaser@4.3.0/dist/phaser.esm.js');Phaser=m.default||m;}
+catch(e){$('status').textContent='Phaser non chargé : '+e.message;$('status').className='bad';throw e;}
+async function verify(){
+ $('status').textContent='Vérification de 9 ressources…';$('status').style.color='#c5d69c';
+ const results=await Promise.all(defs.map(resolveOne));loaded={};for(const r of results)if(r.url)loaded[r.name]=r;
+ renderDiagnostic(results);
+ const n=results.filter(r=>r.url).length;
+ $('status').textContent=`${n}/${results.length} ressources trouvées`;
+ $('status').style.color=n===results.length?'#bce08e':'#ff9e91';
+ if(sceneRef)sceneRef.loadAssets();
+ return results;
+}
+class Scene extends Phaser.Scene{
+ constructor(){super('AtlasV11');this.assetLoadStarted=false}
+ create(){
+  sceneRef=this;this.cam=this.cameras.main;this.cam.setBackgroundColor('#111a12');this.root=this.add.container(0,0);
+  this.input.on('wheel',(p,o,dx,dy)=>this.cam.setZoom(Phaser.Math.Clamp(this.cam.zoom*(dy>0?.92:1.08),.3,1.5)));
+  this.loadAssets();
+ }
+ loadAssets(){
+  if(this.assetLoadStarted)return;
+  const needed=['biome','biome2','wallH','wallV','pillar','corridorH','corridorV'];
+  const map={biome:'Fond forêt 01',biome2:'Fond forêt 02',wallH:'Mur long V4',wallV:'Mur long vertical V4',pillar:'Pilier V4',corridorH:'Couloir C01',corridorV:'Couloir C02'};
+  if(!needed.every(k=>loaded[map[k]]?.url))return;
+  this.assetLoadStarted=true;
+  for(const key of needed)this.load.image(key,loaded[map[key]].url);
+  this.load.once('complete',()=>this.rebuild());
+  this.load.once('loaderror',f=>{$('status').textContent='Échec Phaser : '+f.src;$('status').style.color='#ff9e91'});
+  this.load.start();
+ }
+ rebuild(){
+  if(!this.root||!neededTextures())return;
+  this.root.removeAll(true);
+  const vertical=$('layout').value==='v',w=390,h=300,g=190,m=70;
+  const rooms=vertical?[{x:m,y:m,bg:'biome'},{x:m,y:m+h+g,bg:'biome2'}]:[{x:m,y:m,bg:'biome'},{x:m+w+g,y:m,bg:'biome2'}];
+  for(let i=0;i<rooms.length;i++){
+   const r=rooms[i];
+   this.root.add(this.add.image(r.x,r.y,r.bg).setOrigin(0).setDisplaySize(w,h));
+   const parts=[
+    this.add.image(r.x+w/2,r.y,'wallH').setDisplaySize(w,34),
+    this.add.image(r.x+w/2,r.y+h,'wallH').setDisplaySize(w,34),
+    this.add.image(r.x,r.y+h/2,'wallV').setDisplaySize(34,h),
+    this.add.image(r.x+w,r.y+h/2,'wallV').setDisplaySize(34,h)
+   ];
+   this.root.add(parts);
+   for(const [x,y] of [[r.x,r.y],[r.x+w,r.y],[r.x,r.y+h],[r.x+w,r.y+h]])this.root.add(this.add.image(x,y,'pillar').setDisplaySize(34,34));
+   this.root.add(this.add.text(r.x+w/2,r.y-18,`RÉGION ${i?'B':'A'} · FORÊT`,{fontFamily:'Georgia',fontSize:'14px',color:'#f0e4bd',stroke:'#182016',strokeThickness:4}).setOrigin(.5,1));
+  }
+  if(vertical)this.root.add(this.add.image(m+w/2,m+h+g/2,'corridorV').setDisplaySize(70,g+28));
+  else this.root.add(this.add.image(m+w+g/2,m+h/2,'corridorH').setDisplaySize(g+28,70));
+  const bounds=vertical?{w:m*2+w,h:m*2+h*2+g}:{w:m*2+w*2+g,h:m*2+h};
+  this.cam.centerOn(bounds.w/2,bounds.h/2);this.cam.setZoom(Number($('zoom').value)/100);
+ }
+}
+function neededTextures(){return ['biome','biome2','wallH','wallV','pillar','corridorH','corridorV'].every(k=>sceneRef?.textures?.exists(k))}
+game=new Phaser.Game({type:Phaser.AUTO,parent:$('stage'),width:$('stage').clientWidth,height:$('stage').clientHeight,backgroundColor:'#111a12',scale:{mode:Phaser.Scale.RESIZE},scene:[Scene],render:{antialias:true}});
+$('layout').onchange=()=>sceneRef?.rebuild();$('zoom').oninput=e=>sceneRef?.cam.setZoom(Number(e.target.value)/100);
+$('verify').onclick=verify;$('toggle').onclick=()=>{$('diag').hidden=!$('diag').hidden};
+await verify();
+</script></body></html>
