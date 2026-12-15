@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atlas V11 — Régions & couloirs V3</title>
+<style>
+:root{color-scheme:dark;--bg:#172116;--panel:#22301f;--line:#526345;--txt:#eee8d5;--muted:#c4c9ad;--accent:#a9bf72}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font:14px system-ui,Arial,sans-serif}
+header{padding:10px 15px;background:#24311f;border-bottom:1px solid var(--line)}h1{font:700 20px Georgia;margin:0 0 3px}header p{margin:0;color:var(--muted);font-size:13px}
+#controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 12px;background:#1c281a;border-bottom:1px solid var(--line)}
+button,select{background:#34452a;border:1px solid #71844e;border-radius:6px;color:#fff4d8;padding:7px 9px;font:inherit}button{cursor:pointer}button.active{background:#60763d}label{display:flex;align-items:center;gap:6px;color:var(--muted)}input[type=range]{width:105px;accent-color:var(--accent)}#status{margin-left:auto;color:#c5d69c;font-size:12px}
+#stageWrap{position:relative;width:100%;height:calc(100dvh - 119px);min-height:320px;overflow:hidden;background:#121a11}#stage{width:100%;height:100%;touch-action:none;display:block}#help{position:absolute;left:10px;bottom:9px;max-width:calc(100% - 20px);padding:6px 9px;background:#10170edb;border:1px solid #536345;border-radius:6px;color:#d7d2bd;font-size:11px;pointer-events:none}
+@media(max-width:650px){header{padding:9px 11px}h1{font-size:17px}header p{font-size:11px}#controls{gap:7px;padding:8px}button,select{font-size:12px;padding:7px}#status{width:100%;margin-left:0}#stageWrap{height:calc(100dvh - 174px)}}
+</style>
+</head>
+<body>
+<header><h1>Les Chroniques de l’Infini — Atlas V11</h1><p>Régions autonomes · Remparts V4 · Couloirs modulaires V1 · Raccords V3</p></header>
+<div id="controls">
+<label>Disposition <select id="layout"><option value="horizontal">2 régions côte à côte</option><option value="vertical">2 régions superposées</option></select></label>
+<label>Couloir <select id="corridor"></select></label>
+<label>Dimensions <select id="size"><option value="medium">Moyennes</option><option value="small">Petites</option><option value="large">Grandes</option></select></label>
+<label>Ouverture <select id="opening"><option value="center">Centrée</option><option value="upper">Décalée vers le haut</option><option value="lower">Décalée vers le bas</option></select></label>
+<button id="grid">Grille : non</button><label>Zoom <input id="zoom" type="range" min="50" max="150" value="100"><output id="zoomOut">100%</output></label>
+<label>Murs <input id="opacity" type="range" min="30" max="100" value="100"><output id="opacityOut">100%</output></label>
+<button id="reset">Recentrer</button><span id="status">Chargement des ressources…</span>
+</div>
+<div id="stageWrap"><div id="stage"></div><div id="help">Glisser pour déplacer · Molette pour zoomer · Choisir C01 pour une liaison horizontale ou C02 pour une liaison verticale ; les embranchements exigent des régions supplémentaires</div></div>
+<script type="module">
+import * as PIXI from 'https://cdn.jsdelivr.net/npm/pixi.js@8.17.1/dist/pixi.mjs';
+const $=id=>document.getElementById(id);
+const corridorBase='../atlas-structures/corridors/forest/v1/';
+const wallBase='../atlas-structures/walls/forest/v4/';
+const biomeBase='../atlas-biomes/biome-forest/';
+const corridorDefs=[
+{id:'C01',name:'Droit horizontal',file:'C01-straight-horizontal.png',ports:['W','E'],axis:'h'},
+{id:'C02',name:'Droit vertical',file:'C02-straight-vertical.png',ports:['N','S'],axis:'v'},
+{id:'C03',name:'Coude nord-est',file:'C03-elbow-east-south.png',ports:['N','E'],axis:'corner'},
+{id:'C04',name:'Coude nord-ouest',file:'C04-elbow-west-south.png',ports:['N','W'],axis:'corner'},
+{id:'C05',name:'T nord',file:'C05-tee-north.png',ports:['N','E','W'],axis:'tee'},
+{id:'C06',name:'T sud',file:'C06-tee-south.png',ports:['S','E','W'],axis:'tee'},
+{id:'C07',name:'T ouest',file:'C07-tee-west.png',ports:['N','S','W'],axis:'tee'},
+{id:'C08',name:'T est',file:'C08-tee-east.png',ports:['N','S','E'],axis:'tee'},
+{id:'C09',name:'Croisement',file:'C09-crossroad.png',ports:['N','E','S','W'],axis:'cross'},
+{id:'C10',name:'Nœud / place',file:'C10-node.png',ports:['N','E','S','W'],axis:'node'}
+];
+for(const c of corridorDefs){const o=document.createElement('option');o.value=c.id;o.textContent=`${c.id} — ${c.name}`;$('corridor').appendChild(o)}
+const app=new PIXI.Application();const host=$('stage');let world,bgLayer,wallLayer,corridorBedLayer,corridorLayer,gridLayer;let textures={};let zoom=1,pan={x:0,y:0},drag=null,showGrid=false;let wallAlpha=1;
+const regions=[{id:'region-a',variant:'forest-01.webp'},{id:'region-b',variant:'forest-02.webp'}];
+function status(s,bad=false){$('status').textContent=s;$('status').style.color=bad?'#ffab9d':'#c5d69c'}
+async function load(url){if(!textures[url])textures[url]=await PIXI.Assets.load(url);return textures[url]}
+function sprite(tex,x,y,w,h,container,alpha=1){const s=new PIXI.Sprite(tex);s.position.set(x,y);s.width=w;s.height=h;s.alpha=alpha;container.addChild(s);return s}
+function drawGrid(w,h){gridLayer.clear();if(!showGrid)return;const step=32;for(let x=0;x<w;x+=step)gridLayer.moveTo(x,0).lineTo(x,h);for(let y=0;y<h;y+=step)gridLayer.moveTo(0,y).lineTo(w,y);gridLayer.stroke({color:0xffffff,alpha:.13,width:1})}
+function dims(){const s=$('size').value;return s==='small'?{w:255,h:225}:s==='large'?{w:365,h:315}:{w:310,h:270}}
+function roomRect(x,y,w,h){return {x,y,w,h}}
+async function rebuild(){
+ if(!world)return;bgLayer.removeChildren();wallLayer.removeChildren();corridorBedLayer.removeChildren();corridorLayer.removeChildren();gridLayer.clear();
+ const d=dims(),vertical=$('layout').value==='vertical';
+ const gap=Math.max(100,Math.min(150,Math.min(d.w,d.h)*.43));
+ const margin=42;let a,b,totalW,totalH;
+ if(!vertical){a=roomRect(margin,margin,d.w,d.h);b=roomRect(margin+d.w+gap,margin,d.w,d.h);totalW=margin*2+d.w*2+gap;totalH=margin*2+d.h}
+ else{a=roomRect(margin,margin,d.w,d.h);b=roomRect(margin,margin+d.h+gap,d.w,d.h);totalW=margin*2+d.w;totalH=margin*2+d.h*2+gap}
+ const [f1,f2,wh,wv,pillar]=await Promise.all([
+ load(biomeBase+regions[0].variant),load(biomeBase+regions[1].variant),
+ load(wallBase+'wall-straight-long.png'),load(wallBase+'wall-straight-long-vertical.png'),load(wallBase+'wall-end-pillar.png')
+ ]);
+ for(const [i,r,tex] of [[0,a,f1],[1,b,f2]]){
+  const bg=sprite(tex,r.x,r.y,r.w,r.h,bgLayer);bg.label=`${regions[i].id}-biome`;
+  const title=new PIXI.Text({text:`RÉGION ${i===0?'A':'B'} · FORÊT`,style:{fontFamily:'Georgia',fontSize:12,fill:0xf0e4bd,fontWeight:'bold'}});title.anchor.set(.5,1);title.position.set(r.x+r.w/2,r.y-7);bgLayer.addChild(title);
+ }
+ const openingChoice=$('opening').value;
+ // A passage has a normalized clear width. Wall openings are deliberately
+ // a little wider than the corridor border so the sprite can tuck underneath.
+ const passageWidth=48;
+ const openingWidth=passageWidth+10;
+ const wallT=Math.max(28,Math.min(48,d.w*.105));
+ function hWall(x,y,w){if(w<=0)return;const s=sprite(wh,x,y,w,Math.max(28,w*345/2192),wallLayer,wallAlpha);s.label='V4 horizontal wall'}
+ function vWall(x,y,h){if(h<=0)return;const s=sprite(wv,x,y,Math.max(28,h*345/2192),h,wallLayer,wallAlpha);s.label='V4 vertical wall'}
+ function roomWalls(r,openSide=null,offset='center'){
+  const cy=r.y+r.h*(offset==='upper'?.34:offset==='lower'?.66:.5);
+  const cx=r.x+r.w*(offset==='upper'?.34:offset==='lower'?.66:.5);
+  if(openSide==='right'||openSide==='left'){
+   hWall(r.x,r.y-wallT/2,r.w);hWall(r.x,r.y+r.h-wallT/2,r.w);
+   const gapTop=cy-openingWidth/2, gapBottom=cy+openingWidth/2;
+   if(openSide==='right'){
+    vWall(r.x-wallT/2,r.y,r.h);vWall(r.x+r.w-wallT/2,r.y,Math.max(0,gapTop-r.y));vWall(r.x+r.w-wallT/2,gapBottom,Math.max(0,r.y+r.h-gapBottom));
+   }else{
+    vWall(r.x+r.w-wallT/2,r.y,r.h);vWall(r.x-wallT/2,r.y,Math.max(0,gapTop-r.y));vWall(r.x-wallT/2,gapBottom,Math.max(0,r.y+r.h-gapBottom));
+   }
+  }else if(openSide==='bottom'||openSide==='top'){
+   vWall(r.x-wallT/2,r.y,r.h);vWall(r.x+r.w-wallT/2,r.y,r.h);
+   const gapLeft=cx-openingWidth/2, gapRight=cx+openingWidth/2;
+   if(openSide==='bottom'){
+    hWall(r.x,r.y-wallT/2,r.w);hWall(r.x,r.y+r.h-wallT/2,Math.max(0,gapLeft-r.x));hWall(gapRight,r.y+r.h-wallT/2,Math.max(0,r.x+r.w-gapRight));
+   }else{
+    hWall(r.x,r.y+r.h-wallT/2,r.w);hWall(r.x,r.y-wallT/2,Math.max(0,gapLeft-r.x));hWall(gapRight,r.y-wallT/2,Math.max(0,r.x+r.w-gapRight));
+   }
+  }else{hWall(r.x,r.y-wallT/2,r.w);hWall(r.x,r.y+r.h-wallT/2,r.w);vWall(r.x-wallT/2,r.y,r.h);vWall(r.x+r.w-wallT/2,r.y,r.h)}
+  // Corner caps remain part of the V4 perimeter, never part of the passage mouth.
+  const p=Math.min(wallT,34);for(const [px,py] of [[r.x-p/2,r.y-p/2],[r.x+r.w-p/2,r.y-p/2],[r.x-p/2,r.y+r.h-p/2],[r.x+r.w-p/2,r.y+r.h-p/2]])sprite(pillar,px,py,p,p,wallLayer,wallAlpha);
+ }
+ const offset=openingChoice;
+ if(!vertical){roomWalls(a,'right',offset);roomWalls(b,'left',offset)}else{roomWalls(a,'bottom',offset);roomWalls(b,'top',offset)}
+ const def=corridorDefs.find(c=>c.id===$('corridor').value)||corridorDefs[0];
+ const corridorCenter=vertical?{x:a.x+a.w/2,y:a.y+a.h+gap/2}:{x:a.x+a.w+gap/2,y:a.y+a.h/2};
+ const required=vertical?['N','S']:['W','E'];
+ const compatible=required.every(p=>def.ports.includes(p)) && def.ports.length===2;
+ const extra=def.ports.filter(p=>!required.includes(p));
+ if(compatible){
+  const corridorTex=await load(corridorBase+def.file);
+  // Draw a discreet stone bed beneath the transparent corridor sprite. It fills
+  // the gap cleanly but remains narrower than the V4 wall thickness.
+  const bed=new PIXI.Graphics();
+  if(!vertical){
+   bed.roundRect(a.x+a.w-5,corridorCenter.y-passageWidth/2,gap+10,passageWidth,8).fill({color:0x9b8b65,alpha:.96});
+   bed.roundRect(a.x+a.w-5,corridorCenter.y-passageWidth/2,gap+10,passageWidth,8).stroke({color:0x544d35,alpha:.9,width:2});
+  }else{
+   bed.roundRect(corridorCenter.x-passageWidth/2,a.y+a.h-5,passageWidth,gap+10,8).fill({color:0x9b8b65,alpha:.96});
+   bed.roundRect(corridorCenter.x-passageWidth/2,a.y+a.h-5,passageWidth,gap+10,8).stroke({color:0x544d35,alpha:.9,width:2});
+  }
+  corridorBedLayer.addChild(bed);
+  const cs=new PIXI.Sprite(corridorTex);cs.anchor.set(.5);cs.position.set(corridorCenter.x,corridorCenter.y);
+  const targetW=vertical?passageWidth:gap+18,targetH=vertical?gap+18:passageWidth;
+  const ar=corridorTex.width/corridorTex.height,boxAR=targetW/targetH;
+  if(ar>boxAR){cs.width=targetW;cs.height=targetW/ar}else{cs.height=targetH;cs.width=targetH*ar}
+  cs.label=`${def.id} corridor`;corridorLayer.addChild(cs);
+  status(`${def.id} · raccord direct compatible · ouverture ${openingWidth}px / passage ${passageWidth}px · 2 régions autonomes`,false);
+ }else{
+  status(`${def.id} non adapté à cette liaison simple${extra.length?' · branches '+extra.join('/')+' sans région raccordée':''} · choisissez ${vertical?'C02 droit vertical':'C01 droit horizontal'} pour valider le passage`,true);
+ }
+  const contentW=totalW,contentH=totalH;drawGrid(contentW,contentH);
+ const fit=Math.min((host.clientWidth-24)/contentW,(host.clientHeight-24)/contentH,1.35);const scale=fit*zoom;
+ world.scale.set(scale);world.position.set((host.clientWidth-contentW*scale)/2+pan.x,(host.clientHeight-contentH*scale)/2+pan.y);
+}
+await app.init({background:'#121a11',resizeTo:host,antialias:true,autoDensity:true,resolution:Math.min(devicePixelRatio||1,2)});host.appendChild(app.canvas);world=new PIXI.Container();app.stage.addChild(world);bgLayer=new PIXI.Container();corridorBedLayer=new PIXI.Container();wallLayer=new PIXI.Container();corridorLayer=new PIXI.Container();gridLayer=new PIXI.Graphics();world.addChild(bgLayer,corridorBedLayer,wallLayer,corridorLayer,gridLayer);
+$('layout').onchange=rebuild;$('corridor').onchange=rebuild;$('size').onchange=rebuild;$('opening').onchange=rebuild;
+$('grid').onclick=()=>{showGrid=!showGrid;$('grid').textContent='Grille : '+(showGrid?'oui':'non');rebuild()};
+$('zoom').oninput=e=>{$('zoomOut').value=e.target.value+'%';zoom=Number(e.target.value)/100;rebuild()};
+$('opacity').oninput=e=>{$('opacityOut').value=e.target.value+'%';wallAlpha=Number(e.target.value)/100;rebuild()};
+$('reset').onclick=()=>{pan={x:0,y:0};zoom=1;$('zoom').value=100;$('zoomOut').value='100%';rebuild()};
+host.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y};host.setPointerCapture(e.pointerId)});host.addEventListener('pointermove',e=>{if(!drag)return;pan.x=drag.px+e.clientX-drag.x;pan.y=drag.py+e.clientY-drag.y;const bounds=world.getBounds();world.position.set((host.clientWidth-bounds.width)/2+pan.x,(host.clientHeight-bounds.height)/2+pan.y)});host.addEventListener('pointerup',()=>drag=null);host.addEventListener('pointercancel',()=>drag=null);host.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.5,Math.min(1.5,zoom*(e.deltaY<0?1.08:.92)));$('zoom').value=Math.round(zoom*100);$('zoomOut').value=$('zoom').value+'%';rebuild()},{passive:false});
+window.addEventListener('resize',rebuild);
+try{await rebuild()}catch(e){console.error(e);status('Erreur de chargement : '+e.message,true)}
+</script></body></html>
