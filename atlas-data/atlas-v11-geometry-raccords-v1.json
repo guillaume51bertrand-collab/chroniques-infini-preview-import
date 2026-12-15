@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "Les Chroniques de l'Infini — Atlas V11",
+  "purpose": "Prototype géométrique PixiJS des raccords superposés aux remparts fermés",
+  "status": "prototype-a-valider",
+  "coordinateSystem": "top-down-orthographic",
+  "units": "world-pixels",
+  "normalization": {
+    "wallThickness": "W",
+    "thresholdDepth": "W",
+    "corridorClearWidth": "W * passageWidthFactor",
+    "defaultW": 32,
+    "defaultPassageWidthFactor": 1.0,
+    "defaultInsertionDepth": 16,
+    "connectorDirections": ["N", "E", "S", "W"]
+  },
+  "layers": [
+    {"id":"region-ground","z":0,"description":"Fond autonome de chaque région"},
+    {"id":"closed-walls","z":10,"description":"Remparts complets, sans ouvertures"},
+    {"id":"connector-thresholds","z":20,"description":"Raccords superposés avec seuils intégrés"},
+    {"id":"debug-measurements","z":30,"description":"Grille et repères de mesure, désactivables"}
+  ],
+  "rules": [
+    "Les régions restent carrées ou rectangulaires et autonomes.",
+    "Les remparts sont construits fermés par défaut.",
+    "Les seuils appartiennent aux sprites de raccord et non aux sprites de rempart.",
+    "La profondeur du seuil est exactement W, identique à l'épaisseur du rempart.",
+    "La largeur libre du passage est normalisée par un facteur de W.",
+    "Le raccord est superposé au rempart ; les collisions/navigation devront masquer la portion de mur recouverte après validation visuelle.",
+    "Aucune connexion n'est créée sans liaison explicite dans le graphe des régions."
+  ],
+  "prototypeScope": ["two-regions-horizontal","two-regions-vertical","variable-room-size","wall-thickness-slider","passage-width-factor-slider","insertion-depth-slider","grid","zoom","pan"],
+  "notYetImplemented": ["collision-mask-generation","region-graph-persistence","T-junction","cross-junction","corner-corridors","final-art-textures"]
+}
