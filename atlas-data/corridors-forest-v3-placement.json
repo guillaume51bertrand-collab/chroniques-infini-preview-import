@@ -1,0 +1,53 @@
+{
+  "version": "3.0.0-test",
+  "biome": "forest",
+  "principles": [
+    "Les régions carrées ou rectangulaires restent autonomes.",
+    "Les couloirs complètent les remparts et ne fusionnent jamais les terrains.",
+    "La largeur utile du passage est inférieure à l'épaisseur visuelle du rempart.",
+    "Une liaison simple à deux régions n'accepte que les connecteurs exacts W-E ou N-S.",
+    "Les coudes, T, croix et nœuds nécessitent des régions ou branches réellement raccordées; aucun port supplémentaire ne doit rester fictif."
+  ],
+  "opening": {
+    "clear_width_px": 58,
+    "corridor_width_px": 48,
+    "corridor_overlap_px": 5,
+    "note": "Valeurs de prototype à calibrer avec les dimensions natives des PNG V4/V1 dans l'application."
+  },
+  "compatibility": {
+    "horizontal_simple": {
+      "allowed": [
+        "C01"
+      ],
+      "ports": [
+        "W",
+        "E"
+      ]
+    },
+    "vertical_simple": {
+      "allowed": [
+        "C02"
+      ],
+      "ports": [
+        "N",
+        "S"
+      ]
+    },
+    "branch_modules": {
+      "allowed": [
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10"
+      ],
+      "rule": "Ne pas les afficher comme connexion validée dans un test à deux régions sans toutes les régions de branchement nécessaires."
+    }
+  },
+  "corridor_assets": "../atlas-structures/corridors/forest/v1/",
+  "wall_assets": "../atlas-structures/walls/forest/v4/",
+  "biome_assets": "../atlas-biomes/biome-forest/"
+}
