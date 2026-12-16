@@ -1,0 +1,890 @@
+{
+  "package": "Remparts V3 - alignement technique V2.1",
+  "asset_count": 40,
+  "dimensions_all_match": true,
+  "alpha_masks_all_exact": true,
+  "method": "New source illustrations resized to exact V2.1 occupied footprint; exact V2.1 alpha mask reapplied.",
+  "runtime_render_test": "not performed",
+  "items": [
+    {
+      "file": "angle_haut_v1.png",
+      "id": "ANGLE_HAUT_V1",
+      "dimensions": [
+        256,
+        224
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        45,
+        70,
+        205,
+        197
+      ],
+      "source_art_bbox": [
+        12,
+        6,
+        244,
+        217
+      ]
+    },
+    {
+      "file": "angle_haut_v2.png",
+      "id": "ANGLE_HAUT_V2",
+      "dimensions": [
+        256,
+        224
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        45,
+        70,
+        205,
+        197
+      ],
+      "source_art_bbox": [
+        17,
+        6,
+        238,
+        217
+      ]
+    },
+    {
+      "file": "angle_haut_v3.png",
+      "id": "ANGLE_HAUT_V3",
+      "dimensions": [
+        256,
+        224
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        45,
+        70,
+        205,
+        197
+      ],
+      "source_art_bbox": [
+        18,
+        6,
+        238,
+        217
+      ]
+    },
+    {
+      "file": "mur_haut_v1.png",
+      "id": "MUR_HAUT_V1",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        54,
+        42,
+        196,
+        176
+      ],
+      "source_art_bbox": [
+        33,
+        6,
+        223,
+        186
+      ]
+    },
+    {
+      "file": "mur_haut_v2.png",
+      "id": "MUR_HAUT_V2",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        54,
+        42,
+        196,
+        176
+      ],
+      "source_art_bbox": [
+        31,
+        6,
+        225,
+        186
+      ]
+    },
+    {
+      "file": "mur_haut_v3.png",
+      "id": "MUR_HAUT_V3",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        54,
+        42,
+        196,
+        176
+      ],
+      "source_art_bbox": [
+        31,
+        6,
+        225,
+        186
+      ]
+    },
+    {
+      "file": "mur_haut_v4.png",
+      "id": "MUR_HAUT_V4",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        54,
+        42,
+        196,
+        176
+      ],
+      "source_art_bbox": [
+        31,
+        6,
+        225,
+        186
+      ]
+    },
+    {
+      "file": "ouverture_haut_v1.png",
+      "id": "OUVERTURE_HAUT_V1",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        54,
+        42,
+        196,
+        176
+      ],
+      "source_art_bbox": [
+        33,
+        6,
+        223,
+        186
+      ]
+    },
+    {
+      "file": "ouverture_haut_v2.png",
+      "id": "OUVERTURE_HAUT_V2",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        54,
+        42,
+        196,
+        176
+      ],
+      "source_art_bbox": [
+        34,
+        6,
+        221,
+        186
+      ]
+    },
+    {
+      "file": "ouverture_haut_v3.png",
+      "id": "OUVERTURE_HAUT_V3",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        54,
+        42,
+        196,
+        176
+      ],
+      "source_art_bbox": [
+        32,
+        6,
+        224,
+        186
+      ]
+    },
+    {
+      "file": "angle_droite_v1.png",
+      "id": "ANGLE_DROITE_V1",
+      "dimensions": [
+        256,
+        224
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        45,
+        42,
+        149,
+        197
+      ],
+      "source_art_bbox": [
+        54,
+        6,
+        202,
+        217
+      ]
+    },
+    {
+      "file": "angle_droite_v2.png",
+      "id": "ANGLE_DROITE_V2",
+      "dimensions": [
+        256,
+        224
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        45,
+        42,
+        147,
+        197
+      ],
+      "source_art_bbox": [
+        63,
+        6,
+        193,
+        217
+      ]
+    },
+    {
+      "file": "angle_droite_v3.png",
+      "id": "ANGLE_DROITE_V3",
+      "dimensions": [
+        256,
+        224
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        45,
+        42,
+        147,
+        197
+      ],
+      "source_art_bbox": [
+        60,
+        6,
+        195,
+        217
+      ]
+    },
+    {
+      "file": "mur_droite_v1.png",
+      "id": "MUR_DROITE_V1",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        54,
+        29,
+        196,
+        175
+      ],
+      "source_art_bbox": [
+        35,
+        6,
+        221,
+        186
+      ]
+    },
+    {
+      "file": "mur_droite_v2.png",
+      "id": "MUR_DROITE_V2",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        54,
+        29,
+        196,
+        175
+      ],
+      "source_art_bbox": [
+        38,
+        6,
+        218,
+        186
+      ]
+    },
+    {
+      "file": "mur_droite_v3.png",
+      "id": "MUR_DROITE_V3",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        54,
+        29,
+        196,
+        175
+      ],
+      "source_art_bbox": [
+        35,
+        6,
+        220,
+        186
+      ]
+    },
+    {
+      "file": "mur_droite_v4.png",
+      "id": "MUR_DROITE_V4",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        54,
+        29,
+        196,
+        175
+      ],
+      "source_art_bbox": [
+        36,
+        6,
+        219,
+        186
+      ]
+    },
+    {
+      "file": "ouverture_droite_v1.png",
+      "id": "OUVERTURE_DROITE_V1",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        54,
+        29,
+        196,
+        175
+      ],
+      "source_art_bbox": [
+        42,
+        6,
+        214,
+        186
+      ]
+    },
+    {
+      "file": "ouverture_droite_v2.png",
+      "id": "OUVERTURE_DROITE_V2",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        54,
+        29,
+        196,
+        175
+      ],
+      "source_art_bbox": [
+        39,
+        6,
+        217,
+        186
+      ]
+    },
+    {
+      "file": "ouverture_droite_v3.png",
+      "id": "OUVERTURE_DROITE_V3",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        54,
+        29,
+        196,
+        175
+      ],
+      "source_art_bbox": [
+        36,
+        6,
+        220,
+        186
+      ]
+    },
+    {
+      "file": "angle_bas_v1.png",
+      "id": "ANGLE_BAS_V1",
+      "dimensions": [
+        256,
+        224
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        51,
+        42,
+        211,
+        159
+      ],
+      "source_art_bbox": [
+        7,
+        13,
+        248,
+        211
+      ]
+    },
+    {
+      "file": "angle_bas_v2.png",
+      "id": "ANGLE_BAS_V2",
+      "dimensions": [
+        256,
+        224
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        51,
+        42,
+        211,
+        159
+      ],
+      "source_art_bbox": [
+        7,
+        10,
+        248,
+        214
+      ]
+    },
+    {
+      "file": "angle_bas_v3.png",
+      "id": "ANGLE_BAS_V3",
+      "dimensions": [
+        256,
+        224
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        51,
+        42,
+        211,
+        159
+      ],
+      "source_art_bbox": [
+        7,
+        12,
+        248,
+        212
+      ]
+    },
+    {
+      "file": "mur_bas_v1.png",
+      "id": "MUR_BAS_V1",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        55,
+        29,
+        202,
+        175
+      ],
+      "source_art_bbox": [
+        25,
+        6,
+        231,
+        186
+      ]
+    },
+    {
+      "file": "mur_bas_v2.png",
+      "id": "MUR_BAS_V2",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        55,
+        29,
+        202,
+        175
+      ],
+      "source_art_bbox": [
+        24,
+        6,
+        232,
+        186
+      ]
+    },
+    {
+      "file": "mur_bas_v3.png",
+      "id": "MUR_BAS_V3",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        55,
+        29,
+        202,
+        175
+      ],
+      "source_art_bbox": [
+        25,
+        6,
+        230,
+        186
+      ]
+    },
+    {
+      "file": "mur_bas_v4.png",
+      "id": "MUR_BAS_V4",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        55,
+        29,
+        202,
+        175
+      ],
+      "source_art_bbox": [
+        22,
+        6,
+        233,
+        186
+      ]
+    },
+    {
+      "file": "ouverture_bas_v1.png",
+      "id": "OUVERTURE_BAS_V1",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        55,
+        29,
+        202,
+        175
+      ],
+      "source_art_bbox": [
+        23,
+        6,
+        232,
+        186
+      ]
+    },
+    {
+      "file": "ouverture_bas_v2.png",
+      "id": "OUVERTURE_BAS_V2",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        55,
+        29,
+        202,
+        175
+      ],
+      "source_art_bbox": [
+        26,
+        6,
+        230,
+        186
+      ]
+    },
+    {
+      "file": "ouverture_bas_v3.png",
+      "id": "OUVERTURE_BAS_V3",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        55,
+        29,
+        202,
+        175
+      ],
+      "source_art_bbox": [
+        26,
+        6,
+        230,
+        186
+      ]
+    },
+    {
+      "file": "angle_gauche_v1.png",
+      "id": "ANGLE_GAUCHE_V1",
+      "dimensions": [
+        256,
+        224
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        106,
+        54,
+        211,
+        197
+      ],
+      "source_art_bbox": [
+        56,
+        6,
+        200,
+        217
+      ]
+    },
+    {
+      "file": "angle_gauche_v2.png",
+      "id": "ANGLE_GAUCHE_V2",
+      "dimensions": [
+        256,
+        224
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        110,
+        54,
+        211,
+        197
+      ],
+      "source_art_bbox": [
+        59,
+        6,
+        196,
+        217
+      ]
+    },
+    {
+      "file": "angle_gauche_v3.png",
+      "id": "ANGLE_GAUCHE_V3",
+      "dimensions": [
+        256,
+        224
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        110,
+        54,
+        211,
+        197
+      ],
+      "source_art_bbox": [
+        56,
+        6,
+        199,
+        217
+      ]
+    },
+    {
+      "file": "mur_gauche_v1.png",
+      "id": "MUR_GAUCHE_V1",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        55,
+        42,
+        202,
+        176
+      ],
+      "source_art_bbox": [
+        24,
+        6,
+        232,
+        186
+      ]
+    },
+    {
+      "file": "mur_gauche_v2.png",
+      "id": "MUR_GAUCHE_V2",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        55,
+        42,
+        202,
+        176
+      ],
+      "source_art_bbox": [
+        29,
+        6,
+        226,
+        186
+      ]
+    },
+    {
+      "file": "mur_gauche_v3.png",
+      "id": "MUR_GAUCHE_V3",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        55,
+        42,
+        202,
+        176
+      ],
+      "source_art_bbox": [
+        26,
+        6,
+        230,
+        186
+      ]
+    },
+    {
+      "file": "mur_gauche_v4.png",
+      "id": "MUR_GAUCHE_V4",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        55,
+        42,
+        202,
+        176
+      ],
+      "source_art_bbox": [
+        25,
+        6,
+        231,
+        186
+      ]
+    },
+    {
+      "file": "ouverture_gauche_v1.png",
+      "id": "OUVERTURE_GAUCHE_V1",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        55,
+        42,
+        202,
+        176
+      ],
+      "source_art_bbox": [
+        28,
+        6,
+        227,
+        186
+      ]
+    },
+    {
+      "file": "ouverture_gauche_v2.png",
+      "id": "OUVERTURE_GAUCHE_V2",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        55,
+        42,
+        202,
+        176
+      ],
+      "source_art_bbox": [
+        29,
+        6,
+        227,
+        186
+      ]
+    },
+    {
+      "file": "ouverture_gauche_v3.png",
+      "id": "OUVERTURE_GAUCHE_V3",
+      "dimensions": [
+        256,
+        192
+      ],
+      "dimensions_match": true,
+      "alpha_mask_exact_match": true,
+      "target_alpha_bbox": [
+        55,
+        42,
+        202,
+        176
+      ],
+      "source_art_bbox": [
+        25,
+        6,
+        230,
+        186
+      ]
+    }
+  ]
+}

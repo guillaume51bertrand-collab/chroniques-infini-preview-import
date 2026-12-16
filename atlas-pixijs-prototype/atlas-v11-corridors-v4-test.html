@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atlas V11 — Réseau de régions et couloirs V4</title>
+<style>
+:root{color-scheme:dark;--bg:#172116;--panel:#22301f;--line:#526345;--txt:#eee8d5;--muted:#c4c9ad;--accent:#a9bf72}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font:14px system-ui,Arial,sans-serif}
+header{padding:10px 15px;background:#24311f;border-bottom:1px solid var(--line)}h1{font:700 20px Georgia;margin:0 0 3px}header p{margin:0;color:var(--muted);font-size:13px}
+#controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 12px;background:#1c281a;border-bottom:1px solid var(--line)}
+button,select{background:#34452a;border:1px solid #71844e;border-radius:6px;color:#fff4d8;padding:7px 9px;font:inherit}button{cursor:pointer}button.active{background:#60763d}label{display:flex;align-items:center;gap:6px;color:var(--muted)}input[type=range]{width:105px;accent-color:var(--accent)}#status{margin-left:auto;color:#c5d69c;font-size:12px}
+#stageWrap{position:relative;width:100%;height:calc(100dvh - 116px);min-height:320px;overflow:hidden;background:#121a11}#stage{width:100%;height:100%;touch-action:none;display:block}#help{position:absolute;left:10px;bottom:9px;max-width:calc(100% - 20px);padding:6px 9px;background:#10170edb;border:1px solid #536345;border-radius:6px;color:#d7d2bd;font-size:11px;pointer-events:none}
+@media(max-width:650px){header{padding:9px 11px}h1{font-size:17px}header p{font-size:11px}#controls{gap:7px;padding:8px}button,select{font-size:12px;padding:7px}#status{width:100%;margin-left:0}#stageWrap{height:calc(100dvh - 178px)}}
+</style>
+</head>
+<body>
+<header><h1>Les Chroniques de l’Infini — Atlas V11</h1><p>Réseau de régions autonomes · Remparts V4 · Couloirs forestiers modulaires · Test de raccords V4</p></header>
+<div id="controls">
+<label>Réseau <select id="layout"><option value="pair">2 régions — liaison droite</option><option value="tee">3 régions — jonction en T</option></select></label>
+<label>Couloir <select id="corridor"></select></label>
+<label>Taille <select id="size"><option value="medium">Moyenne</option><option value="small">Petite</option><option value="large">Grande</option></select></label>
+<label>Ouvertures <select id="opening"><option value="center">Centrées</option><option value="upper">Décalées haut / gauche</option><option value="lower">Décalées bas / droite</option></select></label>
+<button id="grid">Grille : non</button><label>Zoom <input id="zoom" type="range" min="50" max="150" value="100"><output id="zoomOut">100%</output></label>
+<label>Remparts <input id="opacity" type="range" min="30" max="100" value="100"><output id="opacityOut">100%</output></label><button id="reset">Recentrer</button><span id="status">Chargement…</span>
+</div>
+<div id="stageWrap"><div id="stage"></div><div id="help">Glisser pour déplacer · Molette pour zoomer · En mode T, choisir C05 (3 ports) · Aucun terrain de région n'est fusionné</div></div>
+<script type="module">
+import * as PIXI from 'https://cdn.jsdelivr.net/npm/pixi.js@8.17.1/dist/pixi.mjs';
+const $=id=>document.getElementById(id);
+const corridorBase='../atlas-structures/corridors/forest/v1/';
+const wallBase='../atlas-structures/walls/forest/v4/';
+const biomeBase='../atlas-biomes/biome-forest/';
+const corridorDefs=[
+{id:'C01',name:'Droit horizontal',file:'C01-straight-horizontal.png',ports:['W','E'],layouts:['pair']},
+{id:'C02',name:'Droit vertical',file:'C02-straight-vertical.png',ports:['N','S'],layouts:['pair']},
+{id:'C03',name:'Coude nord-est',file:'C03-elbow-east-south.png',ports:['N','E'],layouts:[]},
+{id:'C04',name:'Coude nord-ouest',file:'C04-elbow-west-south.png',ports:['N','W'],layouts:[]},
+{id:'C05',name:'Jonction en T nord',file:'C05-tee-north.png',ports:['N','E','W'],layouts:['tee']},
+{id:'C06',name:'Jonction en T sud',file:'C06-tee-south.png',ports:['S','E','W'],layouts:[]},
+{id:'C07',name:'Jonction en T ouest',file:'C07-tee-west.png',ports:['N','S','W'],layouts:[]},
+{id:'C08',name:'Jonction en T est',file:'C08-tee-east.png',ports:['N','S','E'],layouts:[]},
+{id:'C09',name:'Croisement en X',file:'C09-crossroad.png',ports:['N','E','S','W'],layouts:[]},
+{id:'C10',name:'Nœud / place',file:'C10-node.png',ports:['N','E','S','W'],layouts:[]}
+];
+for(const c of corridorDefs){const o=document.createElement('option');o.value=c.id;o.textContent=`${c.id} — ${c.name}`;$('corridor').appendChild(o)}
+const app=new PIXI.Application();const host=$('stage');let world,bgLayer,wallLayer,corridorLayer,gridLayer;const cache={};let zoom=1,pan={x:0,y:0},drag=null,showGrid=false,wallAlpha=1;
+function status(s,bad=false){$('status').textContent=s;$('status').style.color=bad?'#ffab9d':'#c5d69c'}
+async function load(url){if(!cache[url])cache[url]=await PIXI.Assets.load(url);return cache[url]}
+function addSprite(tex,x,y,w,h,layer,alpha=1){const s=new PIXI.Sprite(tex);s.position.set(x,y);s.width=w;s.height=h;s.alpha=alpha;layer.addChild(s);return s}
+function dims(){const s=$('size').value;return s==='small'?{w:225,h:190}:s==='large'?{w:285,h:245}:{w:255,h:220}}
+function drawGrid(w,h){gridLayer.clear();if(!showGrid)return;const step=32;for(let x=0;x<w;x+=step)gridLayer.moveTo(x,0).lineTo(x,h);for(let y=0;y<h;y+=step)gridLayer.moveTo(0,y).lineTo(w,y);gridLayer.stroke({color:0xffffff,alpha:.13,width:1})}
+function roomWallSet(r,openSide,offset,texH,texV,texP,thickness){
+ const gap=64;const frac=offset==='upper'?.36:offset==='lower'?.64:.5;const midX=r.x+r.w*frac,midY=r.y+r.h*frac;
+ const h=(x,y,w)=>{if(w>2)addSprite(texH,x,y,w,thickness,wallLayer,wallAlpha)};
+ const v=(x,y,height)=>{if(height>2)addSprite(texV,x,y,thickness,height,wallLayer,wallAlpha)};
+ // Perimeter segments are split only at the declared doorway. The doorway remains empty.
+ if(openSide==='right'||openSide==='left'){
+  h(r.x,r.y-thickness/2,r.w);h(r.x,r.y+r.h-thickness/2,r.w);
+  const top=midY-gap/2,bottom=midY+gap/2;
+  if(openSide==='right'){v(r.x-thickness/2,r.y,r.h);v(r.x+r.w-thickness/2,r.y,top-r.y);v(r.x+r.w-thickness/2,bottom,r.y+r.h-bottom)}
+  else{v(r.x+r.w-thickness/2,r.y,r.h);v(r.x-thickness/2,r.y,top-r.y);v(r.x-thickness/2,bottom,r.y+r.h-bottom)}
+ }else if(openSide==='top'||openSide==='bottom'){
+  v(r.x-thickness/2,r.y,r.h);v(r.x+r.w-thickness/2,r.y,r.h);
+  const left=midX-gap/2,right=midX+gap/2;
+  if(openSide==='bottom'){h(r.x,r.y-thickness/2,r.w);h(r.x,r.y+r.h-thickness/2,left-r.x);h(right,r.y+r.h-thickness/2,r.x+r.w-right)}
+  else{h(r.x,r.y+r.h-thickness/2,r.w);h(r.x,r.y-thickness/2,left-r.x);h(right,r.y-thickness/2,r.x+r.w-right)}
+ }else{
+  h(r.x,r.y-thickness/2,r.w);h(r.x,r.y+r.h-thickness/2,r.w);v(r.x-thickness/2,r.y,r.h);v(r.x+r.w-thickness/2,r.y,r.h);
+ }
+ const p=thickness;for(const [x,y] of [[r.x-p/2,r.y-p/2],[r.x+r.w-p/2,r.y-p/2],[r.x-p/2,r.y+r.h-p/2],[r.x+r.w-p/2,r.y+r.h-p/2]])addSprite(texP,x,y,p,p,wallLayer,wallAlpha);
+}
+function fitWorld(contentW,contentH){const fit=Math.min((host.clientWidth-26)/contentW,(host.clientHeight-26)/contentH,1.35);const scale=fit*zoom;world.scale.set(scale);world.position.set((host.clientWidth-contentW*scale)/2+pan.x,(host.clientHeight-contentH*scale)/2+pan.y)}
+async function rebuild(){
+ if(!world)return;bgLayer.removeChildren();wallLayer.removeChildren();corridorLayer.removeChildren();gridLayer.clear();
+ const d=dims(),tee=$('layout').value==='tee',choice=$('opening').value,def=corridorDefs.find(c=>c.id===$('corridor').value)||corridorDefs[0];
+ if(tee&&def.id!=='C05'){status(`${def.id} n'est pas compatible avec le réseau en T à trois régions. Choisir C05.`,true);}
+ if(!tee&&!['C01','C02'].includes(def.id)){status(`${def.id} nécessite ses autres régions de branchement. Choisir C01 ou C02.`,true);}
+ const [f1,f2,f3,wh,wv,pillar]=await Promise.all([
+  load(biomeBase+'forest-01.webp'),load(biomeBase+'forest-02.webp'),load(biomeBase+'forest-03.webp'),
+  load(wallBase+'wall-straight-long.png'),load(wallBase+'wall-straight-long-vertical.png'),load(wallBase+'wall-end-pillar.png')
+ ]);
+ const t=34,margin=48;let rooms=[],contentW,contentH,valid=false;
+ if(!tee){
+  const gap=150;const a={x:margin,y:margin,w:d.w,h:d.h},b={x:margin+d.w+gap,y:margin,w:d.w,h:d.h};rooms=[a,b];contentW=margin*2+d.w*2+gap;contentH=margin*2+d.h;
+  for(const [i,r,tex] of [[0,a,f1],[1,b,f2]]){addSprite(tex,r.x,r.y,r.w,r.h,bgLayer);const title=new PIXI.Text({text:`RÉGION ${i?'B':'A'} · FORÊT`,style:{fontFamily:'Georgia',fontSize:13,fill:0xf0e4bd,fontWeight:'bold'}});title.anchor.set(.5,1);title.position.set(r.x+r.w/2,r.y-7);bgLayer.addChild(title)}
+  const vertical=def.id==='C02',sideA=vertical?'bottom':'right',sideB=vertical?'top':'left';
+  roomWallSet(a,sideA,choice,wh,wv,pillar,t);roomWallSet(b,sideB,choice,wh,wv,pillar,t);
+  if(def.id==='C01'){
+   const cy=a.y+a.h*(choice==='upper'?.36:choice==='lower'?.64:.5),targetW=gap+20,targetH=70;
+   const tex=await load(corridorBase+def.file);addSprite(tex,a.x+a.w-10,cy-targetH/2,targetW,targetH,corridorLayer);
+   valid=true;
+  }else if(def.id==='C02'){
+   // Vertical arrangement uses the same two independent regions, stacked.
+   bgLayer.removeChildren();wallLayer.removeChildren();rooms=[];
+   const top={x:margin,y:margin,w:d.w,h:d.h},bottom={x:margin,y:margin+d.h+gap,w:d.w,h:d.h};rooms=[top,bottom];contentW=margin*2+d.w;contentH=margin*2+d.h*2+gap;
+   for(const [i,r,tex] of [[0,top,f1],[1,bottom,f2]]){addSprite(tex,r.x,r.y,r.w,r.h,bgLayer);const title=new PIXI.Text({text:`RÉGION ${i?'B':'A'} · FORÊT`,style:{fontFamily:'Georgia',fontSize:13,fill:0xf0e4bd,fontWeight:'bold'}});title.anchor.set(.5,1);title.position.set(r.x+r.w/2,r.y-7);bgLayer.addChild(title)}
+   roomWallSet(top,'bottom',choice,wh,wv,pillar,t);roomWallSet(bottom,'top',choice,wh,wv,pillar,t);
+   const cx=top.x+top.w*(choice==='upper'?.36:choice==='lower'?.64:.5),targetW=70,targetH=gap+20,tex=await load(corridorBase+def.file);addSprite(tex,cx-targetW/2,top.y+top.h-10,targetW,targetH,corridorLayer);valid=true;
+  }
+ }else{
+  // Three independent regions around one genuine 3-port C05 junction (N/E/W).
+  const top={x:margin+ d.w+85,y:margin,w:d.w,h:d.h},left={x:margin,y:margin+d.h+100,w:d.w,h:d.h},right={x:margin+2*d.w+170,y:margin+d.h+100,w:d.w,h:d.h};rooms=[top,left,right];
+  contentW=margin*2+d.w*3+170;contentH=margin*2+d.h*2+150;
+  for(const [i,r,tex] of [[0,top,f1],[1,left,f2],[2,right,f3]]){addSprite(tex,r.x,r.y,r.w,r.h,bgLayer);const title=new PIXI.Text({text:`RÉGION ${['C','A','B'][i]} · FORÊT`,style:{fontFamily:'Georgia',fontSize:13,fill:0xf0e4bd,fontWeight:'bold'}});title.anchor.set(.5,1);title.position.set(r.x+r.w/2,r.y-7);bgLayer.addChild(title)}
+  roomWallSet(top,'bottom',choice,wh,wv,pillar,t);roomWallSet(left,'right',choice,wh,wv,pillar,t);roomWallSet(right,'left',choice,wh,wv,pillar,t);
+  const tex=await load(corridorBase+'C05-tee-north.png');
+  // C05's three terminal mouths are aligned with the three room openings; no underlay or dark frame.
+  const hubW=440,hubH=360,hubX=(contentW-hubW)/2,hubY=margin+d.h+16;
+  addSprite(tex,hubX,hubY,hubW,hubH,corridorLayer);valid=true;
+ }
+ drawGrid(contentW,contentH);fitWorld(contentW,contentH);
+ if(valid)status(tee?'C05 · jonction réelle à 3 branches · 3 régions autonomes · aucun socle ajouté':'Raccord direct · couloir préfabriqué sans socle de fond · 2 régions autonomes');
+}
+await app.init({background:'#121a11',resizeTo:host,antialias:true,autoDensity:true,resolution:Math.min(devicePixelRatio||1,2)});host.appendChild(app.canvas);world=new PIXI.Container();app.stage.addChild(world);bgLayer=new PIXI.Container();wallLayer=new PIXI.Container();corridorLayer=new PIXI.Container();gridLayer=new PIXI.Graphics();world.addChild(bgLayer,wallLayer,corridorLayer,gridLayer);
+$('layout').onchange=()=>{if($('layout').value==='tee')$('corridor').value='C05';else $('corridor').value='C01';rebuild()};$('corridor').onchange=rebuild;$('size').onchange=rebuild;$('opening').onchange=rebuild;
+$('grid').onclick=()=>{showGrid=!showGrid;$('grid').textContent='Grille : '+(showGrid?'oui':'non');rebuild()};$('zoom').oninput=e=>{$('zoomOut').value=e.target.value+'%';zoom=Number(e.target.value)/100;rebuild()};$('opacity').oninput=e=>{$('opacityOut').value=e.target.value+'%';wallAlpha=Number(e.target.value)/100;rebuild()};$('reset').onclick=()=>{pan={x:0,y:0};zoom=1;$('zoom').value=100;$('zoomOut').value='100%';rebuild()};
+host.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y};host.setPointerCapture(e.pointerId)});host.addEventListener('pointermove',e=>{if(!drag)return;pan.x=drag.px+e.clientX-drag.x;pan.y=drag.py+e.clientY-drag.y;const bounds=world.getBounds();world.position.set((host.clientWidth-bounds.width)/2+pan.x,(host.clientHeight-bounds.height)/2+pan.y)});host.addEventListener('pointerup',()=>drag=null);host.addEventListener('pointercancel',()=>drag=null);host.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.5,Math.min(1.5,zoom*(e.deltaY<0?1.08:.92)));$('zoom').value=Math.round(zoom*100);$('zoomOut').value=$('zoom').value+'%';rebuild()},{passive:false});window.addEventListener('resize',rebuild);
+try{await rebuild()}catch(e){console.error(e);status('Erreur de chargement : '+e.message,true)}
+</script></body></html>

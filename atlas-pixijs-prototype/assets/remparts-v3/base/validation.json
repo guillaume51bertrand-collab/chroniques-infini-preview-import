@@ -1,0 +1,9 @@
+{
+  "files": 40,
+  "unique_ids": 40,
+  "all_files_present": true,
+  "all_canvas_sizes_preserved": true,
+  "all_alpha_bounds_preserved": true,
+  "all_rgba": true,
+  "notes": "Visual integration in PixiJS has not yet been performed."
+}

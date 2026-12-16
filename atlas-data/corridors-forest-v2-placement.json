@@ -1,0 +1,155 @@
+{
+  "schema": "atlas-v11-corridors-placement/2.0",
+  "status": "prototype-test",
+  "principles": [
+    "regions are autonomous square or rectangular areas",
+    "corridors are independent connectors and never merge region terrain",
+    "corridor borders are visually narrower than V4 boundary walls",
+    "a corridor may only be placed when matching registered wall openings exist"
+  ],
+  "coordinate_system": {
+    "origin": "top-left of each region",
+    "directions": {
+      "N": [
+        0,
+        -1
+      ],
+      "E": [
+        1,
+        0
+      ],
+      "S": [
+        0,
+        1
+      ],
+      "W": [
+        -1,
+        0
+      ]
+    },
+    "units": "world pixels after applying atlas scale"
+  },
+  "opening_rules": {
+    "opening_width": "must equal corridor clear width; decorative sprite border may be narrower than wall thickness",
+    "alignment": "center of corridor port must coincide with center of wall opening",
+    "validation": [
+      "opening exists on source region",
+      "opening exists on destination region or next connected module",
+      "port direction matches opening normal",
+      "corridor clear width does not exceed opening width",
+      "no unregistered dangling port in a committed network"
+    ]
+  },
+  "assets_base": "../atlas-structures/corridors/forest/v1/",
+  "assets": [
+    {
+      "id": "C01",
+      "file": "C01-straight-horizontal.png",
+      "ports": [
+        "W",
+        "E"
+      ],
+      "type": "straight",
+      "rotation_deg": 0
+    },
+    {
+      "id": "C02",
+      "file": "C02-straight-vertical.png",
+      "ports": [
+        "N",
+        "S"
+      ],
+      "type": "straight",
+      "rotation_deg": 0
+    },
+    {
+      "id": "C03",
+      "file": "C03-elbow-east-south.png",
+      "ports": [
+        "N",
+        "E"
+      ],
+      "type": "elbow"
+    },
+    {
+      "id": "C04",
+      "file": "C04-elbow-west-south.png",
+      "ports": [
+        "N",
+        "W"
+      ],
+      "type": "elbow"
+    },
+    {
+      "id": "C05",
+      "file": "C05-tee-north.png",
+      "ports": [
+        "N",
+        "E",
+        "W"
+      ],
+      "type": "tee"
+    },
+    {
+      "id": "C06",
+      "file": "C06-tee-south.png",
+      "ports": [
+        "S",
+        "E",
+        "W"
+      ],
+      "type": "tee"
+    },
+    {
+      "id": "C07",
+      "file": "C07-tee-west.png",
+      "ports": [
+        "N",
+        "S",
+        "W"
+      ],
+      "type": "tee"
+    },
+    {
+      "id": "C08",
+      "file": "C08-tee-east.png",
+      "ports": [
+        "N",
+        "S",
+        "E"
+      ],
+      "type": "tee"
+    },
+    {
+      "id": "C09",
+      "file": "C09-crossroad.png",
+      "ports": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ],
+      "type": "crossroad"
+    },
+    {
+      "id": "C10",
+      "file": "C10-node.png",
+      "ports": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ],
+      "type": "node"
+    }
+  ],
+  "archiviste_placement_algorithm": [
+    "read the graph of regions and registered openings",
+    "select a prefab whose ports cover the intended route",
+    "rotate only by 90-degree increments and transform port directions accordingly",
+    "snap each port center to the matching opening center",
+    "verify clear-width compatibility and continuous walkable floor",
+    "reject the placement if any required opening is absent or any port remains unintentionally dangling",
+    "save corridor id, region endpoints, wall side, opening id, transform, and connected region ids"
+  ]
+}

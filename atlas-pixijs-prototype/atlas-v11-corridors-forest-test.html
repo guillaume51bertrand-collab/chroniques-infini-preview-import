@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas V11 — Couloirs forestiers V1</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#172016;color:#eee8d5;font:14px system-ui,sans-serif}header{padding:14px 16px;background:#24301f;border-bottom:1px solid #536044}h1{font: bold 20px Georgia;margin:0 0 4px}header p{margin:0;color:#c5c8b3}.bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;background:#1c271a;align-items:center}button{border:1px solid #71844d;border-radius:7px;background:#34452a;color:#fff4d7;padding:8px 12px}button.active{background:#61743e}#status{color:#c6d59c;margin-left:auto}.section{padding:12px 14px}.section h2{font: bold 17px Georgia;margin:5px 0 10px}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.tile{background:#263323;border:1px solid #526044;border-radius:8px;padding:8px;min-width:0}.tile img{width:100%;height:125px;object-fit:contain;background:repeating-conic-gradient(#394337 0 25%,#252e23 0 50%) 0/18px 18px}.tile b{display:block;margin-top:6px}.tile small{color:#bfc7a7}.stagewrap{height:420px;min-height:320px;background:#10170f;border:1px solid #526044;border-radius:8px;overflow:hidden}#stage{width:100%;height:100%}.note{color:#c9c6ae;font-size:13px;line-height:1.5}.footer{padding:14px;color:#aeb99a}
+</style></head><body>
+<header><h1>Les Chroniques de l’Infini — Atlas V11</h1><p>Couloirs forestiers V1 · Compléments indépendants des remparts V4</p></header>
+<div class="bar"><button id="galleryBtn" class="active">Bibliothèque des 10 sprites</button><button id="assemblyBtn">Test d’assemblage</button><button id="gridBtn">Grille : non</button><label>Zoom <input id="zoom" type="range" min="50" max="150" value="100"></label><button id="resetBtn">Réinitialiser</button><span id="status">Chargement…</span></div>
+<section id="gallery" class="section"><h2>Bibliothèque modulaire</h2><div class="gallery" id="tiles"></div><p class="note">Les aperçus montrent les PNG détourés avec transparence. Les ports cardinaux sont décrits dans le manifeste JSON et doivent être alignés sur des ouvertures réellement présentes dans les remparts.</p></section>
+<section id="assembly" class="section" hidden><h2>Exemple : deux régions reliées par un couloir droit</h2><div class="stagewrap"><div id="stage"></div></div><p class="note">Exemple de principe uniquement : le couloir est une couche indépendante, plus étroite que le rempart. Il ne fusionne pas les terrains des deux régions. Le raccord exact doit être ajusté aux ouvertures V4 validées.</p></section>
+<div class="footer">PixiJS 8.17.1 · Région = entité autonome · Couloir = connexion indépendante · Aucun passage sans ouverture enregistrée.</div>
+<script type="module">
+import * as PIXI from 'https://cdn.jsdelivr.net/npm/pixi.js@8.17.1/dist/pixi.mjs';
+const base='../atlas-structures/corridors/forest/v1/';
+const files=[
+['C01','Droit horizontal','C01-straight-horizontal.png','W · E'],['C02','Droit vertical','C02-straight-vertical.png','N · S'],['C03','Coude nord-est','C03-elbow-east-south.png','N · E'],['C04','Coude nord-ouest','C04-elbow-west-south.png','N · W'],['C05','Jonction T nord','C05-tee-north.png','N · E · W'],['C06','Jonction T sud','C06-tee-south.png','S · E · W'],['C07','Jonction T ouest','C07-tee-west.png','N · S · W'],['C08','Jonction T est','C08-tee-east.png','N · S · E'],['C09','Croisement','C09-crossroad.png','N · E · S · W'],['C10','Nœud / place','C10-node.png','N · E · S · W']];
+const tiles=document.getElementById('tiles');
+for(const [id,name,file,ports] of files){const el=document.createElement('div');el.className='tile';el.innerHTML=`<img src="${base+file}" alt="${name}"><b>${id} — ${name}</b><small>Ports : ${ports}</small>`;tiles.appendChild(el)}
+const gallery=document.getElementById('gallery'),assembly=document.getElementById('assembly');
+const galleryBtn=document.getElementById('galleryBtn'),assemblyBtn=document.getElementById('assemblyBtn');
+document.getElementById('galleryBtn').onclick=()=>{gallery.hidden=false;assembly.hidden=true;galleryBtn.classList.add('active');assemblyBtn.classList.remove('active')};
+document.getElementById('assemblyBtn').onclick=()=>{gallery.hidden=true;assembly.hidden=false;galleryBtn.classList.remove('active');assemblyBtn.classList.add('active');setTimeout(resize,50)};
+const app=new PIXI.Application();const host=document.getElementById('stage');let bg1,bg2,corridor,frame,grid=false,zoom=1;
+await app.init({background:'#172016',resizeTo:host,antialias:true,autoDensity:true,resolution:Math.min(devicePixelRatio||1,2)});host.appendChild(app.canvas);
+const world=new PIXI.Container();app.stage.addChild(world);
+const status=document.getElementById('status');
+try{
+ const [forest,wall]=await Promise.all([PIXI.Assets.load('../atlas-biomes/biome-forest/forest-01.webp'),PIXI.Assets.load(base+'C01-straight-horizontal.png')]);
+ bg1=new PIXI.Sprite(forest);bg2=new PIXI.Sprite(forest);corridor=new PIXI.Sprite(wall);corridor.anchor.set(.5);world.addChild(bg1,bg2);
+ frame=new PIXI.Graphics();world.addChild(frame);world.addChild(corridor);
+ const gridG=new PIXI.Graphics();world.addChild(gridG);window.gridG=gridG;
+ status.textContent='10 sprites + fond forestier chargés';
+ resize();
+}catch(e){console.error(e);status.textContent='Erreur de chargement : vérifier les chemins GitHub Pages';status.style.color='#ff9f91'}
+function resize(){if(!bg1||!bg2)return;const w=app.screen.width,h=app.screen.height;const roomW=Math.min(250,w*.28),roomH=Math.min(245,h*.66),gap=Math.min(150,w*.16);const total=roomW*2+gap;const x0=(w-total)/2,y=(h-roomH)/2;
+ for(const [sp,x] of [[bg1,x0],[bg2,x0+roomW+gap]]){const s=Math.max(roomW/sp.texture.width,roomH/sp.texture.height);sp.scale.set(s);sp.position.set(x,y);}
+ frame.clear();for(const x of [x0,x0+roomW+gap]) frame.rect(x,y,roomW,roomH).stroke({color:0xc2b77d,width:8});
+ const cW=gap+18,cH=Math.min(78,roomH*.34);corridor.width=cW;corridor.height=cH;corridor.position.set(x0+roomW+gap/2,y+roomH/2);
+ gridG.clear();if(grid){for(let xx=0;xx<w;xx+=32)gridG.moveTo(xx,0).lineTo(xx,h);for(let yy=0;yy<h;yy+=32)gridG.moveTo(0,yy).lineTo(w,yy);gridG.stroke({color:0xffffff,alpha:.15,width:1})}
+ world.scale.set(zoom);world.position.set(0,0);
+}
+function redrawGrid(){if(!bg1)return;resize()}
+document.getElementById('gridBtn').onclick=e=>{grid=!grid;e.target.textContent='Grille : '+(grid?'oui':'non');redrawGrid()};
+document.getElementById('zoom').oninput=e=>{zoom=Number(e.target.value)/100;world.scale.set(zoom)};
+document.getElementById('resetBtn').onclick=()=>{zoom=1;document.getElementById('zoom').value=100;world.scale.set(1);world.position.set(0,0)};
+window.addEventListener('resize',resize);
+</script></body></html>

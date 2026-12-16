@@ -1,0 +1,56 @@
+{
+  "version": "1.2.0",
+  "biomes": {
+    "forest": {
+      "target_count": 5,
+      "note": "Les quatre premiers fonds sont déjà testés dans PixiJS ; la variante 05 a également été affichée et testée visuellement.",
+      "variants": [
+        "forest-01",
+        "forest-02",
+        "forest-03",
+        "forest-04",
+        "forest-05"
+      ]
+    },
+    "glacial": {
+      "target_count": 5,
+      "status": "generated_pending_pixijs_validation",
+      "variants": [
+        {
+          "id": "ice-01",
+          "file": "ice-01-vallee-aurores.png",
+          "name": "Vallée des Aurores",
+          "composition": "large snowy basin, frozen waterfalls, aurora, mountain peaks"
+        },
+        {
+          "id": "ice-02",
+          "file": "ice-02-lac-glaces-brisees.png",
+          "name": "Lac des Glaces Brisées",
+          "composition": "fractured turquoise lake, ice cliffs, ancient stone remains"
+        },
+        {
+          "id": "ice-03",
+          "file": "ice-03-hautes-terres.png",
+          "name": "Hautes Terres Gelées",
+          "composition": "snow plateaus, crystal formations, conifer groves, natural passages"
+        },
+        {
+          "id": "ice-04",
+          "file": "ice-04-grand-lac-polaire.png",
+          "name": "Grand Lac Polaire",
+          "composition": "central frozen lake, glaciers, waterfalls, monumental ice shelves"
+        },
+        {
+          "id": "ice-05",
+          "file": "ice-05-foret-boreale.png",
+          "name": "Forêt Boréale Oubliée",
+          "composition": "snow-covered forest, ruins, frozen ponds and clearings"
+        }
+      ]
+    }
+  },
+  "rendering": {
+    "mode": "unmasked_full_background",
+    "note": "Fonds panoramiques illustrés non répétables ; coordonnées cartographiques et calques restent indépendants du fond."
+  }
+}

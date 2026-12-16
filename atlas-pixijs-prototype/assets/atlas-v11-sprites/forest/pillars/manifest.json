@@ -1,0 +1,32 @@
+{
+  "library": "Atlas V11",
+  "category": "pillars",
+  "projection": "top-down orthographic",
+  "format": "PNG RGBA",
+  "canvas": [
+    512,
+    512
+  ],
+  "assets": [
+    {
+      "id": "pillar-north",
+      "file": "pillar-north.png",
+      "orientation": "north / haut"
+    },
+    {
+      "id": "pillar-south",
+      "file": "pillar-south.png",
+      "orientation": "south / bas"
+    },
+    {
+      "id": "pillar-west",
+      "file": "pillar-west.png",
+      "orientation": "west / gauche"
+    },
+    {
+      "id": "pillar-east",
+      "file": "pillar-east.png",
+      "orientation": "east / droite"
+    }
+  ]
+}

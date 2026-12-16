@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas V11 — Évaluation graphique Phaser 4.3</title>
+<style>
+:root{color-scheme:dark;--bg:#111a12;--panel:#1d2b1d;--line:#536846;--txt:#e8e2c8;--muted:#b9c3a9}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font:14px system-ui}
+header{height:auto;min-height:54px;padding:10px 16px;background:#1d2b1d;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+h1{font: bold 18px Georgia;margin:0}header small{color:var(--muted)}
+#toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;background:#172318;border-bottom:1px solid var(--line)}
+label{display:flex;align-items:center;gap:6px;color:var(--muted)}select,button{background:#30412d;color:var(--txt);border:1px solid #71835a;border-radius:6px;padding:7px 10px}
+input{accent-color:#bdd18c}output{min-width:42px;color:#e3e7c9}
+#status{margin-left:auto;color:#c5d69c}#stage{position:absolute;inset:112px 0 0 0}
+#help{position:absolute;left:12px;bottom:10px;padding:7px 10px;background:#111a12cc;border:1px solid #536846;border-radius:6px;color:#cbd2bd;font-size:12px;pointer-events:none}
+#bootError{display:none;position:absolute;inset:12px 12px auto;padding:12px;background:#472b25;border:1px solid #bb7864;border-radius:8px;z-index:5;white-space:pre-wrap}
+@media(max-width:700px){#stage{inset:150px 0 0 0}#status{width:100%;margin-left:0}}
+</style>
+</head>
+<body>
+<header><h1>Les Chroniques de l’Infini — Atlas V11</h1><small>Évaluation graphique avec Phaser 4.3 · vrais PNG forestiers V4 / V1</small></header>
+<div id="toolbar">
+<label>Configuration <select id="layout"><option value="horizontal">2 régions — raccord horizontal</option><option value="vertical">2 régions — raccord vertical</option><option value="tee">3 régions — jonction en T</option><option value="cross">4 régions — croisement en X</option></select></label>
+<label>Dimensions <select id="size"><option value="medium">Standard</option><option value="small">Compact</option><option value="large">Grande région</option></select></label>
+<label>Zoom <input id="zoom" type="range" min="35" max="140" value="70"><output id="zoomOut">70%</output></label>
+<button id="grid">Grille : non</button><button id="reset">Recentrer</button>
+<span id="status">Chargement du moteur Phaser…</span>
+</div>
+<div id="stage"><div id="bootError"></div></div>
+<div id="help">Glisser pour déplacer · Molette pour zoomer · Choisir une configuration · Assets chargés depuis atlas-biomes et atlas-structures</div>
+<script type="module">
+const statusEl=document.getElementById('status');
+const errorEl=document.getElementById('bootError');
+function fail(message){statusEl.textContent='Échec du démarrage';statusEl.style.color='#ffad9e';errorEl.style.display='block';errorEl.textContent=message;}
+let Phaser;
+try {
+  const mod = await import('https://cdn.jsdelivr.net/npm/phaser@4.3.0/dist/phaser.esm.js');
+  Phaser = mod.default || mod;
+} catch(e) {
+  fail('Impossible de charger Phaser 4.3 depuis jsDelivr.\\nVérifie la connexion réseau ou utilise le pack avec une copie locale de Phaser.\\nDétail : '+e.message);
+  throw e;
+}
+const ROOT='../';
+const ASSETS={
+ forest:ROOT+'atlas-biomes/biome-forest/forest-01.webp',
+ forest2:ROOT+'atlas-biomes/biome-forest/forest-02.webp',
+ wallH:ROOT+'atlas-structures/walls/forest/v4/wall-straight-long.png',
+ wallV:ROOT+'atlas-structures/walls/forest/v4/wall-straight-long-vertical.png',
+ pillar:ROOT+'atlas-structures/walls/forest/v4/wall-end-pillar.png',
+ corridorH:ROOT+'atlas-structures/corridors/forest/v1/C01-straight-horizontal.png',
+ corridorV:ROOT+'atlas-structures/corridors/forest/v1/C02-straight-vertical.png'
+};
+const stage=document.getElementById('stage');
+let game,sceneRef,gridOn=false,drag=null,zoom=.7;
+const layoutSel=document.getElementById('layout'),sizeSel=document.getElementById('size');
+class AtlasScene extends Phaser.Scene{
+ constructor(){super('Atlas');this.roomObjects=[];this.gridGraphics=null}
+ preload(){
+   this.load.on('loaderror',file=>{statusEl.textContent='Ressource introuvable : '+file.key;statusEl.style.color='#ffad9e'});
+   for(const [key,url] of Object.entries(ASSETS)) this.load.image(key,url);
+   this.load.on('complete',()=>{statusEl.textContent='Assets chargés — rendu Phaser 4.3 actif';});
+ }
+ create(){
+   sceneRef=this;
+   this.cameras.main.setBackgroundColor('#111a12');
+   this.world=this.add.container(0,0);
+   this.gridGraphics=this.add.graphics();this.world.add(this.gridGraphics);
+   this.drawAssembly();
+   this.input.on('pointerdown',p=>{if(p.y>0){drag={x:p.x,y:p.y,sx:this.cameras.main.scrollX,sy:this.cameras.main.scrollY};}});
+   this.input.on('pointerup',()=>drag=null);
+   this.input.on('pointermove',p=>{if(drag && p.isDown){this.cameras.main.scrollX=drag.sx-(p.x-drag.x)/this.cameras.main.zoom;this.cameras.main.scrollY=drag.sy-(p.y-drag.y)/this.cameras.main.zoom;}});
+   this.input.on('wheel',(p,objs,dx,dy)=>{zoom=Phaser.Math.Clamp(zoom*(dy>0?.92:1.08),.3,1.5);this.cameras.main.setZoom(zoom);document.getElementById('zoom').value=Math.round(zoom*100);document.getElementById('zoomOut').value=Math.round(zoom*100)+'%';});
+   this.scale.on('resize',()=>this.centerWorld());
+   this.centerWorld();
+ }
+ clearWorld(){this.world.removeAll(true);this.gridGraphics=this.make.graphics({x:0,y:0,add:false});this.world.add(this.gridGraphics);}
+ roomDims(){const v=sizeSel.value;return v==='small'?{w:300,h:250}:v==='large'?{w:440,h:360}:{w:370,h:305};}
+ addImage(key,x,y,w,h,originX=0,originY=0){
+   const im=this.add.image(x,y,key).setOrigin(originX,originY).setDisplaySize(w,h);
+   this.world.add(im);return im;
+ }
+ addRoom(x,y,w,h,key,label){
+   // Biome image is intentionally scaled as one continuous authored painting, not tiled.
+   this.addImage(key,x,y,w,h);
+   const t=36,p=34;
+   this.addImage('wallH',x+w/2,y-t/2,w,t,.5,.5);
+   this.addImage('wallH',x+w/2,y+h-t/2,w,t,.5,.5);
+   this.addImage('wallV',x-t/2,y+h/2,t,h,.5,.5);
+   this.addImage('wallV',x+w-t/2,y+h/2,t,h,.5,.5);
+   for(const [cx,cy] of [[x,y],[x+w,y],[x,y+h],[x+w,y+h]]) this.addImage('pillar',cx,cy,p,p,.5,.5);
+   const title=this.add.text(x+w/2,y-14,label,{fontFamily:'Georgia',fontSize:'14px',fontStyle:'bold',color:'#f0e4bd',stroke:'#182016',strokeThickness:4}).setOrigin(.5,1);
+   this.world.add(title);
+ }
+ addCorridorH(x,y,w,h){this.addImage('corridorH',x,y,w,h,.5,.5)}
+ addCorridorV(x,y,w,h){this.addImage('corridorV',x,y,w,h,.5,.5)}
+ drawAssembly(){
+   this.clearWorld();
+   const d=this.roomDims(),gap=180,m=70,layout=layoutSel.value;
+   if(layout==='horizontal'){
+     this.addRoom(m,m,d.w,d.h,'forest','RÉGION A · FORÊT');
+     this.addRoom(m+d.w+gap,m,d.w,d.h,'forest2','RÉGION B · FORÊT');
+     this.addCorridorH(m+d.w+gap/2,m+d.h*.5,gap+64,d.h*.30+26);
+     this.bounds={w:2*m+2*d.w+gap,h:2*m+d.h};
+   } else if(layout==='vertical'){
+     this.addRoom(m,m,d.w,d.h,'forest','RÉGION A · FORÊT');
+     this.addRoom(m,m+d.h+gap,d.w,d.h,'forest2','RÉGION B · FORÊT');
+     this.addCorridorV(m+d.w*.5,m+d.h+gap/2,d.w*.30+26,gap+64);
+     this.bounds={w:2*m+d.w,h:2*m+2*d.h+gap};
+   } else if(layout==='tee'){
+     this.addRoom(m+d.w+gap/2,m,d.w,d.h,'forest','RÉGION A · FORÊT');
+     this.addRoom(m,m+d.h+gap,d.w,d.h,'forest2','RÉGION B · FORÊT');
+     this.addRoom(m+2*d.w+gap,m+d.h+gap,d.w,d.h,'forest','RÉGION C · FORÊT');
+     this.addCorridorV(m+d.w+gap/2+d.w/2,m+d.h+gap/2,d.w*.30+26,gap+64);
+     this.addCorridorH(m+d.w+gap/2,m+d.h+gap/2,2*d.w+gap+64,d.h*.30+26);
+     this.bounds={w:2*m+3*d.w+gap,h:2*m+2*d.h+gap};
+   } else {
+     const cx=m+d.w+gap/2,cy=m+d.h+gap/2;
+     this.addRoom(cx-d.w/2,m,d.w,d.h,'forest','RÉGION N · FORÊT');
+     this.addRoom(m,cy-d.h/2,d.w,d.h,'forest2','RÉGION O · FORÊT');
+     this.addRoom(cx+d.w/2+gap,m+0,d.w,d.h,'forest','RÉGION E · FORÊT');
+     this.addRoom(cx-d.w/2,cy+d.h/2+gap,d.w,d.h,'forest2','RÉGION S · FORÊT');
+     this.addCorridorV(cx,m+d.h+gap/2,d.w*.30+26,2*d.h+gap+64);
+     this.addCorridorH(m+d.w+gap/2,cy,2*d.w+gap+64,d.h*.30+26);
+     this.bounds={w:2*m+3*d.w+2*gap,h:2*m+3*d.h+2*gap};
+   }
+   this.drawGrid();
+   this.centerWorld();
+ }
+ drawGrid(){
+   this.gridGraphics.clear();if(!gridOn)return;
+   const b=this.bounds||{w:1000,h:700};this.gridGraphics.lineStyle(1,0xffffff,.13);
+   for(let x=0;x<b.w;x+=32){this.gridGraphics.beginPath();this.gridGraphics.moveTo(x,0);this.gridGraphics.lineTo(x,b.h);this.gridGraphics.strokePath();}
+   for(let y=0;y<b.h;y+=32){this.gridGraphics.beginPath();this.gridGraphics.moveTo(0,y);this.gridGraphics.lineTo(b.w,y);this.gridGraphics.strokePath();}
+ }
+ centerWorld(){
+   if(!this.bounds)return;
+   const z=this.cameras.main.zoom||zoom;
+   this.cameras.main.centerOn(this.bounds.w/2,this.bounds.h/2);
+ }
+}
+try{
+ game=new Phaser.Game({type:Phaser.AUTO,parent:stage,width:stage.clientWidth,height:stage.clientHeight,backgroundColor:'#111a12',antialias:true,scale:{mode:Phaser.Scale.RESIZE},scene:[AtlasScene],render:{antialias:true,pixelArt:false,roundPixels:false}});
+ const ready=()=>{statusEl.textContent='Phaser actif — chargement des PNG…';};
+ game.events.once('ready',ready);
+}catch(e){fail('Erreur pendant la création du jeu Phaser : '+e.message);}
+layoutSel.addEventListener('change',()=>sceneRef?.drawAssembly());
+sizeSel.addEventListener('change',()=>sceneRef?.drawAssembly());
+document.getElementById('grid').addEventListener('click',()=>{gridOn=!gridOn;document.getElementById('grid').textContent='Grille : '+(gridOn?'oui':'non');sceneRef?.drawAssembly()});
+document.getElementById('zoom').addEventListener('input',e=>{zoom=Number(e.target.value)/100;document.getElementById('zoomOut').value=e.target.value+'%';if(sceneRef)sceneRef.cameras.main.setZoom(zoom)});
+document.getElementById('reset').addEventListener('click',()=>{zoom=.7;document.getElementById('zoom').value=70;document.getElementById('zoomOut').value='70%';if(sceneRef){sceneRef.cameras.main.setZoom(zoom);sceneRef.centerWorld()}});
+</script>
+</body></html>
