@@ -25,7 +25,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
  const BIOMES=['forest','ice','desert','plains','ocean','volcanic','marsh'];
  const LABEL={forest:'Forêt',ice:'Glaciaire',desert:'Désert',plains:'Plaines ancestrales',ocean:'Océan',volcanic:'Volcanique',marsh:'Marais'};
  const $=id=>document.getElementById(id),status=$('status'),stats=$('stats'),tabs=$('tabs'),details=$('details');
- const assets=[],failed=[];let game=null,active='all',loaded=0;
+ const assets=[],failed=[];let game=null,active='all',loaded=0,treeWarning='';
  const add=(path,kind,biome,group,extra={})=>{if(assets.some(a=>a.path===path))return;assets.push({path,url:RAW+path,kind,biome:biome||'—',group:group||'',...extra});};
  const bg=(biome,files)=>files.forEach(file=>add(file,'background',biome,'Fonds · '+LABEL[biome]));
  const p='atlas-pixijs-prototype/assets/biomes/';
