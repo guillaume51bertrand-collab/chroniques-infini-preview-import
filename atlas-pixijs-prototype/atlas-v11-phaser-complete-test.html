@@ -131,14 +131,16 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
     const base=folder=>'atlas-pixijs-prototype/assets/atlas-v11-sprites/'+folder+'/';
     const find=path=>assets.findIndex(a=>a.path===path);
     const texture=path=>{const i=find(path);return i>=0&&this.textures.exists('asset-'+i)?this.textures.get('asset-'+i):null;};
-    const drawNative=(path,x,y,maxW,maxH,depth=3,flipX=false,flipY=false)=>{
+    const drawNative=(path,x,y,maxW,maxH,depth=3,flipX=false,flipY=false,tint=null)=>{
      const t=texture(path);
      if(!t){this.add.text(x,y,'ABSENT V11 : '+path.split('/').pop(),{fontSize:'10px',color:'#ff8585'}).setOrigin(.5);return null;}
      const frame=t.get(),scale=Math.min(maxW/frame.width,maxH/frame.height);
-     return this.add.image(x,y,'asset-'+find(path)).setScale(scale).setFlipX(flipX).setFlipY(flipY).setDepth(depth);
+     const img=this.add.image(x,y,'asset-'+find(path)).setScale(scale).setFlipX(flipX).setFlipY(flipY).setDepth(depth);
+     if(tint!==null)img.setTint(tint);
+     return img;
     };
-    this.add.text(28,16,'TEST V11 STRICT · CINQ PIÈCES FERMÉES · RÉSEAU DE TÉLÉPORTATION',{fontSize:'22px',fontStyle:'bold',color:'#f5e8c7'});
-    this.add.text(28,45,'5 biomes · 4 remparts par pièce · 10 portails · 5 liaisons bidirectionnelles · aucun couloir ni sprite V2/V3/V4',{fontSize:'13px',color:'#a9bac3'});
+    this.add.text(28,16,'TEST V11 STRICT · CINQ PIÈCES FERMÉES · PILIERS DES 5 BIOMES',{fontSize:'22px',fontStyle:'bold',color:'#f5e8c7'});
+    this.add.text(28,45,'5 biomes · 20 piliers directionnels · 10 portails · 5 liaisons bidirectionnelles · aucun sprite V2/V3/V4',{fontSize:'13px',color:'#a9bac3'});
     const rooms=[
      {id:'A',x:38,y:145,w:390,h:350,label:'A · FORÊT ANCESTRALE',folder:'forest',bg:'atlas-pixijs-prototype/assets/biomes/forest-03.webp'},
      {id:'B',x:490,y:145,w:390,h:350,label:'B · GRAND DÉSERT',folder:'desert',bg:'atlas-pixijs-prototype/assets/biomes/desert/desert-03.webp'},
@@ -184,14 +186,20 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
        drawNative(vPath,r.x+r.w-segW/2-3,y,segW,segH,4,true);
       }
      }
-     // Aucun sprite d'angle : les deux familles de murs V11 se rejoignent directement.
-     if(r.id==='A'){
-      const pillarBase='atlas-pixijs-prototype/assets/atlas-v11-sprites/forest/pillars/';
-      drawNative(pillarBase+'pillar-north.png',r.x+28,r.y+28,64,64,7);
-      drawNative(pillarBase+'pillar-east.png',r.x+r.w-28,r.y+28,64,64,7);
-      drawNative(pillarBase+'pillar-south.png',r.x+r.w-28,r.y+r.h-28,64,64,7);
-      drawNative(pillarBase+'pillar-west.png',r.x+28,r.y+r.h-28,64,64,7);
-     }
+     // Piliers aux quatre coins : chaque biome charge sa propre famille V11.
+     // Les sprites de base sont harmonisés par teinte jusqu'à la finalisation des variantes peintes.
+     const pillarBase=base(r.folder)+'pillars/';
+     const pillarTint={
+      forest:0xffffff, desert:0xe9b66b, 'ancestral-plains':0xc6b77c,
+      ice:0x9fc9e8, volcanic:0xc96a4a, marsh:0x8ca77a, ocean:0x78aebc
+     }[r.folder]||0xffffff;
+     const pillarDefs=[
+      ['north',r.x+28,r.y+28],['east',r.x+r.w-28,r.y+28],
+      ['south',r.x+r.w-28,r.y+r.h-28],['west',r.x+28,r.y+r.h-28]
+     ];
+     pillarDefs.forEach(([direction,x,y])=>
+      drawNative(pillarBase+'pillar-'+direction+'.png',x,y,64,64,7,false,false,pillarTint)
+     );
      this.add.text(cx,r.y-22,r.label,{fontSize:'14px',fontStyle:'bold',color:'#f5e8c7'}).setOrigin(.5);
      const defs=endpointDefs[r.id];
      defs.forEach((def,i)=>{
