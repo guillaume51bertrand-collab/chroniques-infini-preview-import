@@ -122,43 +122,76 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
    create(){this.cameras.main.setBackgroundColor('#0b1319');}
    drawTwoRooms(){
     this.cameras.main.setBackgroundColor('#0b1319');
-    const findPath=suffix=>assets.findIndex(a=>a.path.endsWith(suffix));
-    const key=suffix=>{const i=findPath(suffix);return i>=0&&this.textures.exists('asset-'+i)?'asset-'+i:null;};
-    const addFit=(suffix,x,y,w,h,depth=2)=>{const k=key(suffix);if(!k){this.add.text(x-w/2,y,'SPRITE ABSENT : '+suffix,{fontSize:'12px',color:'#ff8585'});return null;}return this.add.image(x,y,k).setDisplaySize(w,h).setDepth(depth);};
-    this.add.text(28,18,'TEST DE DEUX PIÈCES FERMÉES · REMPARTS V11 TOP-DOWN',{fontSize:'22px',fontStyle:'bold',color:'#f5e8c7'});
-    this.add.text(28,48,'Deux enceintes autonomes · aucune porte ni couloir · une liaison logique unique par paire de portails',{fontSize:'14px',color:'#a9bac3'});
+    const exactPath=folder=>name=>'atlas-pixijs-prototype/assets/atlas-v11-sprites/'+folder+'/'+name+'.png';
+    const find=path=>assets.findIndex(a=>a.path===path);
+    const texture=path=>{const i=find(path);return i>=0&&this.textures.exists('asset-'+i)?this.textures.get('asset-'+i):null;};
+    const drawNative=(path,x,y,maxW,maxH,depth=3,flipX=false,flipY=false)=>{
+     const t=texture(path);
+     if(!t){this.add.text(x,y,'ABSENT V11 : '+path.split('/').pop(),{fontSize:'11px',color:'#ff8585'}).setOrigin(.5);return null;}
+     const frame=t.get();
+     const scale=Math.min(maxW/frame.width,maxH/frame.height);
+     return this.add.image(x,y,'asset-'+find(path)).setScale(scale).setFlipX(flipX).setFlipY(flipY).setDepth(depth);
+    };
+    this.add.text(28,18,'TEST V11 STRICT · DEUX PIÈCES FERMÉES · TÉLÉPORTATION',{fontSize:'22px',fontStyle:'bold',color:'#f5e8c7'});
+    this.add.text(28,48,'Sources exclusives : manifeste atlas-v11-sprites · aucun sprite V2/V3/V4, aucun décor ajouté',{fontSize:'14px',color:'#a9bac3'});
     const rooms=[
      {x:90,y:125,w:520,h:500,label:'PIÈCE A · FORÊT ANCESTRALE',bg:'atlas-pixijs-prototype/assets/biomes/forest-03.webp',folder:'forest'},
      {x:760,y:125,w:520,h:500,label:'PIÈCE B · GRAND DÉSERT',bg:'atlas-pixijs-prototype/assets/biomes/desert/desert-03.webp',folder:'desert'}
     ];
     const portalPoints=[];
     rooms.forEach((r,idx)=>{
-     const cx=r.x+r.w/2,cy=r.y+r.h/2,bgKey=key(r.bg);
-     this.add.rectangle(cx,cy,r.w,r.h,0x24352d).setStrokeStyle(2,0x71806b).setDepth(0);
-     if(bgKey)this.add.image(cx,cy,bgKey).setDisplaySize(r.w-28,r.h-28).setDepth(1).setAlpha(.96);
-     addFit('atlas-pixijs-prototype/assets/atlas-v11-sprites/'+r.folder+'/rempart-horizontal.png',cx,r.y+4,r.w-28,92,3);
-     const bottom=addFit('atlas-pixijs-prototype/assets/atlas-v11-sprites/'+r.folder+'/rempart-horizontal.png',cx,r.y+r.h-4,r.w-28,92,3);if(bottom)bottom.setFlipY(true);
-     addFit('atlas-pixijs-prototype/assets/atlas-v11-sprites/'+r.folder+'/rempart-vertical.png',r.x+4,cy,88,r.h-24,3);
-     const right=addFit('atlas-pixijs-prototype/assets/atlas-v11-sprites/'+r.folder+'/rempart-vertical.png',r.x+r.w-4,cy,88,r.h-24,3);if(right)right.setFlipX(true);
-     const corner='atlas-pixijs-prototype/assets/atlas-v11-sprites/'+r.folder+'/angle.png';
-     [[r.x+48,r.y+45,0],[r.x+r.w-48,r.y+45,90],[r.x+r.w-48,r.y+r.h-45,180],[r.x+48,r.y+r.h-45,270]].forEach(([x,y,a])=>{const im=addFit(corner,x,y,92,88,4);if(im)im.setAngle(a);});
+     const cx=r.x+r.w/2,cy=r.y+r.h/2,base=exactPath(r.folder);
+     const bgIndex=find(r.bg);
+     this.add.rectangle(cx,cy,r.w,r.h,0x24352d).setStrokeStyle(1,0x71806b).setDepth(0);
+     if(bgIndex>=0&&this.textures.exists('asset-'+bgIndex))this.add.image(cx,cy,'asset-'+bgIndex).setDisplaySize(r.w-38,r.h-38).setDepth(1);
+     // Répétition de segments à échelle uniforme : aucune déformation des PNG V11.
+     const hPath=base('rempart-horizontal'),vPath=base('rempart-vertical'),cornerPath=base('angle');
+     const hTex=texture(hPath),vTex=texture(vPath);
+     const hFrame=hTex&&hTex.get(),vFrame=vTex&&vTex.get();
+     if(hFrame){
+      const scale=0.48,segW=hFrame.width*scale,segH=hFrame.height*scale;
+      const count=Math.ceil((r.w-80)/segW),start=cx-((count-1)*segW)/2;
+      for(let n=0;n<count;n++){
+       const x=start+n*segW;
+       drawNative(hPath,x,r.y+segH/2+4,segW,segH,4);
+       drawNative(hPath,x,r.y+r.h-segH/2-4,segW,segH,4,false,true);
+      }
+     }
+     if(vFrame){
+      const scale=0.48,segW=vFrame.width*scale,segH=vFrame.height*scale;
+      const count=Math.ceil((r.h-80)/segH),start=cy-((count-1)*segH)/2;
+      for(let n=0;n<count;n++){
+       const y=start+n*segH;
+       drawNative(vPath,r.x+segW/2+4,y,segW,segH,4);
+       drawNative(vPath,r.x+r.w-segW/2-4,y,segW,segH,4,true);
+      }
+     }
+     const corners=[
+      [r.x+45,r.y+45,0,false,false],
+      [r.x+r.w-45,r.y+45,90,true,false],
+      [r.x+r.w-45,r.y+r.h-45,180,true,true],
+      [r.x+45,r.y+r.h-45,270,false,true]
+     ];
+     corners.forEach(([x,y,angle,fx,fy])=>{
+      const im=drawNative(cornerPath,x,y,100,95,5,fx,fy);
+      if(im)im.setAngle(angle);
+     });
      this.add.text(cx,r.y-24,r.label,{fontSize:'16px',fontStyle:'bold',color:'#f5e8c7'}).setOrigin(.5);
-     const portal='atlas-pixijs-prototype/assets/atlas-v11-sprites/'+r.folder+'/portail-topdown.png';
-     const px=cx,py=cy+12,pi=addFit(portal,px,py,126,126,7);
+     const portalPath=base('portail-topdown'),px=cx,py=cy+4;
+     const portalIndex=find(portalPath);
+     const pi=drawNative(portalPath,px,py,104,104,7);
      if(pi){pi.setInteractive({useHandCursor:true});pi.on('pointerdown',()=>this.teleportTo(idx===0?1:0));}
      portalPoints.push({x:px,y:py});
-     this.add.text(cx,cy+100,'PORTAIL '+(idx===0?'A':'B'),{fontSize:'12px',fontStyle:'bold',color:'#f4d58c'}).setOrigin(.5).setDepth(8);
-     addFit('atlas-pixijs-prototype/assets/atlas-v11-sprites/'+r.folder+'/ruine.png',r.x+115,r.y+r.h-125,82,76,5);
-     addFit('atlas-pixijs-prototype/assets/atlas-v11-sprites/'+r.folder+'/pilier.png',r.x+r.w-110,r.y+125,55,72,5);
+     this.add.text(cx,cy+74,'PORTAIL '+(idx===0?'A':'B'),{fontSize:'12px',fontStyle:'bold',color:'#f4d58c'}).setOrigin(.5).setDepth(8);
     });
     this.add.text(685,335,'✦',{fontSize:'34px',color:'#75d7c0'}).setOrigin(.5).setDepth(8);
     this.add.text(685,375,'LIEN UNIQUE',{fontSize:'13px',fontStyle:'bold',color:'#75d7c0'}).setOrigin(.5).setDepth(8);
     this.add.text(685,395,'TÉLÉPORTATION',{fontSize:'11px',color:'#a9bac3'}).setOrigin(.5).setDepth(8);
-    this.player=this.add.circle(portalPoints[0].x,portalPoints[0].y+76,11,0xffe39a).setStrokeStyle(3,0x17232b).setDepth(10);
+    this.player=this.add.circle(portalPoints[0].x,portalPoints[0].y+64,9,0xffe39a).setStrokeStyle(2,0x17232b).setDepth(10);
     this.playerRoom=0;this.portalPoints=portalPoints;
     this.add.text(28,690,'INTERACTION : clique sur le portail A ou B pour téléporter le marqueur vers l’autre pièce.',{fontSize:'15px',color:'#eef4f6'});
     this.teleportStatus=this.add.text(28,720,'Marqueur de test : pièce A · téléportation prête.',{fontSize:'14px',color:'#75d7c0'});
-    this.add.text(28,758,'Contrôle attendu : 2 périmètres fermés (4 côtés chacun), 0 passage mural, 0 corridor, 1 liaison de téléportation A ↔ B.',{fontSize:'13px',color:'#a9bac3'});
+    this.add.text(28,758,'Règle : 2 enceintes fermées · 4 côtés chacune · uniquement sprites du manifeste V11 · 1 liaison A ↔ B.',{fontSize:'13px',color:'#a9bac3'});
    }
    teleportTo(target){
     if(!this.player||!this.portalPoints)return;
