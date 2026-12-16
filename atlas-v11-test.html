@@ -203,9 +203,25 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
     const linkText=links.map(pair=>pair.join(' ↔ ')).join('   ·   ');
     this.add.text(28,1018,'RÉSEAU : '+linkText,{fontSize:'13px',color:'#75d7c0'});
     this.add.text(28,1045,'INTERACTION : clique sur n’importe quel portail pour envoyer le marqueur à son portail jumelé.',{fontSize:'13px',color:'#eef4f6'});
-    this.player=this.add.circle(endpoints[0].x,endpoints[0].y+57,8,0xffe39a).setStrokeStyle(2,0x17232b).setDepth(12);
+    // Sceau de navigation V11 : anneau runique, quatre repères cardinaux et noyau lumineux.
+    this.player=this.add.container(endpoints[0].x,endpoints[0].y+57).setDepth(30);
+    const seal=this.add.graphics();
+    seal.fillStyle(0x38e5bd,0.14);seal.fillCircle(0,0,28);
+    seal.lineStyle(2.5,0xffe39a,0.98);seal.strokeCircle(0,0,21);
+    seal.lineStyle(1.4,0x67f2d2,0.95);seal.strokeCircle(0,0,14);
+    seal.lineStyle(2.2,0xffe39a,1);
+    seal.lineBetween(0,-29,0,-21);seal.lineBetween(0,21,0,29);
+    seal.lineBetween(-29,0,-21,0);seal.lineBetween(21,0,29,0);
+    seal.lineStyle(1.4,0x67f2d2,0.95);
+    seal.lineBetween(-17,-17,-12,-12);seal.lineBetween(17,-17,12,-12);
+    seal.lineBetween(-17,17,-12,12);seal.lineBetween(17,17,12,12);
+    seal.fillStyle(0xffe39a,1);seal.beginPath();seal.moveTo(0,-9);seal.lineTo(7,0);seal.lineTo(0,9);seal.lineTo(-7,0);seal.closePath();seal.fillPath();
+    seal.fillStyle(0x42e8c1,1);seal.fillCircle(0,0,3);
+    this.player.add(seal);
+    this.markerPulse=this.tweens.add({targets:this.player,scaleX:1.08,scaleY:1.08,duration:760,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
     this.currentEndpoint='A1';
-    this.teleportStatus=this.add.text(28,1072,'Marqueur de test : pièce A · portail A1 · réseau prêt.',{fontSize:'13px',color:'#75d7c0'});
+    this.teleportStatus=this.add.text(28,1072,'Sceau de navigation actif · pièce A · portail A1.',{fontSize:'13px',color:'#75d7c0'});
+    this.add.text(28,1123,'NAVIGATION : la caméra accompagne chaque téléportation et cadre automatiquement la pièce d’arrivée.',{fontSize:'11px',color:'#a9bac3'});
     const pillarTotal=rooms.reduce((sum,r)=>sum+(r.pillarsDrawn||0),0);
     this.add.text(28,1100,'PILIERS V11 : '+pillarTotal+'/20 chargés · 5 pièces fermées · 10 portails · 5 liens bidirectionnels.',{fontSize:'12px',color:pillarTotal===20?'#75d7c0':'#ff8585'});
    }
@@ -214,14 +230,27 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
     const source=this.endpoints.find(e=>e.id===endpointId);
     const target=source&&this.endpoints.find(e=>e.id===source.pair);
     if(!source||!target)return;
-    this.player.setPosition(target.x,target.y+57);
-    this.currentEndpoint=target.id;
-    if(this.teleportStatus)this.teleportStatus.setText('Téléportation réussie : '+source.id+' → '+target.id+' · pièce '+target.room+'.');
+    const camera=this.cameras.main,arrivalX=target.x,arrivalY=target.y+57;
+    if(this.navigationTween)this.navigationTween.stop();
+    camera.stopFollow();
+    // Le sceau se déplace pendant que la caméra le suit ; le zoom se resserre en douceur.
+    camera.startFollow(this.player,false,0.13,0.13);
+    this.navigationTween=this.tweens.add({
+     targets:this.player,x:arrivalX,y:arrivalY,duration:850,ease:'Sine.easeInOut',
+     onComplete:()=>{
+      camera.stopFollow();
+      camera.centerOn(arrivalX,arrivalY);
+      this.currentEndpoint=target.id;
+      if(this.teleportStatus)this.teleportStatus.setText('Téléportation réussie : '+source.id+' → '+target.id+' · pièce '+target.room+' · caméra recentrée.');
+     }
+    });
+    this.tweens.add({targets:camera,zoom:1.22,duration:850,ease:'Sine.easeInOut'});
    }
    draw(filter){
     this.children.removeAll();
     this.cameras.main.setScroll(0,0);
     this.cameras.main.setZoom(1);
+    this.cameras.main.stopFollow();
     if(filter==='rooms'){this.drawFiveRooms();$('viewport').scrollTop=0;return;}
     $('viewport').style.height='74vh';
     this.scale.resize(1370,Math.max(850,80+Math.ceil(assets.length/5)*215));
