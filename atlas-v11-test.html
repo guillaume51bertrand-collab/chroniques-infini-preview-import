@@ -215,7 +215,17 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
      house.on('pointerdown',()=>{
       window.parent.postMessage({
        type:'atlas:archiviste-interaction',
-       payload:{spriteId:'CON-002',name:'Maison de village',biome:'Forêt ancestrale',regionId:'A'}
+       payload:{
+         spriteId:'CON-002',
+         name:'Maison de village',
+         assetPath:'atlas-v9-assets/CON-002.png',
+         assetType:'construction',
+         biome:'Forêt ancestrale',
+         regionId:'A',
+         regionName:'Forêt ancestrale',
+         coordinates:{x:233,y:218},
+         observedDetails:[]
+        }
       },window.location.origin);
       details.textContent='Maison CON-002 découverte : demande transmise à l’Archiviste.';
      });
@@ -236,7 +246,17 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
       }
       window.parent.postMessage({
        type:'atlas:archiviste-interaction',
-       payload:{spriteId:'CON-002',name:'Maison de village',biome:'Forêt ancestrale',regionId:'A'}
+       payload:{
+         spriteId:'CON-002',
+         name:'Maison de village',
+         assetPath:'atlas-v9-assets/CON-002.png',
+         assetType:'construction',
+         biome:'Forêt ancestrale',
+         regionId:'A',
+         regionName:'Forêt ancestrale',
+         coordinates:{x:233,y:218},
+         observedDetails:[]
+        }
       },window.location.origin);
       details.textContent='Maison CON-002 découverte : contexte transmis à l’Archiviste. Sa réponse apparaît dans le dialogue de l’application.';
      });
