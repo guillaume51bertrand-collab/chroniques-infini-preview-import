@@ -108,6 +108,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
    drawFiveRooms(){
     this.scale.resize(1370,1125);
     this.cameras.main.setViewport(0,0,1370,1125);
+    this.cameras.main.setBounds(0,0,1370,1125);
     this.cameras.main.setScroll(0,0);
     this.cameras.main.setZoom(1);
     $('viewport').style.height='88vh';
@@ -230,21 +231,26 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
     const source=this.endpoints.find(e=>e.id===endpointId);
     const target=source&&this.endpoints.find(e=>e.id===source.pair);
     if(!source||!target)return;
-    const camera=this.cameras.main,arrivalX=target.x,arrivalY=target.y+57;
+    const camera=this.cameras.main,arrivalX=target.x,arrivalY=target.y+57,arrivalZoom=1.35;
     if(this.navigationTween)this.navigationTween.stop();
+    if(this.cameraTween)this.cameraTween.stop();
     camera.stopFollow();
-    // Le sceau se déplace pendant que la caméra le suit ; le zoom se resserre en douceur.
-    camera.startFollow(this.player,false,0.13,0.13);
+    // Déplacement explicite du sceau ET de la caméra : indépendant du suivi automatique Phaser.
+    const maxScrollX=Math.max(0,1370-camera.width/arrivalZoom);
+    const maxScrollY=Math.max(0,1125-camera.height/arrivalZoom);
+    const targetScrollX=Phaser.Math.Clamp(arrivalX-camera.width/(2*arrivalZoom),0,maxScrollX);
+    const targetScrollY=Phaser.Math.Clamp(arrivalY-camera.height/(2*arrivalZoom),0,maxScrollY);
     this.navigationTween=this.tweens.add({
-     targets:this.player,x:arrivalX,y:arrivalY,duration:850,ease:'Sine.easeInOut',
+     targets:this.player,x:arrivalX,y:arrivalY,duration:900,ease:'Sine.easeInOut',
      onComplete:()=>{
-      camera.stopFollow();
-      camera.centerOn(arrivalX,arrivalY);
       this.currentEndpoint=target.id;
-      if(this.teleportStatus)this.teleportStatus.setText('Téléportation réussie : '+source.id+' → '+target.id+' · pièce '+target.room+' · caméra recentrée.');
+      if(this.teleportStatus)this.teleportStatus.setText('Téléportation réussie : '+source.id+' → '+target.id+' · pièce '+target.room+' · caméra centrée.');
      }
     });
-    this.tweens.add({targets:camera,zoom:1.22,duration:850,ease:'Sine.easeInOut'});
+    this.cameraTween=this.tweens.add({
+     targets:camera,scrollX:targetScrollX,scrollY:targetScrollY,zoom:arrivalZoom,
+     duration:900,ease:'Sine.easeInOut'
+    });
    }
    draw(filter){
     this.children.removeAll();
