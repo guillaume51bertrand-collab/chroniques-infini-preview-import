@@ -108,7 +108,22 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
  function buildTabs(){
   const items=[['all','Tout'],['background','7 biomes'],['wall-v2','Remparts V2'],['wall-v3','Remparts V3'],['wall-v4','Remparts V4'],['portal','Portails / ouvertures'],['corridor','Corridors'],['sprite','Sprites V11'],['rooms','Test 5 pièces + téléportation'],['failed','Échecs']];
   tabs.innerHTML=items.map(([id,n])=>'<button data-filter="'+id+'" class="'+(active===id?'active':'')+'">'+n+'</button>').join('');
-  tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{active=b.dataset.filter;buildTabs();const scene=game&&game.scene.getScene('AtlasTest');if(scene){try{scene.draw(active);status.innerHTML='<span class="ok"><b>Vue '+active+' affichée.</b></span>'; }catch(e){status.innerHTML='<span class="bad"><b>Erreur de rendu Phaser :</b> '+String(e.stack||e).replace(/</g,'&lt;')+'</span>';details.textContent=String(e.stack||e);}}});
+  tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+   active=b.dataset.filter;buildTabs();
+   const scene=game&&game.scene.getScene('AtlasTest');
+   if(scene){
+    try{
+     // Redémarrer la scène garantit un cycle Phaser actif (create/update/render)
+     // au lieu de modifier directement une Display List depuis le callback DOM.
+     game.scene.stop('AtlasTest');
+     game.scene.start('AtlasTest');
+     status.innerHTML='<span class="ok"><b>Scène Phaser redémarrée · vue '+active+' demandée.</b></span>';
+    }catch(e){
+     status.innerHTML='<span class="bad"><b>Erreur de redémarrage Phaser :</b> '+String(e.stack||e).replace(/</g,'&lt;')+'</span>';
+     details.textContent=String(e.stack||e);
+    }
+   }
+  });
  }
  function startGame(){
   class AtlasTest extends Phaser.Scene{
