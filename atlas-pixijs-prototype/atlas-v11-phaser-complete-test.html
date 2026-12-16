@@ -108,7 +108,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
  function buildTabs(){
   const items=[['all','Tout'],['background','7 biomes'],['wall-v2','Remparts V2'],['wall-v3','Remparts V3'],['wall-v4','Remparts V4'],['portal','Portails / ouvertures'],['corridor','Corridors'],['sprite','Sprites V11'],['rooms','Test 5 pièces + téléportation'],['failed','Échecs']];
   tabs.innerHTML=items.map(([id,n])=>'<button data-filter="'+id+'" class="'+(active===id?'active':'')+'">'+n+'</button>').join('');
-  tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{active=b.dataset.filter;buildTabs();const s=game&&game.scene.getScene('AtlasTest');if(s)s.draw(active);});
+  tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{active=b.dataset.filter;buildTabs();const scene=game&&game.scene.getScene('AtlasTest');if(scene){try{scene.draw(active);status.innerHTML='<span class="ok"><b>Vue '+active+' affichée.</b></span>'; }catch(e){status.innerHTML='<span class="bad"><b>Erreur de rendu Phaser :</b> '+String(e.stack||e).replace(/</g,'&lt;')+'</span>';details.textContent=String(e.stack||e);}}});
  }
  function startGame(){
   class AtlasTest extends Phaser.Scene{
@@ -127,7 +127,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
    create(){
     this.cameras.main.setBackgroundColor('#0b1319');
     // Attendre create() : le callback du Loader intervient encore pendant preload.
-    this.draw(active);
+    try{this.draw(active);}catch(e){status.innerHTML='<span class="bad"><b>Erreur à la création de la scène :</b> '+String(e.message||e).replace(/</g,'&lt;')+'</span>';details.textContent=String(e.stack||e);}
    }
    drawFiveRooms(){
     this.cameras.main.setBackgroundColor('#0b1319');
@@ -240,7 +240,15 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
    }
    draw(filter){
     this.children.removeAll();
-    if(filter==='rooms'){this.drawFiveRooms();return;}
+    if(filter==='rooms'){
+     try{this.drawFiveRooms();}
+     catch(e){
+      status.innerHTML='<span class="bad"><b>Erreur dans drawFiveRooms :</b> '+String(e.message||e).replace(/</g,'&lt;')+'</span>';
+      details.textContent=String(e.stack||e);
+      this.add.text(28,28,'ERREUR DE RENDU : '+String(e.message||e),{fontSize:'16px',color:'#ff8585'});
+     }
+     return;
+    }
     const list=filter==='all'?assets:filter==='failed'?assets.filter((a,i)=>failed.some(f=>f.key==='asset-'+i)):filter==='background'?assets.filter(a=>a.kind==='background'):assets.filter(a=>a.kind===filter);
     const title={all:'INVENTAIRE COMPLET',background:'FONDS DES 7 BIOMES','wall-v2':'REMPARTS V2','wall-v3':'REMPARTS V3','wall-v4':'REMPARTS V4',portal:'PORTAILS ET OUVERTURES',corridor:'CORRIDORS',sprite:'SPRITES ATLAS V11',rooms:'TEST FONCTIONNEL · 5 PIÈCES FERMÉES + 5 LIENS DE TÉLÉPORTATION',failed:'ÉCHECS DE CHARGEMENT'};
     this.add.text(22,16,(title[filter]||filter)+' · '+list.length+' ressource(s)',{fontFamily:'Arial',fontSize:'21px',color:'#f5e8c7',fontStyle:'bold'});
