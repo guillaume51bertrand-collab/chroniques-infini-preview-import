@@ -108,22 +108,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
  function buildTabs(){
   const items=[['all','Tout'],['background','7 biomes'],['wall-v2','Remparts V2'],['wall-v3','Remparts V3'],['wall-v4','Remparts V4'],['portal','Portails / ouvertures'],['corridor','Corridors'],['sprite','Sprites V11'],['rooms','Test 5 pièces + téléportation'],['failed','Échecs']];
   tabs.innerHTML=items.map(([id,n])=>'<button data-filter="'+id+'" class="'+(active===id?'active':'')+'">'+n+'</button>').join('');
-  tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-   active=b.dataset.filter;buildTabs();
-   const scene=game&&game.scene.getScene('AtlasTest');
-   if(scene){
-    try{
-     // Redémarrer la scène garantit un cycle Phaser actif (create/update/render)
-     // au lieu de modifier directement une Display List depuis le callback DOM.
-     game.scene.stop('AtlasTest');
-     game.scene.start('AtlasTest');
-     status.innerHTML='<span class="ok"><b>Scène Phaser redémarrée · vue '+active+' demandée.</b></span>';
-    }catch(e){
-     status.innerHTML='<span class="bad"><b>Erreur de redémarrage Phaser :</b> '+String(e.stack||e).replace(/</g,'&lt;')+'</span>';
-     details.textContent=String(e.stack||e);
-    }
-   }
-  });
+  tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{active=b.dataset.filter;buildTabs();const s=game&&game.scene.getScene('AtlasTest');if(s)s.draw(active);});
  }
  function startGame(){
   class AtlasTest extends Phaser.Scene{
@@ -137,28 +122,23 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
      stats.innerHTML+='<div class="stat"><b>'+loaded+'/'+assets.length+'</b><span>Textures chargées</span></div>';
      status.innerHTML='<span class="ok"><b>Chargement Phaser terminé.</b></span> '+loaded+'/'+assets.length+' texture(s) chargée(s), '+failed.length+' échec(s).';
      details.textContent=failed.length?failed.map(f=>'ÉCHEC '+f.key+' · '+f.url).join('\n'):'Aucun échec de chargement signalé par Phaser.';
+     this.draw(active);
     });
    }
-   create(){
-    this.cameras.main.setBackgroundColor('#0b1319');
-    // Attendre create() : le callback du Loader intervient encore pendant preload.
-    try{this.draw(active);}catch(e){status.innerHTML='<span class="bad"><b>Erreur à la création de la scène :</b> '+String(e.message||e).replace(/</g,'&lt;')+'</span>';details.textContent=String(e.stack||e);}
-   }
+   create(){this.cameras.main.setBackgroundColor('#0b1319');}
    drawFiveRooms(){
     this.cameras.main.setBackgroundColor('#0b1319');
     const base=folder=>'atlas-pixijs-prototype/assets/atlas-v11-sprites/'+folder+'/';
     const find=path=>assets.findIndex(a=>a.path===path);
     const texture=path=>{const i=find(path);return i>=0&&this.textures.exists('asset-'+i)?this.textures.get('asset-'+i):null;};
-    const drawNative=(path,x,y,maxW,maxH,depth=3,flipX=false,flipY=false,tint=null)=>{
+    const drawNative=(path,x,y,maxW,maxH,depth=3,flipX=false,flipY=false)=>{
      const t=texture(path);
      if(!t){this.add.text(x,y,'ABSENT V11 : '+path.split('/').pop(),{fontSize:'10px',color:'#ff8585'}).setOrigin(.5);return null;}
      const frame=t.get(),scale=Math.min(maxW/frame.width,maxH/frame.height);
-     const img=this.add.image(x,y,'asset-'+find(path)).setScale(scale).setFlipX(flipX).setFlipY(flipY).setDepth(depth);
-     if(tint!==null)img.setTint(tint);
-     return img;
+     return this.add.image(x,y,'asset-'+find(path)).setScale(scale).setFlipX(flipX).setFlipY(flipY).setDepth(depth);
     };
-    this.add.text(28,16,'TEST V11 STRICT · CINQ PIÈCES FERMÉES · PILIERS DES 5 BIOMES',{fontSize:'22px',fontStyle:'bold',color:'#f5e8c7'});
-    this.add.text(28,45,'5 biomes · 20 piliers directionnels · 10 portails · 5 liaisons bidirectionnelles · aucun sprite V2/V3/V4',{fontSize:'13px',color:'#a9bac3'});
+    this.add.text(28,16,'TEST V11 STRICT · CINQ PIÈCES FERMÉES · RÉSEAU DE TÉLÉPORTATION',{fontSize:'22px',fontStyle:'bold',color:'#f5e8c7'});
+    this.add.text(28,45,'5 biomes · 4 remparts par pièce · 10 portails · 5 liaisons bidirectionnelles · aucun couloir ni sprite V2/V3/V4',{fontSize:'13px',color:'#a9bac3'});
     const rooms=[
      {id:'A',x:38,y:145,w:390,h:350,label:'A · FORÊT ANCESTRALE',folder:'forest',bg:'atlas-pixijs-prototype/assets/biomes/forest-03.webp'},
      {id:'B',x:490,y:145,w:390,h:350,label:'B · GRAND DÉSERT',folder:'desert',bg:'atlas-pixijs-prototype/assets/biomes/desert/desert-03.webp'},
@@ -204,20 +184,14 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
        drawNative(vPath,r.x+r.w-segW/2-3,y,segW,segH,4,true);
       }
      }
-     // Piliers aux quatre coins : chaque biome charge sa propre famille V11.
-     // Les sprites de base sont harmonisés par teinte jusqu'à la finalisation des variantes peintes.
-     const pillarBase=base(r.folder)+'pillars/';
-     const pillarTint={
-      forest:0xffffff, desert:0xe9b66b, 'ancestral-plains':0xc6b77c,
-      ice:0x9fc9e8, volcanic:0xc96a4a, marsh:0x8ca77a, ocean:0x78aebc
-     }[r.folder]||0xffffff;
-     const pillarDefs=[
-      ['north',r.x+28,r.y+28],['east',r.x+r.w-28,r.y+28],
-      ['south',r.x+r.w-28,r.y+r.h-28],['west',r.x+28,r.y+r.h-28]
-     ];
-     pillarDefs.forEach(([direction,x,y])=>
-      drawNative(pillarBase+'pillar-'+direction+'.png',x,y,64,64,7,false,false,pillarTint)
-     );
+     // Aucun sprite d'angle : les deux familles de murs V11 se rejoignent directement.
+     if(r.id==='A'){
+      const pillarBase='atlas-pixijs-prototype/assets/atlas-v11-sprites/forest/pillars/';
+      drawNative(pillarBase+'pillar-north.png',r.x+28,r.y+28,64,64,7);
+      drawNative(pillarBase+'pillar-east.png',r.x+r.w-28,r.y+28,64,64,7);
+      drawNative(pillarBase+'pillar-south.png',r.x+r.w-28,r.y+r.h-28,64,64,7);
+      drawNative(pillarBase+'pillar-west.png',r.x+28,r.y+r.h-28,64,64,7);
+     }
      this.add.text(cx,r.y-22,r.label,{fontSize:'14px',fontStyle:'bold',color:'#f5e8c7'}).setOrigin(.5);
      const defs=endpointDefs[r.id];
      defs.forEach((def,i)=>{
@@ -255,15 +229,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
    }
    draw(filter){
     this.children.removeAll();
-    if(filter==='rooms'){
-     try{this.drawFiveRooms();}
-     catch(e){
-      status.innerHTML='<span class="bad"><b>Erreur dans drawFiveRooms :</b> '+String(e.message||e).replace(/</g,'&lt;')+'</span>';
-      details.textContent=String(e.stack||e);
-      this.add.text(28,28,'ERREUR DE RENDU : '+String(e.message||e),{fontSize:'16px',color:'#ff8585'});
-     }
-     return;
-    }
+    if(filter==='rooms'){this.drawFiveRooms();return;}
     const list=filter==='all'?assets:filter==='failed'?assets.filter((a,i)=>failed.some(f=>f.key==='asset-'+i)):filter==='background'?assets.filter(a=>a.kind==='background'):assets.filter(a=>a.kind===filter);
     const title={all:'INVENTAIRE COMPLET',background:'FONDS DES 7 BIOMES','wall-v2':'REMPARTS V2','wall-v3':'REMPARTS V3','wall-v4':'REMPARTS V4',portal:'PORTAILS ET OUVERTURES',corridor:'CORRIDORS',sprite:'SPRITES ATLAS V11',rooms:'TEST FONCTIONNEL · 5 PIÈCES FERMÉES + 5 LIENS DE TÉLÉPORTATION',failed:'ÉCHECS DE CHARGEMENT'};
     this.add.text(22,16,(title[filter]||filter)+' · '+list.length+' ressource(s)',{fontFamily:'Arial',fontSize:'21px',color:'#f5e8c7',fontStyle:'bold'});
