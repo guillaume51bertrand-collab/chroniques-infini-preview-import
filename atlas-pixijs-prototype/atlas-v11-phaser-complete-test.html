@@ -122,10 +122,13 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
      stats.innerHTML+='<div class="stat"><b>'+loaded+'/'+assets.length+'</b><span>Textures chargées</span></div>';
      status.innerHTML='<span class="ok"><b>Chargement Phaser terminé.</b></span> '+loaded+'/'+assets.length+' texture(s) chargée(s), '+failed.length+' échec(s).';
      details.textContent=failed.length?failed.map(f=>'ÉCHEC '+f.key+' · '+f.url).join('\n'):'Aucun échec de chargement signalé par Phaser.';
-     this.draw(active);
     });
    }
-   create(){this.cameras.main.setBackgroundColor('#0b1319');}
+   create(){
+    this.cameras.main.setBackgroundColor('#0b1319');
+    // Attendre create() : le callback du Loader intervient encore pendant preload.
+    this.draw(active);
+   }
    drawFiveRooms(){
     this.cameras.main.setBackgroundColor('#0b1319');
     const base=folder=>'atlas-pixijs-prototype/assets/atlas-v11-sprites/'+folder+'/';
