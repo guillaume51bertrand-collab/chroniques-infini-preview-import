@@ -154,7 +154,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
       for(let n=0;n<count;n++){
        const x=start+n*segW;
        drawNative(hPath,x,r.y+segH/2+4,segW,segH,4);
-       drawNative(hPath,x,r.y+r.h-segH/2-4,segW,segH,4,false,true);
+       drawNative(hPath,x,r.y+r.h-segH/2-4,segW,segH,4);
       }
      }
      if(vFrame){
@@ -166,16 +166,16 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
        drawNative(vPath,r.x+r.w-segW/2-4,y,segW,segH,4,true);
       }
      }
+     // Le sprite angle.png est déjà dessiné dans son orientation de référence.
+     // On utilise uniquement des miroirs X/Y pour les trois autres coins :
+     // aucune rotation additionnelle, qui retournait les reliefs et les raccords.
      const corners=[
-      [r.x+45,r.y+45,0,false,false],
-      [r.x+r.w-45,r.y+45,90,true,false],
-      [r.x+r.w-45,r.y+r.h-45,180,true,true],
-      [r.x+45,r.y+r.h-45,270,false,true]
+      [r.x+45,r.y+45,false,false],
+      [r.x+r.w-45,r.y+45,true,false],
+      [r.x+r.w-45,r.y+r.h-45,true,true],
+      [r.x+45,r.y+r.h-45,false,true]
      ];
-     corners.forEach(([x,y,angle,fx,fy])=>{
-      const im=drawNative(cornerPath,x,y,100,95,5,fx,fy);
-      if(im)im.setAngle(angle);
-     });
+     corners.forEach(([x,y,fx,fy])=>drawNative(cornerPath,x,y,100,95,5,fx,fy));
      this.add.text(cx,r.y-24,r.label,{fontSize:'16px',fontStyle:'bold',color:'#f5e8c7'}).setOrigin(.5);
      const portalPath=base('portail-topdown'),px=cx,py=cy+4;
      const portalIndex=find(portalPath);
