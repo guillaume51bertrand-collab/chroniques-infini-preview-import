@@ -36,8 +36,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
  bg('volcanic',['volcanique-01-caldera.webp','volcanique-02-basalt-lave.webp','volcanique-03-champs-de-fissures.webp','volcanique-04-rivieres-de-lave.webp','volcanique-05-cendres-et-roches.webp'].map(f=>'atlas-biomes/biome-volcan/'+f));
  bg('marsh',['marais-01-clairiere-tourbeuse.webp','marais-02-sentier-des-marais.webp','marais-03-clairiere-des-eaux.webp','marais-04-tourbiere-verdoyante.webp','marais-05-racines-et-nenuphars.webp'].map(f=>'atlas-biomes/biome-marsh/'+f));
  bg('ocean',['ocean-01-lagon-turquoise.webp','ocean-02-recif-turquoise.webp','ocean-03-fonds-marins-antiques.webp','ocean-04-ruines-et-hauts-fonds.webp'].map(f=>'atlas-biomes/biome-ocean/'+f));
- // Les cinq anciens fonds océaniques restent inventoriés à part des quatre fonds top-down récents.
- bg('ocean',['oceanique-01-abysses-et-courants.webp','oceanique-02-courants-profonds.webp','oceanique-03-fonds-marins.webp','oceanique-04-vents-hydrothermaux.webp','oceanique-05-jardins-coralliens.webp'].map(f=>'atlas-biomes/biome-ocean/'+f));
+ // Catalogue V11 nettoyé : seuls les quatre fonds océaniques actuellement présents dans le dépôt sont référencés.
  const manifests=[
   ['V2 · Forêt','atlas-pixijs-prototype/assets/remparts-v2/foret/manifest.json','atlas-pixijs-prototype/assets/remparts-v2/foret/','wall-v2','forest'],
   ['V2 · Glaciaire','atlas-pixijs-prototype/assets/remparts-v2/glaciaire/manifest.json','atlas-pixijs-prototype/assets/remparts-v2/glaciaire/','wall-v2','ice'],
@@ -87,7 +86,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
   const wallsMissing=manifestReport.filter(x=>!x.ok).map(x=>x.name);
   const dedicated=assets.filter(a=>a.kind==='portal'&&a.group==='Portail dédié').length;
   $('coverage').innerHTML='<b>Couverture des biomes :</b> '+BIOMES.map(b=>LABEL[b]+' '+bgCounts[b]).join(' · ')+
-   (absent.length?' · <span class="bad">biomes absents : '+absent.map(b=>LABEL[b]).join(', ')+'</span>':' · <span class="ok">7/7 biomes représentés</span>')+
+   (absent.length?' · <span class="bad">biomes absents : '+absent.map(b=>LABEL[b]).join(', ')+'</span>':' · <span class="ok">7/7 biomes représentés</span>')+(bgCounts.ocean<5?' · <span class="bad">Océan : '+bgCounts.ocean+'/5 fonds présents dans le dépôt</span>':'')+
    '<br><b>Remparts :</b> '+manifestReport.filter(x=>x.ok).map(x=>x.name+' '+x.count).join(' · ')+
    '<br><b>Manifeste(s) absent(s) :</b> '+(wallsMissing.join(', ')||'aucun parmi les manifestes testés')+
    '<br><b>Portails dédiés :</b> '+(dedicated?dedicated+' image(s) détectée(s)':'aucun fichier dédié détecté ; les ouvertures V2/V3 et aperçu V4 sont listés séparément')+
@@ -101,7 +100,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
   if(/biome-forest|foret|forest/.test(s))return 'forest';return '—';
  }
  function buildTabs(){
-  const items=[['all','Tout'],['background','7 biomes'],['wall-v2','Remparts V2'],['wall-v3','Remparts V3'],['wall-v4','Remparts V4'],['portal','Portails / ouvertures'],['corridor','Corridors'],['sprite','Sprites V11'],['failed','Échecs']];
+  const items=[['all','Tout'],['background','7 biomes'],['wall-v2','Remparts V2'],['wall-v3','Remparts V3'],['wall-v4','Remparts V4'],['portal','Portails / ouvertures'],['corridor','Corridors'],['sprite','Sprites V11'],['rooms','Test 2 pièces + téléportation'],['failed','Échecs']];
   tabs.innerHTML=items.map(([id,n])=>'<button data-filter="'+id+'" class="'+(active===id?'active':'')+'">'+n+'</button>').join('');
   tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{active=b.dataset.filter;buildTabs();const s=game&&game.scene.getScene('AtlasTest');if(s)s.draw(active);});
  }
@@ -121,10 +120,56 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
     });
    }
    create(){this.cameras.main.setBackgroundColor('#0b1319');}
+   drawTwoRooms(){
+    this.cameras.main.setBackgroundColor('#0b1319');
+    const findPath=suffix=>assets.findIndex(a=>a.path.endsWith(suffix));
+    const key=suffix=>{const i=findPath(suffix);return i>=0&&this.textures.exists('asset-'+i)?'asset-'+i:null;};
+    const addFit=(suffix,x,y,w,h,depth=2)=>{const k=key(suffix);if(!k){this.add.text(x-w/2,y,'SPRITE ABSENT : '+suffix,{fontSize:'12px',color:'#ff8585'});return null;}return this.add.image(x,y,k).setDisplaySize(w,h).setDepth(depth);};
+    this.add.text(28,18,'TEST DE DEUX PIÈCES FERMÉES · REMPARTS V11 TOP-DOWN',{fontSize:'22px',fontStyle:'bold',color:'#f5e8c7'});
+    this.add.text(28,48,'Deux enceintes autonomes · aucune porte ni couloir · une liaison logique unique par paire de portails',{fontSize:'14px',color:'#a9bac3'});
+    const rooms=[
+     {x:90,y:125,w:520,h:500,label:'PIÈCE A · FORÊT ANCESTRALE',bg:'atlas-pixijs-prototype/assets/biomes/forest-03.webp',folder:'forest'},
+     {x:760,y:125,w:520,h:500,label:'PIÈCE B · GRAND DÉSERT',bg:'atlas-biomes/biome-desert/desert-03.webp',folder:'desert'}
+    ];
+    const portalPoints=[];
+    rooms.forEach((r,idx)=>{
+     const cx=r.x+r.w/2,cy=r.y+r.h/2,bgKey=key(r.bg);
+     this.add.rectangle(cx,cy,r.w,r.h,0x24352d).setStrokeStyle(2,0x71806b).setDepth(0);
+     if(bgKey)this.add.image(cx,cy,bgKey).setDisplaySize(r.w-28,r.h-28).setDepth(1).setAlpha(.96);
+     addFit('atlas-pixijs-prototype/assets/atlas-v11-sprites/'+r.folder+'/rempart-horizontal.png',cx,r.y+4,r.w-28,92,3);
+     const bottom=addFit('atlas-pixijs-prototype/assets/atlas-v11-sprites/'+r.folder+'/rempart-horizontal.png',cx,r.y+r.h-4,r.w-28,92,3);if(bottom)bottom.setFlipY(true);
+     addFit('atlas-pixijs-prototype/assets/atlas-v11-sprites/'+r.folder+'/rempart-vertical.png',r.x+4,cy,88,r.h-24,3);
+     const right=addFit('atlas-pixijs-prototype/assets/atlas-v11-sprites/'+r.folder+'/rempart-vertical.png',r.x+r.w-4,cy,88,r.h-24,3);if(right)right.setFlipX(true);
+     const corner='atlas-pixijs-prototype/assets/atlas-v11-sprites/'+r.folder+'/angle.png';
+     [[r.x+48,r.y+45,0],[r.x+r.w-48,r.y+45,90],[r.x+r.w-48,r.y+r.h-45,180],[r.x+48,r.y+r.h-45,270]].forEach(([x,y,a])=>{const im=addFit(corner,x,y,92,88,4);if(im)im.setAngle(a);});
+     this.add.text(cx,r.y-24,r.label,{fontSize:'16px',fontStyle:'bold',color:'#f5e8c7'}).setOrigin(.5);
+     const portal='atlas-pixijs-prototype/assets/atlas-v11-sprites/'+r.folder+'/portail-topdown.png';
+     const px=cx,py=cy+12,pi=addFit(portal,px,py,126,126,7);
+     if(pi){pi.setInteractive({useHandCursor:true});pi.on('pointerdown',()=>this.teleportTo(idx===0?1:0));}
+     portalPoints.push({x:px,y:py});
+     this.add.text(cx,cy+100,'PORTAIL '+(idx===0?'A':'B'),{fontSize:'12px',fontStyle:'bold',color:'#f4d58c'}).setOrigin(.5).setDepth(8);
+     addFit('atlas-pixijs-prototype/assets/atlas-v11-sprites/'+r.folder+'/ruine.png',r.x+115,r.y+r.h-125,82,76,5);
+     addFit('atlas-pixijs-prototype/assets/atlas-v11-sprites/'+r.folder+'/pilier.png',r.x+r.w-110,r.y+125,55,72,5);
+    });
+    this.add.text(685,335,'✦',{fontSize:'34px',color:'#75d7c0'}).setOrigin(.5).setDepth(8);
+    this.add.text(685,375,'LIEN UNIQUE',{fontSize:'13px',fontStyle:'bold',color:'#75d7c0'}).setOrigin(.5).setDepth(8);
+    this.add.text(685,395,'TÉLÉPORTATION',{fontSize:'11px',color:'#a9bac3'}).setOrigin(.5).setDepth(8);
+    this.player=this.add.circle(portalPoints[0].x,portalPoints[0].y+76,11,0xffe39a).setStrokeStyle(3,0x17232b).setDepth(10);
+    this.playerRoom=0;this.portalPoints=portalPoints;
+    this.add.text(28,690,'INTERACTION : clique sur le portail A ou B pour téléporter le marqueur vers l’autre pièce.',{fontSize:'15px',color:'#eef4f6'});
+    this.teleportStatus=this.add.text(28,720,'Marqueur de test : pièce A · téléportation prête.',{fontSize:'14px',color:'#75d7c0'});
+    this.add.text(28,758,'Contrôle attendu : 2 périmètres fermés (4 côtés chacun), 0 passage mural, 0 corridor, 1 liaison de téléportation A ↔ B.',{fontSize:'13px',color:'#a9bac3'});
+   }
+   teleportTo(target){
+    if(!this.player||!this.portalPoints)return;
+    const p=this.portalPoints[target];this.player.setPosition(p.x,p.y+76);this.playerRoom=target;
+    if(this.teleportStatus)this.teleportStatus.setText('Téléportation réussie · marqueur maintenant dans la pièce '+(target===0?'A':'B')+'.');
+   }
    draw(filter){
     this.children.removeAll();
+    if(filter==='rooms'){this.drawTwoRooms();return;}
     const list=filter==='all'?assets:filter==='failed'?assets.filter((a,i)=>failed.some(f=>f.key==='asset-'+i)):filter==='background'?assets.filter(a=>a.kind==='background'):assets.filter(a=>a.kind===filter);
-    const title={all:'INVENTAIRE COMPLET',background:'FONDS DES 7 BIOMES','wall-v2':'REMPARTS V2','wall-v3':'REMPARTS V3','wall-v4':'REMPARTS V4',portal:'PORTAILS ET OUVERTURES',corridor:'CORRIDORS',sprite:'SPRITES ATLAS V11',failed:'ÉCHECS DE CHARGEMENT'};
+    const title={all:'INVENTAIRE COMPLET',background:'FONDS DES 7 BIOMES','wall-v2':'REMPARTS V2','wall-v3':'REMPARTS V3','wall-v4':'REMPARTS V4',portal:'PORTAILS ET OUVERTURES',corridor:'CORRIDORS',sprite:'SPRITES ATLAS V11',rooms:'TEST FONCTIONNEL · 2 PIÈCES FERMÉES + 1 LIEN DE TÉLÉPORTATION',failed:'ÉCHECS DE CHARGEMENT'};
     this.add.text(22,16,(title[filter]||filter)+' · '+list.length+' ressource(s)',{fontFamily:'Arial',fontSize:'21px',color:'#f5e8c7',fontStyle:'bold'});
     const cols=5,cw=270,ch=215,top=58;
     list.forEach((a,i)=>{
