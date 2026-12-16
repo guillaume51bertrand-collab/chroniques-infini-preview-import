@@ -1569,9 +1569,11 @@ const characterContext = {
     characterContext.adventure = campaignCharacter.adventure;
     try { await loadCharacterAtlas(campaignCharacter); } catch (atlasError) { archivisteStatus.textContent = 'Atlas en ligne indisponible : utilisation de la carte locale.'; }
     characterContext.atlas = ensureAtlas(campaignCharacter);
+    const chatToken = campaignToken();
+    if (!chatToken) throw new Error('Ajoute ton jeton de session dans le champ « Clé de session » pour sécuriser et utiliser l’Archiviste.');
     const response = await fetch(ARCHIVISTE_API, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${chatToken}` },
  body: JSON.stringify({
   message,
   history: previousHistory,
