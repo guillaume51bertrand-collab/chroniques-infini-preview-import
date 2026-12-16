@@ -14,7 +14,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
 </style></head><body>
 <header><h1>Atlas V11 — validation top-down</h1><p>Module intégré aux Chroniques de l’Infini · 7 biomes · fonds indépendants · remparts · ouvertures · portails · corridors</p></header>
 <main><div id="status">Inventaire des ressources GitHub en cours…</div><div class="stats" id="stats"></div>
-<div class="note" id="coverage">Le test distingue les ressources réellement présentes des familles encore absentes. Aucun sprite manquant n'est simulé.</div>
+<div class="note" id="coverage">Le test distingue les ressources réellement présentes des familles encore absentes. Seules les ressources Atlas V11 réellement présentes dans le dépôt sont chargées.</div>
 <nav class="tabs" id="tabs"></nav><div id="viewport"><div id="game"></div></div><div id="details"></div>
 <footer>Module de validation Atlas V11 · Phaser 4.3.0 · indépendant des données de personnage, du dialogue de l’Archiviste et des sauvegardes.</footer></main>
 <script>
@@ -43,61 +43,40 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
   ['pillar-west.png','Gauche'],['pillar-east.png','Droite']
  ].forEach(([file,label])=>add(pillarBase+file,'sprite','forest','Piliers V11',{assetId:'pillar-'+label.toLowerCase(),assetType:'pillar'}));
  // Catalogue V11 nettoyé : seuls les quatre fonds océaniques actuellement présents dans le dépôt sont référencés.
- const manifests=[
-  ['V2 · Forêt','atlas-pixijs-prototype/assets/remparts-v2/foret/manifest.json','atlas-pixijs-prototype/assets/remparts-v2/foret/','wall-v2','forest'],
-  ['V2 · Glaciaire','atlas-pixijs-prototype/assets/remparts-v2/glaciaire/manifest.json','atlas-pixijs-prototype/assets/remparts-v2/glaciaire/','wall-v2','ice'],
-  ['V2 · Désert','atlas-pixijs-prototype/assets/remparts-v2/desert/manifest.json','atlas-pixijs-prototype/assets/remparts-v2/desert/','wall-v2','desert'],
-  ['V2 · Plaines','atlas-pixijs-prototype/assets/remparts-v2/plaines-ancestrales/manifest.json','atlas-pixijs-prototype/assets/remparts-v2/plaines-ancestrales/','wall-v2','plains'],
-  ['V2 · Océan','atlas-pixijs-prototype/assets/remparts-v2/oceanique/manifest.json','atlas-pixijs-prototype/assets/remparts-v2/oceanique/','wall-v2','ocean'],
-  ['V2 · Volcanique','atlas-pixijs-prototype/assets/remparts-v2/volcanique/manifest.json','atlas-pixijs-prototype/assets/remparts-v2/volcanique/','wall-v2','volcanic'],
-  ['V3 · Bibliothèque commune','atlas-pixijs-prototype/assets/remparts-v3/base/manifest.json','atlas-pixijs-prototype/assets/remparts-v3/base/','wall-v3','all'],
-  ['V4 · Forêt top-down','atlas-structures/walls/forest/v4/manifest.json','atlas-structures/walls/forest/v4/','wall-v4','forest']
- ];
- const expectedIds=['ANGLE_HAUT_V1','ANGLE_HAUT_V2','ANGLE_HAUT_V3','MUR_HAUT_V1','MUR_HAUT_V2','MUR_HAUT_V3','MUR_HAUT_V4','OUVERTURE_HAUT_V1','OUVERTURE_HAUT_V2','OUVERTURE_HAUT_V3'];
- let manifestReport=[],treeWarning='';
- async function getJson(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(r.status+' '+url);return r.json();}
  async function inventory(){
-  const results=await Promise.all(manifests.map(async ([name,path,base,kind,biome])=>{
-   try{
-    const m=await getJson(RAW+path);if(!Array.isArray(m.assets))throw new Error('assets[] absent');
-    const ids=m.assets.map(a=>a.id).filter(Boolean);
-    const missing=kind==='wall-v2'||kind==='wall-v3'?expectedIds.filter(id=>!ids.includes(id)):[];
-    m.assets.forEach((a,i)=>{
-     if(!a.file)return;
-     const t=String(a.type||'').toLowerCase();
-     const k=/portal|portail/.test(t+' '+a.id)?'portal':/ouverture|gate/.test(t+' '+a.id)?'portal':kind;
-     add(base+String(a.file).replace(/^\//,''),k,biome,name,{assetId:a.id||a.file,assetType:a.type||''});
-    });
-    return {name,path,version:m.version||'?',count:m.assets.length,missing,ok:true};
-   }catch(e){return {name,path,error:String(e),ok:false};}
-  }));
-  manifestReport=results;
-  // Inventaire ciblé des portails et corridors hors manifestes, sans dépendre d'un tree récursif tronqué.
-  try{
-   const r=await fetch(API+'/git/trees/'+BRANCH+'?recursive=1',{headers:{Accept:'application/vnd.github+json'}});
-   if(!r.ok)throw new Error('API '+r.status);
-   const d=await r.json();if(d.truncated)treeWarning='Arborescence GitHub tronquée : inventaire complémentaire partiel.';
-   for(const n of (d.tree||[])){
-    if(n.type!=='blob'||! /\.(png|webp|jpe?g)$/i.test(n.path))continue;
-    const s=n.path.toLowerCase();
-    if(/portal|portail/.test(s))add(n.path,'portal',biomeFromPath(s),'Portail dédié');
-    else if(/corridor|couloir/.test(s))add(n.path,'corridor',biomeFromPath(s),'Corridor');
-    else if(s.includes('atlas-v11-sprites'))add(n.path,'sprite',biomeFromPath(s),'Sprite Atlas V11');
-   }
-  }catch(e){treeWarning='Inventaire complémentaire indisponible : '+e.message;}
+  // Atlas V11 exclusivement : fonds des biomes et sprites top-down V11.
+  const r=await fetch(API+'/git/trees/'+BRANCH+'?recursive=1',{headers:{Accept:'application/vnd.github+json'}});
+  if(!r.ok)throw new Error('Inventaire V11 indisponible : API '+r.status);
+  const d=await r.json();
+  if(d.truncated)treeWarning='Arborescence GitHub tronquée : certains sprites V11 peuvent manquer à l’inventaire.';
+  const files=(d.tree||[]).filter(n=>n.type==='blob'&&/\.(png|webp|jpe?g)$/i.test(n.path));
+  for(const n of files){
+   const path=n.path, s=path.toLowerCase();
+   if(!s.includes('atlas-v11-sprites/'))continue;
+   const biome=biomeFromPath(s);
+   const name=s.split('/').pop();
+   let kind='sprite',group='Sprites V11';
+   if(/rempart-horizontal|rempart-vertical/.test(name)){kind='wall';group='Remparts V11';}
+   else if(/pilier|pillar/.test(name)){kind='pillar';group='Piliers V11';}
+   else if(/portail|portal/.test(name)){kind='portal';group='Portails V11';}
+   else if(/angle/.test(name)){kind='angle';group='Angles V11';}
+   else if(/ruine/.test(name)){kind='ruin';group='Ruines V11';}
+   add(path,kind,biome,group,{assetId:name,assetType:kind});
+  }
   const counts={};assets.forEach(a=>counts[a.kind]=(counts[a.kind]||0)+1);
-  stats.innerHTML=[['Fonds',counts.background||0],['Remparts',(counts['wall-v2']||0)+(counts['wall-v3']||0)+(counts['wall-v4']||0)],['Ouvertures / portails',counts.portal||0],['Corridors',counts.corridor||0],['Sprites V11',counts.sprite||0],['Ressources détectées',assets.length]].map(([k,v])=>'<div class="stat"><b>'+v+'</b><span>'+k+'</span></div>').join('');
+  stats.innerHTML=[
+   ['Fonds',counts.background||0],
+   ['Remparts V11',counts.wall||0],
+   ['Piliers V11',counts.pillar||0],
+   ['Portails V11',counts.portal||0],
+   ['Autres sprites V11',(counts.angle||0)+(counts.ruin||0)+(counts.sprite||0)],
+   ['Ressources détectées',assets.length]
+  ].map(([k,v])=>'<div class="stat"><b>'+v+'</b><span>'+k+'</span></div>').join('');
   const bgCounts=Object.fromEntries(BIOMES.map(b=>[b,assets.filter(a=>a.kind==='background'&&a.biome===b).length]));
-  const absent=BIOMES.filter(b=>!bgCounts[b]);
-  const wallsMissing=manifestReport.filter(x=>!x.ok).map(x=>x.name);
-  const dedicated=assets.filter(a=>a.kind==='portal'&&a.group==='Portail dédié').length;
-  $('coverage').innerHTML='<b>Couverture des biomes :</b> '+BIOMES.map(b=>LABEL[b]+' '+bgCounts[b]).join(' · ')+
-   (absent.length?' · <span class="bad">biomes absents : '+absent.map(b=>LABEL[b]).join(', ')+'</span>':' · <span class="ok">7/7 biomes représentés</span>')+(bgCounts.ocean<5?' · <span class="bad">Océan : '+bgCounts.ocean+'/5 fonds présents dans le dépôt</span>':'')+
-   '<br><b>Remparts :</b> '+manifestReport.filter(x=>x.ok).map(x=>x.name+' '+x.count).join(' · ')+
-   '<br><b>Manifeste(s) absent(s) :</b> '+(wallsMissing.join(', ')||'aucun parmi les manifestes testés')+
-   '<br><b>Portails dédiés :</b> '+(dedicated?dedicated+' image(s) détectée(s)':'aucun fichier dédié détecté ; les ouvertures V2/V3 et aperçu V4 sont listés séparément')+
+  $('coverage').innerHTML='<b>Bibliothèque Atlas V11 :</b> '+BIOMES.map(b=>LABEL[b]+' '+bgCounts[b]).join(' · ')+
+   '<br><b>Sprites top-down V11 :</b> '+(counts.wall||0)+' remparts · '+(counts.pillar||0)+' piliers · '+(counts.portal||0)+' portails · '+(counts.angle||0)+' angles · '+(counts.ruin||0)+' ruines'+
    (treeWarning?'<br><span class="bad">'+treeWarning+'</span>':'');
-  if(!assets.length)throw new Error('Aucune ressource à charger.');
+  if(!assets.length)throw new Error('Aucune ressource V11 à charger.');
  }
  function biomeFromPath(s){
   if(/biome-marsh|marais|marsh/.test(s))return 'marsh';if(/biome-ocean|oceanique|ocean/.test(s))return 'ocean';
@@ -106,7 +85,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
   if(/biome-forest|foret|forest/.test(s))return 'forest';return '—';
  }
  function buildTabs(){
-  const items=[['all','Tout'],['background','7 biomes'],['wall-v2','Remparts V2'],['wall-v3','Remparts V3'],['wall-v4','Remparts V4'],['portal','Portails / ouvertures'],['corridor','Corridors'],['sprite','Sprites V11'],['rooms','Test 5 pièces + téléportation'],['failed','Échecs']];
+  const items=[['all','Tout V11'],['background','Fonds des biomes'],['wall','Remparts V11'],['pillar','Piliers V11'],['portal','Portails V11'],['angle','Angles V11'],['ruin','Ruines V11'],['sprite','Autres sprites V11'],['rooms','Test 5 pièces + téléportation'],['failed','Échecs']];
   tabs.innerHTML=items.map(([id,n])=>'<button data-filter="'+id+'" class="'+(active===id?'active':'')+'">'+n+'</button>').join('');
   tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{active=b.dataset.filter;buildTabs();if(active==='rooms'){$('viewport').style.height='88vh';$('viewport').scrollTop=0;}else{$('viewport').style.height='74vh';}const s=game&&game.scene.getScene('AtlasTest');if(s)s.draw(active);});
  }
@@ -144,7 +123,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
      return this.add.image(x,y,'asset-'+find(path)).setScale(scale).setFlipX(flipX).setFlipY(flipY).setDepth(depth);
     };
     this.add.text(28,16,'TEST V11 STRICT · CINQ PIÈCES FERMÉES · RÉSEAU DE TÉLÉPORTATION',{fontSize:'22px',fontStyle:'bold',color:'#f5e8c7'});
-    this.add.text(28,45,'5 biomes · 4 remparts par pièce · 10 portails · 5 liaisons bidirectionnelles · aucun couloir ni sprite V2/V3/V4',{fontSize:'13px',color:'#a9bac3'});
+    this.add.text(28,45,'5 pièces de test · remparts, piliers et portails issus exclusivement des sprites V11',{fontSize:'13px',color:'#a9bac3'});
     const rooms=[
      {id:'A',x:38,y:145,w:390,h:350,label:'A · FORÊT ANCESTRALE',folder:'forest',bg:'atlas-pixijs-prototype/assets/biomes/forest-03.webp'},
      {id:'B',x:490,y:145,w:390,h:350,label:'B · GRAND DÉSERT',folder:'desert',bg:'atlas-pixijs-prototype/assets/biomes/desert/desert-03.webp'},
@@ -228,7 +207,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
     this.currentEndpoint='A1';
     this.teleportStatus=this.add.text(28,1072,'Marqueur de test : pièce A · portail A1 · réseau prêt.',{fontSize:'13px',color:'#75d7c0'});
     const pillarTotal=rooms.reduce((sum,r)=>sum+(r.pillarsDrawn||0),0);
-    this.add.text(28,1100,'PILIERS V11 : '+pillarTotal+'/20 chargés · 5 périmètres fermés · 10 portails · 5 liens bidirectionnels · 0 couloir.',{fontSize:'12px',color:pillarTotal===20?'#75d7c0':'#ff8585'});
+    this.add.text(28,1100,'PILIERS V11 : '+pillarTotal+'/20 chargés · 5 pièces fermées · 10 portails · 5 liens bidirectionnels.',{fontSize:'12px',color:pillarTotal===20?'#75d7c0':'#ff8585'});
    }
    teleportTo(endpointId){
     if(!this.player||!this.endpoints)return;
@@ -247,7 +226,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
     $('viewport').style.height='74vh';
     this.scale.resize(1370,Math.max(850,80+Math.ceil(assets.length/5)*215));
     const list=filter==='all'?assets:filter==='failed'?assets.filter((a,i)=>failed.some(f=>f.key==='asset-'+i)):filter==='background'?assets.filter(a=>a.kind==='background'):assets.filter(a=>a.kind===filter);
-    const title={all:'INVENTAIRE COMPLET',background:'FONDS DES 7 BIOMES','wall-v2':'REMPARTS V2','wall-v3':'REMPARTS V3','wall-v4':'REMPARTS V4',portal:'PORTAILS ET OUVERTURES',corridor:'CORRIDORS',sprite:'SPRITES ATLAS V11',rooms:'TEST FONCTIONNEL · 5 PIÈCES FERMÉES + 5 LIENS DE TÉLÉPORTATION',failed:'ÉCHECS DE CHARGEMENT'};
+    const title={all:'INVENTAIRE ATLAS V11',background:'FONDS DES BIOMES',wall:'REMPARTS V11',pillar:'PILIERS V11',portal:'PORTAILS V11',angle:'ANGLES V11',ruin:'RUINES V11',sprite:'AUTRES SPRITES V11',rooms:'TEST V11 · 5 PIÈCES FERMÉES + TÉLÉPORTATION',failed:'ÉCHECS DE CHARGEMENT'};
     this.add.text(22,16,(title[filter]||filter)+' · '+list.length+' ressource(s)',{fontFamily:'Arial',fontSize:'21px',color:'#f5e8c7',fontStyle:'bold'});
     const cols=5,cw=270,ch=215,top=58;
     list.forEach((a,i)=>{
