@@ -97,6 +97,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
    constructor(){super('AtlasTest');}
    preload(){
     assets.forEach((a,i)=>this.load.image('asset-'+i,a.url));
+    this.load.image('house-CON-002',RAW+'atlas-v9-assets/CON-002.png');
     this.load.on('filecomplete',()=>loaded++);
     this.load.on('loaderror',f=>failed.push({key:f.key,url:f.src}));
     this.load.on('complete',()=>{
@@ -205,10 +206,9 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
      });
      this.add.text(cx,r.y+r.h-15,'ENCEINTE FERMÉE · 2 PORTAILS',{fontSize:'9px',color:'#e4d6ae'}).setOrigin(.5).setDepth(8);
     });
-    // Maison CON-002 interactive dans la pièce A.
-    const houseIndex=find('atlas-v9-assets/CON-002.png');
-    if(houseIndex>=0&&this.textures.exists('asset-'+houseIndex)){
-     const house=this.add.image(233,285,'asset-'+houseIndex).setDisplaySize(92,92).setDepth(16);
+    // Maison CON-002 : chargement dédié, indépendant de l'inventaire des sprites V11.
+    if(this.textures.exists('house-CON-002')){
+     const house=this.add.image(232,292,'house-CON-002').setDisplaySize(112,112).setDepth(34);
      house.setInteractive({useHandCursor:true});
      house.on('pointerover',()=>house.setTint(0xffe6b2));
      house.on('pointerout',()=>house.clearTint());
@@ -220,7 +220,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
       details.textContent='Maison CON-002 découverte : demande transmise à l’Archiviste.';
      });
     }else{
-     this.add.text(233,285,'MAISON CON-002 NON CHARGÉE',{fontSize:'11px',color:'#ff8585'}).setOrigin(.5).setDepth(16);
+     this.add.text(232,292,'MAISON CON-002 : TEXTURE ABSENTE',{fontSize:'12px',color:'#ff8585',backgroundColor:'#172b35',padding:{x:6,y:4}}).setOrigin(.5).setDepth(34);
     }
     this.endpoints=endpoints;
     const linkText=links.map(pair=>pair.join(' ↔ ')).join('   ·   ');
