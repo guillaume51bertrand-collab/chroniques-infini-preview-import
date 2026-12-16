@@ -45,7 +45,7 @@
 .archiviste-message code{font-family:ui-monospace,monospace;font-size:.9em;background:#100e0c;border:1px solid #55432e;border-radius:4px;padding:1px 4px}
 .archiviste-message ul,.archiviste-message ol{margin:5px 0 8px;padding-left:22px}
 .archiviste-message li{margin:2px 0}
-.archiviste-message h3,.archiviste-message h4{color:#e4c28e;margin:8px 0 5px}
+.archiviste-message h3,.archiviste-message h4,.archiviste-message h5,.archiviste-message h6{color:#e4c28e;margin:8px 0 5px;line-height:1.35}
 .archiviste-message .md-table-wrap{max-width:100%;overflow-x:auto;margin:8px 0}
 .archiviste-message table{border-collapse:collapse;width:100%;font-size:.92em}
 .archiviste-message th,.archiviste-message td{border:1px solid #665137;padding:5px 7px;text-align:left}
@@ -1416,7 +1416,7 @@ let archivisteAutoRead = false;
 function speakArchiviste(text) {
   if (!('speechSynthesis' in window) || !text) return;
   window.speechSynthesis.cancel();
-  const clean = String(text).replace(/```[\s\S]*?```/g, ' ').replace(/[#*_`>|]/g, ' ').replace(/\s+/g, ' ').trim();
+  const clean = sanitizeArchivisteText(text).replace(/```[\s\S]*?```/g, ' ').replace(/[#*_`>|]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!clean) return;
   const utterance = new SpeechSynthesisUtterance(clean.slice(0, 5000));
   utterance.lang = 'fr-FR';
