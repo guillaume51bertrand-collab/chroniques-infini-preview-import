@@ -184,14 +184,17 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
        drawNative(vPath,r.x+r.w-segW/2-3,y,segW,segH,4,true);
       }
      }
-     // Aucun sprite d'angle : les deux familles de murs V11 se rejoignent directement.
-     if(r.id==='A'){
-      const pillarBase='atlas-pixijs-prototype/assets/atlas-v11-sprites/forest/pillars/';
-      drawNative(pillarBase+'pillar-north.png',r.x+28,r.y+28,64,64,7);
-      drawNative(pillarBase+'pillar-east.png',r.x+r.w-28,r.y+28,64,64,7);
-      drawNative(pillarBase+'pillar-south.png',r.x+r.w-28,r.y+r.h-28,64,64,7);
-      drawNative(pillarBase+'pillar-west.png',r.x+28,r.y+r.h-28,64,64,7);
-     }
+     // Piliers V11 propres à chaque biome : un même sprite de pilier ferme chacun des quatre raccords.
+     // Placement au croisement réel des murs horizontaux et verticaux, sans utiliser les sprites d'angle.
+     const pillarPath=folderBase+'pilier.png';
+     const pillarW=54,pillarH=66;
+     const cornerX=r.x+18,cornerY=r.y+32;
+     [
+      [cornerX,cornerY],
+      [r.x+r.w-cornerX+r.x,cornerY],
+      [cornerX,r.y+r.h-cornerY+r.y],
+      [r.x+r.w-cornerX+r.x,r.y+r.h-cornerY+r.y]
+     ].forEach(([px,py])=>drawNative(pillarPath,px,py,pillarW,pillarH,7));
      this.add.text(cx,r.y-22,r.label,{fontSize:'14px',fontStyle:'bold',color:'#f5e8c7'}).setOrigin(.5);
      const defs=endpointDefs[r.id];
      defs.forEach((def,i)=>{
