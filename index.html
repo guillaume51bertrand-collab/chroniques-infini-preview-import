@@ -1547,10 +1547,12 @@ const characterContext = {
   message,
   history: previousHistory,
   characterContext,
+  sceneInteraction: window.pendingAtlasInteraction || null,
   campaignMemory: ensureCampaignMemory(campaignCharacter),
   atlas: ensureAtlas(campaignCharacter)
 })
     });
+    window.pendingAtlasInteraction = null;
     const data = await response.json();
     if (!response.ok || !data.reply) {
       throw new Error(data.details || data.error || 'Réponse indisponible.');
@@ -1590,8 +1592,23 @@ window.addEventListener('message', event => {
   const data = event.data;
   if (!data || data.type !== 'atlas:archiviste-interaction') return;
   const payload = data.payload || {};
-  if (payload.spriteId !== 'CON-002' || payload.regionId !== 'A') return;
-  const message = "Je viens de découvrir une maison de village (sprite CON-002) dans la pièce A, au cœur de la Forêt ancestrale. À partir de ce lieu et de ce que tu sais de mon aventure, raconte-moi ce que mon personnage peut remarquer et ce qu'il pourrait découvrir en s'en approchant. Distingue clairement les éléments observés des suppositions ; n'invente aucune règle de jeu ni aucun fait déjà établi sur ce lieu.";
+  if (!['CON-002','CON-004'].includes(String(payload.spriteId || ''))) return;
+  if (!payload.regionId || !payload.biome) return;
+  const sceneName = String(payload.name || (payload.spriteId === 'CON-004' ? 'Auberge' : 'Maison de village'));
+  const regionName = String(payload.regionName || payload.biome);
+  const biomeName = String(payload.biome);
+  window.pendingAtlasInteraction = {
+    spriteId: String(payload.spriteId).slice(0,80),
+    name: sceneName.slice(0,120),
+    assetPath: String(payload.assetPath || '').slice(0,240),
+    assetType: String(payload.assetType || 'construction').slice(0,80),
+    regionId: String(payload.regionId).slice(0,80),
+    regionName: regionName.slice(0,120),
+    biome: biomeName.slice(0,120),
+    coordinates: payload.coordinates && typeof payload.coordinates === 'object' ? payload.coordinates : null,
+    observedDetails: Array.isArray(payload.observedDetails) ? payload.observedDetails.slice(0,12) : []
+  };
+  const message = `Je viens de découvrir ${sceneName} (sprite ${payload.spriteId}) dans la pièce ${payload.regionId}, en ${biomeName}. À partir de cette découverte et de ce que tu sais de mon aventure, raconte-moi ce que mon personnage peut remarquer et ce qu'il pourrait découvrir en s'en approchant. Distingue clairement les éléments observés des suppositions ; n'invente aucune règle de jeu ni aucun fait déjà établi sur ce lieu.`;
   archivisteInput.value = message;
   document.getElementById('archiviste').scrollIntoView({ behavior: 'smooth', block: 'start' });
   archivisteForm.requestSubmit();
