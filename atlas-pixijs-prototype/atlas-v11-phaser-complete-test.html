@@ -106,7 +106,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
   if(/biome-forest|foret|forest/.test(s))return 'forest';return '—';
  }
  function buildTabs(){
-  const items=[['all','Tout'],['background','7 biomes'],['wall-v2','Remparts V2'],['wall-v3','Remparts V3'],['wall-v4','Remparts V4'],['portal','Portails / ouvertures'],['corridor','Corridors'],['sprite','Sprites V11'],['rooms','Test 2 pièces + téléportation'],['failed','Échecs']];
+  const items=[['all','Tout'],['background','7 biomes'],['wall-v2','Remparts V2'],['wall-v3','Remparts V3'],['wall-v4','Remparts V4'],['portal','Portails / ouvertures'],['corridor','Corridors'],['sprite','Sprites V11'],['rooms','Test 5 pièces + téléportation'],['failed','Échecs']];
   tabs.innerHTML=items.map(([id,n])=>'<button data-filter="'+id+'" class="'+(active===id?'active':'')+'">'+n+'</button>').join('');
   tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{active=b.dataset.filter;buildTabs();const s=game&&game.scene.getScene('AtlasTest');if(s)s.draw(active);});
  }
@@ -126,95 +126,112 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
     });
    }
    create(){this.cameras.main.setBackgroundColor('#0b1319');}
-   drawTwoRooms(){
+   drawFiveRooms(){
     this.cameras.main.setBackgroundColor('#0b1319');
-    const exactPath=folder=>name=>'atlas-pixijs-prototype/assets/atlas-v11-sprites/'+folder+'/'+name+'.png';
+    const base=folder=>'atlas-pixijs-prototype/assets/atlas-v11-sprites/'+folder+'/';
     const find=path=>assets.findIndex(a=>a.path===path);
     const texture=path=>{const i=find(path);return i>=0&&this.textures.exists('asset-'+i)?this.textures.get('asset-'+i):null;};
     const drawNative=(path,x,y,maxW,maxH,depth=3,flipX=false,flipY=false)=>{
      const t=texture(path);
-     if(!t){this.add.text(x,y,'ABSENT V11 : '+path.split('/').pop(),{fontSize:'11px',color:'#ff8585'}).setOrigin(.5);return null;}
-     const frame=t.get();
-     const scale=Math.min(maxW/frame.width,maxH/frame.height);
+     if(!t){this.add.text(x,y,'ABSENT V11 : '+path.split('/').pop(),{fontSize:'10px',color:'#ff8585'}).setOrigin(.5);return null;}
+     const frame=t.get(),scale=Math.min(maxW/frame.width,maxH/frame.height);
      return this.add.image(x,y,'asset-'+find(path)).setScale(scale).setFlipX(flipX).setFlipY(flipY).setDepth(depth);
     };
-    this.add.text(28,18,'TEST V11 STRICT · DEUX PIÈCES FERMÉES · PILIERS AUX COINS · SANS SPRITES D’ANGLE · TÉLÉPORTATION',{fontSize:'22px',fontStyle:'bold',color:'#f5e8c7'});
-    this.add.text(28,48,'Sources exclusives : manifeste atlas-v11-sprites · piliers directionnels aux quatre coins de la pièce forêt · aucun sprite V2/V3/V4',{fontSize:'14px',color:'#a9bac3'});
+    this.add.text(28,16,'TEST V11 STRICT · CINQ PIÈCES FERMÉES · RÉSEAU DE TÉLÉPORTATION',{fontSize:'22px',fontStyle:'bold',color:'#f5e8c7'});
+    this.add.text(28,45,'5 biomes · 4 remparts par pièce · 10 portails · 5 liaisons bidirectionnelles · aucun couloir ni sprite V2/V3/V4',{fontSize:'13px',color:'#a9bac3'});
     const rooms=[
-     {x:90,y:125,w:520,h:500,label:'PIÈCE A · FORÊT ANCESTRALE',bg:'atlas-pixijs-prototype/assets/biomes/forest-03.webp',folder:'forest'},
-     {x:760,y:125,w:520,h:500,label:'PIÈCE B · GRAND DÉSERT',bg:'atlas-pixijs-prototype/assets/biomes/desert/desert-03.webp',folder:'desert'}
+     {id:'A',x:38,y:145,w:390,h:350,label:'A · FORÊT ANCESTRALE',folder:'forest',bg:'atlas-pixijs-prototype/assets/biomes/forest-03.webp'},
+     {id:'B',x:490,y:145,w:390,h:350,label:'B · GRAND DÉSERT',folder:'desert',bg:'atlas-pixijs-prototype/assets/biomes/desert/desert-03.webp'},
+     {id:'C',x:942,y:145,w:390,h:350,label:'C · PLAINES ANCESTRALES',folder:'ancestral-plains',bg:'atlas-biomes/biome-plain/plaines-03-menhirs-anciens.webp'},
+     {id:'D',x:264,y:635,w:390,h:350,label:'D · TERRES GELÉES',folder:'ice',bg:'atlas-pixijs-prototype/assets/biomes/ice-03-hautes-terres.png'},
+     {id:'E',x:716,y:635,w:390,h:350,label:'E · TERRES VOLCANIQUES',folder:'volcanic',bg:'atlas-biomes/biome-volcan/volcanique-03-champs-de-fissures.webp'}
     ];
-    const portalPoints=[];
-    rooms.forEach((r,idx)=>{
-     const cx=r.x+r.w/2,cy=r.y+r.h/2,base=exactPath(r.folder);
-     const bgIndex=find(r.bg);
+    const links=[
+     ['A1','B1'],['B2','C1'],['A2','D1'],['D2','E1'],['C2','E2']
+    ];
+    const endpointDefs={
+     A:[['A1','B1'],['A2','D1']],
+     B:[['B1','A1'],['B2','C1']],
+     C:[['C1','B2'],['C2','E2']],
+     D:[['D1','A2'],['D2','E1']],
+     E:[['E1','D2'],['E2','C2']]
+    };
+    const endpoints=[];
+    rooms.forEach(r=>{
+     const cx=r.x+r.w/2,cy=r.y+r.h/2,folderBase=base(r.folder);
      this.add.rectangle(cx,cy,r.w,r.h,0x24352d).setStrokeStyle(1,0x71806b).setDepth(0);
+     const bgIndex=find(r.bg);
      if(bgIndex>=0&&this.textures.exists('asset-'+bgIndex))this.add.image(cx,cy,'asset-'+bgIndex).setDisplaySize(r.w-38,r.h-38).setDepth(1);
-     // Répétition de segments à échelle uniforme : aucune déformation des PNG V11.
-     const hPath=base('rempart-horizontal'),vPath=base('rempart-vertical');
-     const hTex=texture(hPath),vTex=texture(vPath);
-     const hFrame=hTex&&hTex.get(),vFrame=vTex&&vTex.get();
-     // Les PNG V11 contiennent des marges transparentes : les pas sont volontairement
-     // plus courts que la largeur/hauteur du fichier pour que les zones opaques se recouvrent.
-     // Le nombre de segments est calculé sur la portée entre les angles, puis centré.
-     const overlap=0.28;
+     else this.add.text(cx,cy,'FOND ABSENT : '+r.bg.split('/').pop(),{fontSize:'10px',color:'#ff8585'}).setOrigin(.5);
+     const hPath=folderBase+'rempart-horizontal.png',vPath=folderBase+'rempart-vertical.png';
+     const hTex=texture(hPath),vTex=texture(vPath),hFrame=hTex&&hTex.get(),vFrame=vTex&&vTex.get();
+     const overlap=.28;
      if(hFrame){
-      const scale=0.48,segW=hFrame.width*scale,segH=hFrame.height*scale,stepX=segW*(1-overlap);
-      const spanX=r.w-90,count=Math.max(1,Math.ceil((spanX-segW)/stepX)+1);
-      const startX=cx-((count-1)*stepX)/2;
+      const scale=.48,segW=hFrame.width*scale,segH=hFrame.height*scale,stepX=segW*(1-overlap);
+      const spanX=r.w-72,count=Math.max(1,Math.ceil((spanX-segW)/stepX)+1),startX=cx-((count-1)*stepX)/2;
       for(let n=0;n<count;n++){
        const x=startX+n*stepX;
-       drawNative(hPath,x,r.y+segH/2+4,segW,segH,4);
-       drawNative(hPath,x,r.y+r.h-segH/2-4,segW,segH,4);
+       drawNative(hPath,x,r.y+segH/2+3,segW,segH,4);
+       drawNative(hPath,x,r.y+r.h-segH/2-3,segW,segH,4);
       }
      }
      if(vFrame){
-      const scale=0.48,segW=vFrame.width*scale,segH=vFrame.height*scale,stepY=segH*(1-overlap);
-      const spanY=r.h-90,count=Math.max(1,Math.ceil((spanY-segH)/stepY)+1);
-      const startY=cy-((count-1)*stepY)/2;
+      const scale=.48,segW=vFrame.width*scale,segH=vFrame.height*scale,stepY=segH*(1-overlap);
+      const spanY=r.h-72,count=Math.max(1,Math.ceil((spanY-segH)/stepY)+1),startY=cy-((count-1)*stepY)/2;
       for(let n=0;n<count;n++){
        const y=startY+n*stepY;
-       drawNative(vPath,r.x+segW/2+4,y,segW,segH,4);
-       drawNative(vPath,r.x+r.w-segW/2-4,y,segW,segH,4,true);
+       drawNative(vPath,r.x+segW/2+3,y,segW,segH,4);
+       drawNative(vPath,r.x+r.w-segW/2-3,y,segW,segH,4,true);
       }
      }
-     // Aucun sprite d'angle : les remparts se raccordent directement par recouvrement.
-     // Les quatre piliers directionnels occupent les quatre coins de la pièce forestière.
-     if(r.folder==='forest'){
+     // Aucun sprite d'angle : les deux familles de murs V11 se rejoignent directement.
+     if(r.id==='A'){
       const pillarBase='atlas-pixijs-prototype/assets/atlas-v11-sprites/forest/pillars/';
-      // Piliers réduits pour rester dans l'emprise du mur et ne pas déborder du cadre.
       drawNative(pillarBase+'pillar-north.png',r.x+28,r.y+28,64,64,7);
       drawNative(pillarBase+'pillar-east.png',r.x+r.w-28,r.y+28,64,64,7);
       drawNative(pillarBase+'pillar-south.png',r.x+r.w-28,r.y+r.h-28,64,64,7);
       drawNative(pillarBase+'pillar-west.png',r.x+28,r.y+r.h-28,64,64,7);
      }
-     this.add.text(cx,r.y-24,r.label,{fontSize:'16px',fontStyle:'bold',color:'#f5e8c7'}).setOrigin(.5);
-     const portalPath=base('portail-topdown'),px=cx,py=cy+4;
-     const portalIndex=find(portalPath);
-     const pi=drawNative(portalPath,px,py,104,104,7);
-     if(pi){pi.setInteractive({useHandCursor:true});pi.on('pointerdown',()=>this.teleportTo(idx===0?1:0));}
-     portalPoints.push({x:px,y:py});
-     this.add.text(cx,cy+74,'PORTAIL '+(idx===0?'A':'B'),{fontSize:'12px',fontStyle:'bold',color:'#f4d58c'}).setOrigin(.5).setDepth(8);
+     this.add.text(cx,r.y-22,r.label,{fontSize:'14px',fontStyle:'bold',color:'#f5e8c7'}).setOrigin(.5);
+     const defs=endpointDefs[r.id];
+     defs.forEach((def,i)=>{
+      const x=cx+(i===0?-78:78),y=cy+4;
+      const ep={id:def[0],pair:def[1],x,y,room:r.id,folder:r.folder};
+      endpoints.push(ep);
+      const portalPath=folderBase+'portail-topdown.png';
+      const portal=drawNative(portalPath,x,y,72,72,8);
+      if(portal){
+       portal.setInteractive({useHandCursor:true});
+       portal.on('pointerdown',()=>this.teleportTo(ep.id));
+      }
+      this.add.circle(x,y+43,10,0x101820).setStrokeStyle(1,0xd7b978).setDepth(9);
+      this.add.text(x,y+43,def[0],{fontSize:'9px',fontStyle:'bold',color:'#f5e8c7'}).setOrigin(.5).setDepth(10);
+     });
+     this.add.text(cx,r.y+r.h-15,'ENCEINTE FERMÉE · 2 PORTAILS',{fontSize:'9px',color:'#e4d6ae'}).setOrigin(.5).setDepth(8);
     });
-    this.add.text(685,335,'✦',{fontSize:'34px',color:'#75d7c0'}).setOrigin(.5).setDepth(8);
-    this.add.text(685,375,'LIEN UNIQUE',{fontSize:'13px',fontStyle:'bold',color:'#75d7c0'}).setOrigin(.5).setDepth(8);
-    this.add.text(685,395,'TÉLÉPORTATION',{fontSize:'11px',color:'#a9bac3'}).setOrigin(.5).setDepth(8);
-    this.player=this.add.circle(portalPoints[0].x,portalPoints[0].y+64,9,0xffe39a).setStrokeStyle(2,0x17232b).setDepth(10);
-    this.playerRoom=0;this.portalPoints=portalPoints;
-    this.add.text(28,690,'INTERACTION : clique sur le portail A ou B pour téléporter le marqueur vers l’autre pièce.',{fontSize:'15px',color:'#eef4f6'});
-    this.teleportStatus=this.add.text(28,720,'Marqueur de test : pièce A · téléportation prête.',{fontSize:'14px',color:'#75d7c0'});
-    this.add.text(28,758,'Règle : 2 enceintes fermées · 4 côtés chacune · uniquement sprites du manifeste V11 · 1 liaison A ↔ B.',{fontSize:'13px',color:'#a9bac3'});
+    this.endpoints=endpoints;
+    const linkText=links.map(pair=>pair.join(' ↔ ')).join('   ·   ');
+    this.add.text(28,1018,'RÉSEAU : '+linkText,{fontSize:'13px',color:'#75d7c0'});
+    this.add.text(28,1045,'INTERACTION : clique sur n’importe quel portail pour envoyer le marqueur à son portail jumelé.',{fontSize:'13px',color:'#eef4f6'});
+    this.player=this.add.circle(endpoints[0].x,endpoints[0].y+57,8,0xffe39a).setStrokeStyle(2,0x17232b).setDepth(12);
+    this.currentEndpoint='A1';
+    this.teleportStatus=this.add.text(28,1072,'Marqueur de test : pièce A · portail A1 · réseau prêt.',{fontSize:'13px',color:'#75d7c0'});
+    this.add.text(28,1100,'Contrôle attendu : 5 périmètres fermés · 20 côtés · 10 extrémités de portails · 5 liens bidirectionnels · 0 couloir.',{fontSize:'12px',color:'#a9bac3'});
    }
-   teleportTo(target){
-    if(!this.player||!this.portalPoints)return;
-    const p=this.portalPoints[target];this.player.setPosition(p.x,p.y+76);this.playerRoom=target;
-    if(this.teleportStatus)this.teleportStatus.setText('Téléportation réussie · marqueur maintenant dans la pièce '+(target===0?'A':'B')+'.');
+   teleportTo(endpointId){
+    if(!this.player||!this.endpoints)return;
+    const source=this.endpoints.find(e=>e.id===endpointId);
+    const target=source&&this.endpoints.find(e=>e.id===source.pair);
+    if(!source||!target)return;
+    this.player.setPosition(target.x,target.y+57);
+    this.currentEndpoint=target.id;
+    if(this.teleportStatus)this.teleportStatus.setText('Téléportation réussie : '+source.id+' → '+target.id+' · pièce '+target.room+'.');
    }
    draw(filter){
     this.children.removeAll();
-    if(filter==='rooms'){this.drawTwoRooms();return;}
+    if(filter==='rooms'){this.drawFiveRooms();return;}
     const list=filter==='all'?assets:filter==='failed'?assets.filter((a,i)=>failed.some(f=>f.key==='asset-'+i)):filter==='background'?assets.filter(a=>a.kind==='background'):assets.filter(a=>a.kind===filter);
-    const title={all:'INVENTAIRE COMPLET',background:'FONDS DES 7 BIOMES','wall-v2':'REMPARTS V2','wall-v3':'REMPARTS V3','wall-v4':'REMPARTS V4',portal:'PORTAILS ET OUVERTURES',corridor:'CORRIDORS',sprite:'SPRITES ATLAS V11',rooms:'TEST FONCTIONNEL · 2 PIÈCES FERMÉES + 1 LIEN DE TÉLÉPORTATION',failed:'ÉCHECS DE CHARGEMENT'};
+    const title={all:'INVENTAIRE COMPLET',background:'FONDS DES 7 BIOMES','wall-v2':'REMPARTS V2','wall-v3':'REMPARTS V3','wall-v4':'REMPARTS V4',portal:'PORTAILS ET OUVERTURES',corridor:'CORRIDORS',sprite:'SPRITES ATLAS V11',rooms:'TEST FONCTIONNEL · 5 PIÈCES FERMÉES + 5 LIENS DE TÉLÉPORTATION',failed:'ÉCHECS DE CHARGEMENT'};
     this.add.text(22,16,(title[filter]||filter)+' · '+list.length+' ressource(s)',{fontFamily:'Arial',fontSize:'21px',color:'#f5e8c7',fontStyle:'bold'});
     const cols=5,cw=270,ch=215,top=58;
     list.forEach((a,i)=>{
