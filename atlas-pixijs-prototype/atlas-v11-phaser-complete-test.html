@@ -182,10 +182,11 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
      // Les quatre piliers directionnels occupent les quatre coins de la pièce forestière.
      if(r.folder==='forest'){
       const pillarBase='atlas-pixijs-prototype/assets/atlas-v11-sprites/forest/pillars/';
-      drawNative(pillarBase+'pillar-north.png',r.x+28,r.y+28,94,94,7);
-      drawNative(pillarBase+'pillar-east.png',r.x+r.w-28,r.y+28,94,94,7);
-      drawNative(pillarBase+'pillar-south.png',r.x+r.w-28,r.y+r.h-28,94,94,7);
-      drawNative(pillarBase+'pillar-west.png',r.x+28,r.y+r.h-28,94,94,7);
+      // Piliers réduits pour rester dans l'emprise du mur et ne pas déborder du cadre.
+      drawNative(pillarBase+'pillar-north.png',r.x+28,r.y+28,64,64,7);
+      drawNative(pillarBase+'pillar-east.png',r.x+r.w-28,r.y+28,64,64,7);
+      drawNative(pillarBase+'pillar-south.png',r.x+r.w-28,r.y+r.h-28,64,64,7);
+      drawNative(pillarBase+'pillar-west.png',r.x+28,r.y+r.h-28,64,64,7);
      }
      this.add.text(cx,r.y-24,r.label,{fontSize:'16px',fontStyle:'bold',color:'#f5e8c7'}).setOrigin(.5);
      const portalPath=base('portail-topdown'),px=cx,py=cy+4;
