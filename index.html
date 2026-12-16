@@ -45,7 +45,7 @@
 .archiviste-message code{font-family:ui-monospace,monospace;font-size:.9em;background:#100e0c;border:1px solid #55432e;border-radius:4px;padding:1px 4px}
 .archiviste-message ul,.archiviste-message ol{margin:5px 0 8px;padding-left:22px}
 .archiviste-message li{margin:2px 0}
-.archiviste-message h3,.archiviste-message h4{color:#e4c28e;margin:8px 0 5px}
+.archiviste-message h3,.archiviste-message h4,.archiviste-message h5,.archiviste-message h6{color:#e4c28e;margin:8px 0 5px;line-height:1.35}
 .archiviste-message .md-table-wrap{max-width:100%;overflow-x:auto;margin:8px 0}
 .archiviste-message table{border-collapse:collapse;width:100%;font-size:.92em}
 .archiviste-message th,.archiviste-message td{border:1px solid #665137;padding:5px 7px;text-align:left}
@@ -314,8 +314,8 @@
 <div class="card" id="atlasV11Integrated">
   <h3>Atlas V11 — cartographie top-down</h3>
   <p class="muted">Atlas V11 — vue top-down : fonds indépendants des biomes, remparts, piliers et portails issus exclusivement de la bibliothèque V11. Aucune ancienne bibliothèque n’est utilisée par ce module. Le moteur historique et les données de campagne restent conservés à côté.</p>
-  <p><a href="atlas-v11-test.html?v=11-house-archiviste-4" target="_blank" rel="noopener" style="color:var(--gold2)">Ouvrir le banc Atlas V11 dans un onglet séparé ↗</a></p>
-  <iframe id="atlasV11Frame" title="Banc de validation Atlas V11" src="atlas-v11-test.html?v=11-house-archiviste-4" loading="eager" style="display:block;width:100%;height:1080px;border:1px solid var(--line);border-radius:10px;background:#101820"></iframe>
+  <p><a href="atlas-v11-test.html?v=11-archiviste-factual-7" target="_blank" rel="noopener" style="color:var(--gold2)">Ouvrir le banc Atlas V11 dans un onglet séparé ↗</a></p>
+  <iframe id="atlasV11Frame" title="Banc de validation Atlas V11" src="atlas-v11-test.html?v=11-archiviste-factual-7" loading="eager" style="display:block;width:100%;height:1080px;border:1px solid var(--line);border-radius:10px;background:#101820"></iframe>
 </div>
 <div class="card"><h3>Atlas personnel — terres connues</h3><p class="muted">Cette carte appartient au personnage actif. Les zones inconnues restent voilées ; seuls les lieux et territoires découverts ou confirmés apparaissent.</p><div class="atlas-v10-foundation"><strong>Atlas V15.2 — composition spatiale corrigée</strong><p class="muted" style="margin:5px 0">Territoires non chevauchants, lieux espacés visuellement et calques correctement alignés. Coordonnées et sauvegardes conservées.</p><div class="atlas-world-coordinates" id="atlasWorldInfo">Référentiel spatial…</div></div><div class="atlas-toolbar" role="group" aria-label="Navigation cartographique"><div class="atlas-levels"><button type="button" class="btn secondary atlas-level" data-atlas-level="continent">Monde</button><button type="button" class="btn secondary atlas-level" data-atlas-level="region">Région</button><button type="button" class="btn atlas-level" data-atlas-level="local">Local</button></div><div class="atlas-navtools"><button type="button" class="btn secondary" id="atlasZoomOut" aria-label="Dézoomer">−</button><span id="atlasZoomLabel">Échelle locale</span><button type="button" class="btn secondary" id="atlasZoomIn" aria-label="Zoomer">+</button><button type="button" class="btn secondary" id="atlasCenter">⌖ Recentrer</button></div><div class="atlas-pan" aria-label="Déplacer la carte"><button type="button" class="btn secondary" data-pan="0,1">↑</button><span><button type="button" class="btn secondary" data-pan="-1,0">←</button><button type="button" class="btn secondary" data-pan="1,0">→</button></span><button type="button" class="btn secondary" data-pan="0,-1">↓</button></div></div><div class="atlas-engine-controls" id="atlasEngineControls" aria-label="Calques cartographiques"><strong>Composition</strong><label><input type="checkbox" data-atlas-layer="biome" checked> Biomes</label><label><input type="checkbox" data-atlas-layer="terrain" checked> Reliefs</label><label><input type="checkbox" data-atlas-layer="routes" checked> Routes & eaux</label><label><input type="checkbox" data-atlas-layer="places" checked> Lieux</label><label><input type="checkbox" data-atlas-layer="interactions" checked> Interactions</label></div><div class="atlas-legend"><span>⬛ Inconnu</span><span>🌲 Végétation</span><span>〰 Eau</span><span>⌂ Construction</span><span>⚒ Infrastructure</span><span>✧ Repère du monde</span></div><div id="atlasMap" class="atlas-map" aria-label="Carte interactive des terres connues, navigation multi-échelle"></div><details class="card" style="margin-top:12px"><summary>Bibliothèque graphique V9 — 174 ressources PNG</summary><p class="muted">Bibliothèque V9 : 174 illustrations PNG transparentes, classées en 9 collections. Recherche, filtres et sélection des ressources.</p><div class="atlas-library-controls"><input id="atlasLibrarySearch" type="search" placeholder="Rechercher une illustration…" aria-label="Rechercher une illustration"><select id="atlasLibraryFilter" aria-label="Filtrer par famille"><option value="">Toutes les familles</option></select><span id="atlasLibraryCount" class="muted" aria-live="polite"></span></div><div id="atlasSymbolLibrary" class="atlas-symbol-library"></div></details><p id="atlasStatus" class="muted" aria-live="polite">Carte personnelle prête.</p></div>
 <div class="card"><h3>Ajouter une découverte</h3><p class="muted">Tu peux consigner toi-même un lieu déjà découvert. Les coordonnées sont des repères cartographiques, pas des règles officielles.</p><div class="row"><div><label for="placeName">Nom du lieu</label><input id="placeName" placeholder="Nom du lieu"></div><div><label for="placeTerrain">Type de terrain</label><select id="placeTerrain"><option value="settlement">Ville / village</option><option value="ruins">Ruines</option><option value="forest">Forêt</option><option value="mountain">Montagnes</option><option value="water">Eau / lac</option><option value="plain">Plaine</option><option value="other">Autre</option></select></div></div><div class="row"><div><label for="placeX">Coordonnée mondiale X</label><input id="placeX" type="number" value="0" step="1"></div><div><label for="placeY">Coordonnée mondiale Y</label><input id="placeY" type="number" value="0" step="1"></div></div><label for="placeAsset">Illustration cartographique associée</label><select id="placeAsset"><option value="">Sélection automatique selon le terrain</option></select><div id="atlasSelectedAssetPreview" class="atlas-selected-preview" aria-live="polite"></div><label for="placeDesc">Description / repères</label><textarea id="placeDesc" placeholder="Ce que tu as découvert, vu ou entendu..."></textarea><button class="btn" id="addPlace">Confirmer la découverte</button></div>
@@ -1166,6 +1166,28 @@ const archivisteForm = $('archivisteForm');
 const archivisteInput = $('archivisteInput');
 const archivisteSend = $('archivisteSend');
 const archivisteStatus = $('archivisteStatus');
+// Nettoyage des réponses de l'Archiviste : certains modèles renvoient des marqueurs ANSI
+// (couleurs/gras de terminal) qui ne sont pas du Markdown et polluent l'affichage HTML.
+function sanitizeArchivisteText(source) {
+  let text = String(source ?? '').normalize('NFC');
+
+  // Retirer les séquences ANSI/VT (couleurs, gras, curseur, effacement).
+  // Elles ne font pas partie du Markdown et ne doivent jamais atteindre l'interface.
+  text = text
+    .replace(/\u001B\[[0-?]*[ -/]*[@-~]/g, '')
+    .replace(/\u009B[0-?]*[ -/]*[@-~]/g, '')
+    .replace(/\u001B\][^\u0007]*(?:\u0007|\u001B\\)/g, '');
+
+  // Certains modèles sérialisent le caractère ESC sous forme textuelle ou en carré de remplacement.
+  text = text
+    .replace(/(?:\\u001B|\\x1B|\u25A1|\uFFFD)?\[(?:[0-9;?]*[ -/]*[A-Za-z])/g, '')
+    .replace(/[\u25A1\uFFFD]/g, '');
+
+  // Supprimer les contrôles résiduels, sans toucher aux retours à la ligne et tabulations.
+  text = text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, '');
+  return text;
+}
+
 function appendMarkdownInline(parent, source) {
   // Seuls trois styles Markdown sont interprétés. Le texte reste toujours créé
   // avec textContent : aucune réponse du modèle n'est injectée comme HTML.
@@ -1187,7 +1209,7 @@ function appendMarkdownInline(parent, source) {
 }
 
 function renderArchivisteMarkdown(container, source) {
-  const lines = String(source).replace(/\r\n?/g, '\n').split('\n');
+  const lines = sanitizeArchivisteText(source).replace(/\r\n?/g, '\n').split('\n');
   let i = 0;
   const isTableRow = line => /^\s*\|.*\|\s*$/.test(line);
   const cells = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(v => v.trim());
@@ -1230,9 +1252,10 @@ function renderArchivisteMarkdown(container, source) {
     }
 
     // Titres
-    const heading = line.match(/^(#{1,2})\s+(.+)$/);
+    const heading = line.match(/^(#{1,6})\s+(.+)$/);
     if (heading) {
-      const h = document.createElement(heading[1].length === 1 ? 'h3' : 'h4');
+      const headingLevel = Math.min(6, heading[1].length + 2);
+      const h = document.createElement('h' + headingLevel);
       appendMarkdownInline(h, heading[2]);
       container.appendChild(h);
       i++;
@@ -1261,7 +1284,7 @@ function renderArchivisteMarkdown(container, source) {
     appendMarkdownInline(paragraph, line);
     i++;
     while (i < lines.length && lines[i].trim() &&
-           !/^(#{1,2})\s+/.test(lines[i]) &&
+           !/^(#{1,6})\s+/.test(lines[i]) &&
            !/^\s*(?:[-*]\s+|\d+[.)]\s+)/.test(lines[i]) &&
            !(isTableRow(lines[i]) && i + 1 < lines.length && isTableRow(lines[i + 1]) &&
              /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i + 1]))) {
@@ -1393,7 +1416,7 @@ let archivisteAutoRead = false;
 function speakArchiviste(text) {
   if (!('speechSynthesis' in window) || !text) return;
   window.speechSynthesis.cancel();
-  const clean = String(text).replace(/```[\s\S]*?```/g, ' ').replace(/[#*_`>|]/g, ' ').replace(/\s+/g, ' ').trim();
+  const clean = sanitizeArchivisteText(text).replace(/```[\s\S]*?```/g, ' ').replace(/[#*_`>|]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!clean) return;
   const utterance = new SpeechSynthesisUtterance(clean.slice(0, 5000));
   utterance.lang = 'fr-FR';
@@ -1504,10 +1527,15 @@ function showArchivisteProposal(bubble, proposal) {
   archivisteMessages.scrollTop = archivisteMessages.scrollHeight;
 }
 
+// Contexte de scène transmis par l'Atlas : il est consommé par un seul échange.
+let pendingAtlasInteraction = null;
+
 archivisteForm.addEventListener('submit', async event => {
   event.preventDefault();
   const message = archivisteInput.value.trim();
   if (!message || archivisteSend.disabled) return;
+  const sceneInteraction = pendingAtlasInteraction;
+  pendingAtlasInteraction = null;
   const previousHistory = archivisteHistory.slice(-10);
  const currentCharacter = active();
 
@@ -1520,7 +1548,8 @@ const characterContext = {
   equipment: currentCharacter.inventory.filter(item => item.equippedSlot).map(item => ({name:item.name, slot:item.equippedSlot})),
   rook: currentCharacter.rook || {},
   treasures: currentCharacter.treasures,
-  adventure: currentCharacter.adventure
+  adventure: currentCharacter.adventure,
+  sceneInteraction: sceneInteraction || null
 };
   addArchivisteMessage(message, 'user');
   archivisteInput.value = '';
@@ -1540,13 +1569,17 @@ const characterContext = {
     characterContext.adventure = campaignCharacter.adventure;
     try { await loadCharacterAtlas(campaignCharacter); } catch (atlasError) { archivisteStatus.textContent = 'Atlas en ligne indisponible : utilisation de la carte locale.'; }
     characterContext.atlas = ensureAtlas(campaignCharacter);
+    const chatToken = campaignToken();
+    const chatHeaders = { 'Content-Type': 'application/json' };
+    if (chatToken) chatHeaders.Authorization = `Bearer ${chatToken}`;
     const response = await fetch(ARCHIVISTE_API, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: chatHeaders,
  body: JSON.stringify({
   message,
   history: previousHistory,
   characterContext,
+  sceneInteraction: sceneInteraction || null,
   campaignMemory: ensureCampaignMemory(campaignCharacter),
   atlas: ensureAtlas(campaignCharacter)
 })
@@ -1582,17 +1615,56 @@ const characterContext = {
   }
 });
 
-// Pont Atlas V11 vers le dialogue réel de l’Archiviste.
+// Pont Atlas V11 vers l'Archiviste : accepte les interactions de tous les sprites
+// documentés, sans supposer qu'il n'existe qu'une maison dans la pièce A.
 const atlasV11Frame = document.getElementById('atlasV11Frame');
+function atlasPayloadText(value, maxLength = 180) {
+  return String(value ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, maxLength);
+}
 window.addEventListener('message', event => {
   if (event.origin !== window.location.origin) return;
   if (!atlasV11Frame || event.source !== atlasV11Frame.contentWindow) return;
   const data = event.data;
   if (!data || data.type !== 'atlas:archiviste-interaction') return;
-  const payload = data.payload || {};
-  if (payload.spriteId !== 'CON-002' || payload.regionId !== 'A') return;
-  const message = "Je viens de découvrir une maison de village (sprite CON-002) dans la pièce A, au cœur de la Forêt ancestrale. À partir de ce lieu et de ce que tu sais de mon aventure, raconte-moi ce que mon personnage peut remarquer et ce qu'il pourrait découvrir en s'en approchant. Distingue clairement les éléments observés des suppositions ; n'invente aucune règle de jeu ni aucun fait déjà établi sur ce lieu.";
-  archivisteInput.value = message;
+  const payload = data.payload && typeof data.payload === 'object' ? data.payload : {};
+  const spriteId = atlasPayloadText(payload.spriteId, 80);
+  if (!spriteId) return;
+
+  const scene = {
+    source: 'Atlas V11',
+    spriteId,
+    name: atlasPayloadText(payload.name || payload.label || spriteId),
+    assetPath: atlasPayloadText(payload.assetPath, 240),
+    assetType: atlasPayloadText(payload.assetType || payload.kind, 80),
+    regionId: atlasPayloadText(payload.regionId, 80),
+    regionName: atlasPayloadText(payload.regionName || payload.roomName, 140),
+    biome: atlasPayloadText(payload.biome, 100),
+    coordinates: payload.coordinates && typeof payload.coordinates === 'object'
+      ? { x: Number.isFinite(Number(payload.coordinates.x)) ? Number(payload.coordinates.x) : null,
+          y: Number.isFinite(Number(payload.coordinates.y)) ? Number(payload.coordinates.y) : null }
+      : null,
+    observedDetails: Array.isArray(payload.observedDetails)
+      ? payload.observedDetails.slice(0, 8).map(item => atlasPayloadText(item, 180)).filter(Boolean)
+      : []
+  };
+  pendingAtlasInteraction = scene;
+
+  const known = [
+    'Source : Atlas V11.',
+    'Élément sélectionné : ' + scene.name + ' (' + scene.spriteId + ').',
+    scene.regionId ? 'Pièce/région : ' + scene.regionId + (scene.regionName ? ' — ' + scene.regionName : '') + '.' : '',
+    scene.biome ? 'Biome déclaré par la carte : ' + scene.biome + '.' : '',
+    scene.assetPath ? 'Ressource : ' + scene.assetPath + '.' : '',
+    scene.assetType ? 'Type déclaré : ' + scene.assetType + '.' : '',
+    scene.coordinates && scene.coordinates.x !== null && scene.coordinates.y !== null
+      ? 'Coordonnées locales : ' + scene.coordinates.x + ', ' + scene.coordinates.y + '.' : '',
+    scene.observedDetails.length
+      ? 'Détails explicitement fournis par la scène : ' + scene.observedDetails.join(' ; ') + '.'
+      : 'Aucune description visuelle détaillée n’est fournie par le moteur : ne prétends pas avoir observé des détails graphiques non transmis.'
+  ].filter(Boolean).join('\n');
+
+  archivisteInput.value = 'Je viens d’interagir avec un élément de l’Atlas. Analyse cette découverte à partir des informations de scène ci-dessous et de ma chronique.\n\n' +
+    known + '\n\nCONSIGNE PRIORITAIRE — FIABILITÉ DES FAITS : tu ne vois pas l’image du sprite et tu n’as accès qu’aux métadonnées textuelles ci-dessus. Un identifiant, un nom de catalogue, un type ou un chemin PNG ne constitue PAS une observation visuelle. Ne transforme jamais « Maison de village » en description de son architecture ou de ses matériaux. Si « Détails explicitement fournis » indique qu’aucune description n’est fournie, alors tu dois dire clairement que le moteur confirme seulement la présence/sélection de cet élément, son nom de catalogue, son type, son biome, sa pièce et ses coordonnées lorsqu’ils sont présents. N’affirme rien sur les arbres, clairières, chemins, sentiers, matériaux, état du bâtiment, météo, lumière, ambiance, occupants, histoire ou objets environnants sans donnée explicite correspondante. N’écris aucune section « ce que le personnage observe » si aucune observation n’a été transmise. Sépare ensuite les éventuelles pistes narratives dans une section « Hypothèses à vérifier », formulées comme des questions ou possibilités non confirmées, jamais comme des faits probables. Si aucune information supplémentaire n’est disponible, assume simplement cette limite et demande au joueur ce qu’il souhaite examiner. Ces règles priment sur toute volonté de rendre la réponse descriptive ou immersive. N’invente ni règle officielle ni fait déjà établi dans la chronique.';
   document.getElementById('archiviste').scrollIntoView({ behavior: 'smooth', block: 'start' });
   archivisteForm.requestSubmit();
 });
