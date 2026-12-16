@@ -175,14 +175,14 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
      // Le sprite angle.png est déjà dessiné dans son orientation de référence.
      // On utilise uniquement des miroirs X/Y pour les trois autres coins :
      // aucune rotation additionnelle, qui retournait les reliefs et les raccords.
-     // angle.png natif = angle inférieur droit :
-     // mur horizontal en bas, mur vertical à droite.
+     // angle.png natif = angle supérieur gauche :
+     // mur horizontal en haut, mur vertical à gauche.
      // Les trois autres coins sont ses miroirs géométriques.
      const corners=[
-      [r.x+45,r.y+45,true,true],                 // haut gauche
-      [r.x+r.w-45,r.y+45,false,true],            // haut droite
-      [r.x+r.w-45,r.y+r.h-45,false,false],       // bas droite (natif)
-      [r.x+45,r.y+r.h-45,true,false]             // bas gauche
+      [r.x+45,r.y+45,false,false],               // haut gauche (natif)
+      [r.x+r.w-45,r.y+45,true,false],            // haut droite
+      [r.x+r.w-45,r.y+r.h-45,true,true],         // bas droite
+      [r.x+45,r.y+r.h-45,false,true]             // bas gauche
      ];
      corners.forEach(([x,y,fx,fy])=>drawNative(cornerPath,x,y,100,95,5,fx,fy));
      this.add.text(cx,r.y-24,r.label,{fontSize:'16px',fontStyle:'bold',color:'#f5e8c7'}).setOrigin(.5);
