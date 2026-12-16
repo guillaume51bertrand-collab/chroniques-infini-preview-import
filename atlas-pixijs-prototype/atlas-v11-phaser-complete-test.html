@@ -191,8 +191,8 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
      const cornerX=r.x+18,cornerY=r.y+32;
      [
       [cornerX,cornerY],
-      [r.x+r.w-cornerX+r.x,cornerY],
-      [cornerX,r.y+r.h-cornerY+r.y],
+      [r.x+r.w-18,cornerY],
+      [cornerX,r.y+r.h-32],
       [r.x+r.w-cornerX+r.x,r.y+r.h-cornerY+r.y]
      ].forEach(([px,py])=>drawNative(pillarPath,px,py,pillarW,pillarH,7));
      this.add.text(cx,r.y-22,r.label,{fontSize:'14px',fontStyle:'bold',color:'#f5e8c7'}).setOrigin(.5);
