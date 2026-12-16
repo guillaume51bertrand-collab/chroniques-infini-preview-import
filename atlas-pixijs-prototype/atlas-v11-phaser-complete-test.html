@@ -138,8 +138,8 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
      const scale=Math.min(maxW/frame.width,maxH/frame.height);
      return this.add.image(x,y,'asset-'+find(path)).setScale(scale).setFlipX(flipX).setFlipY(flipY).setDepth(depth);
     };
-    this.add.text(28,18,'TEST V11 STRICT · DEUX PIÈCES FERMÉES · PILIERS DIRECTIONNELS + TÉLÉPORTATION',{fontSize:'22px',fontStyle:'bold',color:'#f5e8c7'});
-    this.add.text(28,48,'Sources exclusives : manifeste atlas-v11-sprites · piliers haut/bas/gauche/droite sur la pièce forêt · aucun sprite V2/V3/V4',{fontSize:'14px',color:'#a9bac3'});
+    this.add.text(28,18,'TEST V11 STRICT · DEUX PIÈCES FERMÉES · PILIERS AUX COINS · SANS SPRITES D'ANGLE · TÉLÉPORTATION',{fontSize:'22px',fontStyle:'bold',color:'#f5e8c7'});
+    this.add.text(28,48,'Sources exclusives : manifeste atlas-v11-sprites · piliers directionnels aux quatre coins de la pièce forêt · aucun sprite V2/V3/V4',{fontSize:'14px',color:'#a9bac3'});
     const rooms=[
      {x:90,y:125,w:520,h:500,label:'PIÈCE A · FORÊT ANCESTRALE',bg:'atlas-pixijs-prototype/assets/biomes/forest-03.webp',folder:'forest'},
      {x:760,y:125,w:520,h:500,label:'PIÈCE B · GRAND DÉSERT',bg:'atlas-pixijs-prototype/assets/biomes/desert/desert-03.webp',folder:'desert'}
@@ -151,7 +151,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
      this.add.rectangle(cx,cy,r.w,r.h,0x24352d).setStrokeStyle(1,0x71806b).setDepth(0);
      if(bgIndex>=0&&this.textures.exists('asset-'+bgIndex))this.add.image(cx,cy,'asset-'+bgIndex).setDisplaySize(r.w-38,r.h-38).setDepth(1);
      // Répétition de segments à échelle uniforme : aucune déformation des PNG V11.
-     const hPath=base('rempart-horizontal'),vPath=base('rempart-vertical'),cornerPath=base('angle');
+     const hPath=base('rempart-horizontal'),vPath=base('rempart-vertical');
      const hTex=texture(hPath),vTex=texture(vPath);
      const hFrame=hTex&&hTex.get(),vFrame=vTex&&vTex.get();
      // Les PNG V11 contiennent des marges transparentes : les pas sont volontairement
@@ -178,27 +178,14 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
        drawNative(vPath,r.x+r.w-segW/2-4,y,segW,segH,4,true);
       }
      }
-     // Le sprite angle.png est déjà dessiné dans son orientation de référence.
-     // On utilise uniquement des miroirs X/Y pour les trois autres coins :
-     // aucune rotation additionnelle, qui retournait les reliefs et les raccords.
-     // angle.png natif = angle supérieur gauche :
-     // mur horizontal en haut, mur vertical à gauche.
-     // Les trois autres coins sont ses miroirs géométriques.
-     const corners=[
-      [r.x+45,r.y+45,false,false],               // haut gauche (natif)
-      [r.x+r.w-45,r.y+45,true,false],            // haut droite
-      [r.x+r.w-45,r.y+r.h-45,true,true],         // bas droite
-      [r.x+45,r.y+r.h-45,false,true]             // bas gauche
-     ];
-     corners.forEach(([x,y,fx,fy])=>drawNative(cornerPath,x,y,100,95,5,fx,fy));
-     // Quatre piliers carrés top-down, un par orientation cardinale.
-     // Ils sont posés au milieu de chaque côté et recouvrent le mur sous-jacent.
+     // Aucun sprite d'angle : les remparts se raccordent directement par recouvrement.
+     // Les quatre piliers directionnels occupent les quatre coins de la pièce forestière.
      if(r.folder==='forest'){
       const pillarBase='atlas-pixijs-prototype/assets/atlas-v11-sprites/forest/pillars/';
-      drawNative(pillarBase+'pillar-north.png',cx,r.y+25,88,88,7);
-      drawNative(pillarBase+'pillar-south.png',cx,r.y+r.h-25,88,88,7);
-      drawNative(pillarBase+'pillar-west.png',r.x+25,cy,88,88,7);
-      drawNative(pillarBase+'pillar-east.png',r.x+r.w-25,cy,88,88,7);
+      drawNative(pillarBase+'pillar-north.png',r.x+28,r.y+28,94,94,7);
+      drawNative(pillarBase+'pillar-east.png',r.x+r.w-28,r.y+28,94,94,7);
+      drawNative(pillarBase+'pillar-south.png',r.x+r.w-28,r.y+r.h-28,94,94,7);
+      drawNative(pillarBase+'pillar-west.png',r.x+28,r.y+r.h-28,94,94,7);
      }
      this.add.text(cx,r.y-24,r.label,{fontSize:'16px',fontStyle:'bold',color:'#f5e8c7'}).setOrigin(.5);
      const portalPath=base('portail-topdown'),px=cx,py=cy+4;
