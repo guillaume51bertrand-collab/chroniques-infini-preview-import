@@ -250,6 +250,9 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
    }
    draw(filter){
     this.children.removeAll();
+    if(this.navigationTween)this.navigationTween.stop();
+    if(this.cameraZoomTween)this.cameraZoomTween.stop();
+    this.cameras.main.stopFollow();
     this.cameras.main.setScroll(0,0);
     this.cameras.main.setZoom(1);
     this.cameras.main.stopFollow();
