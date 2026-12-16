@@ -148,20 +148,26 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
      const hPath=base('rempart-horizontal'),vPath=base('rempart-vertical'),cornerPath=base('angle');
      const hTex=texture(hPath),vTex=texture(vPath);
      const hFrame=hTex&&hTex.get(),vFrame=vTex&&vTex.get();
+     // Les PNG V11 contiennent des marges transparentes : les pas sont volontairement
+     // plus courts que la largeur/hauteur du fichier pour que les zones opaques se recouvrent.
+     // Le nombre de segments est calculé sur la portée entre les angles, puis centré.
+     const overlap=0.28;
      if(hFrame){
-      const scale=0.48,segW=hFrame.width*scale,segH=hFrame.height*scale;
-      const count=Math.ceil((r.w-80)/segW),start=cx-((count-1)*segW)/2;
+      const scale=0.48,segW=hFrame.width*scale,segH=hFrame.height*scale,stepX=segW*(1-overlap);
+      const spanX=r.w-90,count=Math.max(1,Math.ceil((spanX-segW)/stepX)+1);
+      const startX=cx-((count-1)*stepX)/2;
       for(let n=0;n<count;n++){
-       const x=start+n*segW;
+       const x=startX+n*stepX;
        drawNative(hPath,x,r.y+segH/2+4,segW,segH,4);
        drawNative(hPath,x,r.y+r.h-segH/2-4,segW,segH,4);
       }
      }
      if(vFrame){
-      const scale=0.48,segW=vFrame.width*scale,segH=vFrame.height*scale;
-      const count=Math.ceil((r.h-80)/segH),start=cy-((count-1)*segH)/2;
+      const scale=0.48,segW=vFrame.width*scale,segH=vFrame.height*scale,stepY=segH*(1-overlap);
+      const spanY=r.h-90,count=Math.max(1,Math.ceil((spanY-segH)/stepY)+1);
+      const startY=cy-((count-1)*stepY)/2;
       for(let n=0;n<count;n++){
-       const y=start+n*segH;
+       const y=startY+n*stepY;
        drawNative(vPath,r.x+segW/2+4,y,segW,segH,4);
        drawNative(vPath,r.x+r.w-segW/2-4,y,segW,segH,4,true);
       }
