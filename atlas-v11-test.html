@@ -65,6 +65,8 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
   }
   // Construction interactive V9 : maison de village déjà présente dans la bibliothèque.
   add('atlas-v9-assets/CON-002.png','construction','forest','Constructions interactives',{assetId:'CON-002',assetType:'construction',name:'Maison de village'});
+  // Auberge CON-004 : construction interactive de test dans la pièce désertique B.
+  add('atlas-v9-assets/CON-004.png','construction','desert','Constructions interactives',{assetId:'CON-004',assetType:'construction',name:'Auberge'});
   const counts={};assets.forEach(a=>counts[a.kind]=(counts[a.kind]||0)+1);
   stats.innerHTML=[
    ['Fonds',counts.background||0],
@@ -240,6 +242,37 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
       },window.location.origin);
       details.textContent='Maison CON-002 découverte : contexte transmis à l’Archiviste. Sa réponse apparaît dans le dialogue de l’application.';
      });
+    }
+    // Auberge CON-004 : sprite V9 réel dans la pièce B (Grand Désert), relié à l'Archiviste.
+    const innIndex=find('atlas-v9-assets/CON-004.png');
+    if(innIndex>=0&&this.textures.exists('asset-'+innIndex)){
+     const inn=this.add.image(685,315,'asset-'+innIndex).setDisplaySize(116,116).setDepth(34);
+     inn.setInteractive({useHandCursor:true});
+     inn.on('pointerover',()=>inn.setTint(0xffe6b2));
+     inn.on('pointerout',()=>inn.clearTint());
+     inn.on('pointerdown',()=>{
+      if(window.parent===window){
+       details.textContent='Ouvre le banc Atlas depuis l’application intégrée pour transmettre cette découverte à l’Archiviste.';
+       return;
+      }
+      window.parent.postMessage({
+       type:'atlas:archiviste-interaction',
+       payload:{
+         spriteId:'CON-004',
+         name:'Auberge',
+         assetPath:'atlas-v9-assets/CON-004.png',
+         assetType:'construction',
+         biome:'Grand Désert',
+         regionId:'B',
+         regionName:'Grand Désert',
+         coordinates:{x:685,y:315},
+         observedDetails:[]
+        }
+      },window.location.origin);
+      details.textContent='Auberge CON-004 découverte dans la pièce B : contexte désertique transmis à l’Archiviste.';
+     });
+    }else{
+     this.add.text(685,385,'AUBERGE CON-004 : TEXTURE ABSENTE',{fontSize:'12px',color:'#ff8585',backgroundColor:'#172b35',padding:{x:6,y:4}}).setOrigin(.5).setDepth(34);
     }
     this.endpoints=endpoints;
     const linkText=links.map(pair=>pair.join(' ↔ ')).join('   ·   ');
