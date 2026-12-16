@@ -12,7 +12,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
 #viewport{height:74vh;min-height:520px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#0b1319}#game{min-height:100%;width:100%}canvas{display:block;max-width:100%;height:auto!important}
 #details{margin-top:12px;color:var(--muted);font-size:12px;white-space:pre-wrap}.ok{color:var(--ok)}.bad{color:var(--bad)}.note{font-size:12px;color:var(--muted)}footer{padding-top:14px;color:var(--muted);font-size:11px}
 </style></head><body>
-<header><h1>Atlas V11 — validation top-down</h1><p>Module intégré aux Chroniques de l’Infini · 7 biomes · fonds indépendants · remparts · ouvertures · portails · corridors</p></header>
+<header><h1>Atlas V11 — validation top-down</h1><p>Module intégré aux Chroniques de l’Infini · 7 biomes · fonds indépendants · remparts V11 · piliers · portails</p></header>
 <main><div id="status">Inventaire des ressources GitHub en cours…</div><div class="stats" id="stats"></div>
 <div class="note" id="coverage">Le test distingue les ressources réellement présentes des familles encore absentes. Seules les ressources Atlas V11 réellement présentes dans le dépôt sont chargées.</div>
 <nav class="tabs" id="tabs"></nav><div id="viewport"><div id="game"></div></div><div id="details"></div>
@@ -246,7 +246,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
   buildTabs();
  }
  async function boot(){
-  try{status.textContent='Étape 1/2 · lecture des manifestes V2, V3 et V4 et inventaire des 7 biomes…';await inventory();
+  try{status.textContent='Étape 1/2 · inventaire des ressources Atlas V11 et des 7 biomes…';await inventory();
    status.textContent='Étape 2/2 · '+assets.length+' ressources détectées ; chargement des textures dans Phaser 4.3…';startGame();
   }catch(e){status.innerHTML='<span class="bad"><b>Échec du test :</b> '+String(e.message||e)+'</span>';details.textContent='Aucun résultat de chargement ne peut être annoncé.';}
  }
