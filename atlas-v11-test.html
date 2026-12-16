@@ -222,6 +222,25 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
     }else{
      this.add.text(232,292,'MAISON CON-002 : TEXTURE ABSENTE',{fontSize:'12px',color:'#ff8585',backgroundColor:'#172b35',padding:{x:6,y:4}}).setOrigin(.5).setDepth(34);
     }
+    // Maison CON-002 : sprite V9 réel, placé dans la pièce forestière A et relié au dialogue de l’Archiviste.
+    const houseIndex=find('atlas-v9-assets/CON-002.png');
+    if(houseIndex>=0&&this.textures.exists('asset-'+houseIndex)){
+     const house=this.add.image(233,218,'asset-'+houseIndex).setDisplaySize(116,116).setDepth(12);
+     house.setInteractive({useHandCursor:true});
+     house.on('pointerover',()=>house.setTint(0xffe6b2));
+     house.on('pointerout',()=>house.clearTint());
+     house.on('pointerdown',()=>{
+      if(window.parent===window){
+       details.textContent='Ouvre le banc Atlas depuis l’application intégrée pour transmettre cette découverte à l’Archiviste.';
+       return;
+      }
+      window.parent.postMessage({
+       type:'atlas:archiviste-interaction',
+       payload:{spriteId:'CON-002',name:'Maison de village',biome:'Forêt ancestrale',regionId:'A'}
+      },window.location.origin);
+      details.textContent='Maison CON-002 découverte : contexte transmis à l’Archiviste. Sa réponse apparaît dans le dialogue de l’application.';
+     });
+    }
     this.endpoints=endpoints;
     const linkText=links.map(pair=>pair.join(' ↔ ')).join('   ·   ');
     this.add.text(28,1018,'RÉSEAU : '+linkText,{fontSize:'13px',color:'#75d7c0'});
