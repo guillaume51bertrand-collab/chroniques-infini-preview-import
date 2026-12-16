@@ -131,6 +131,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
      {id:'D',x:264,y:635,w:390,h:350,label:'D · TERRES GELÉES',folder:'ice',bg:'atlas-pixijs-prototype/assets/biomes/ice-03-hautes-terres.png'},
      {id:'E',x:716,y:635,w:390,h:350,label:'E · TERRES VOLCANIQUES',folder:'volcanic',bg:'atlas-biomes/biome-volcan/volcanique-03-champs-de-fissures.webp'}
     ];
+    this.rooms=rooms;
     const links=[
      ['A1','B1'],['B2','C1'],['A2','D1'],['D2','E1'],['C2','E2']
     ];
@@ -203,7 +204,15 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
     const linkText=links.map(pair=>pair.join(' ↔ ')).join('   ·   ');
     this.add.text(28,1018,'RÉSEAU : '+linkText,{fontSize:'13px',color:'#75d7c0'});
     this.add.text(28,1045,'INTERACTION : clique sur n’importe quel portail pour envoyer le marqueur à son portail jumelé.',{fontSize:'13px',color:'#eef4f6'});
-    this.player=this.add.circle(endpoints[0].x,endpoints[0].y+57,8,0xffe39a).setStrokeStyle(2,0x17232b).setDepth(12);
+    // Curseur d'exploration V11 : halo contrasté, losange central et pointe directionnelle.
+    // Un seul curseur de position, sans ajouter de marqueur sur les pièces.
+    this.player=this.add.container(endpoints[0].x,endpoints[0].y+66).setDepth(20);
+    const cursorHalo=this.add.circle(0,0,19,0x101820,0.78).setStrokeStyle(3,0xffd66e,1);
+    const cursorDiamond=this.add.rectangle(0,0,13,13,0xffe39a,1).setStrokeStyle(2,0x17232b).setRotation(Math.PI/4);
+    const cursorCore=this.add.circle(0,0,4,0xffffff,1).setStrokeStyle(1,0x17232b);
+    const cursorTip=this.add.triangle(0,-23,0,12,8,-5,-8,-5,0xffe39a,1).setStrokeStyle(1,0x17232b);
+    this.player.add([cursorHalo,cursorDiamond,cursorCore,cursorTip]);
+    this.tweens.add({targets:this.player,scaleX:1.10,scaleY:1.10,duration:650,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
     this.currentEndpoint='A1';
     this.teleportStatus=this.add.text(28,1072,'Marqueur de test : pièce A · portail A1 · réseau prêt.',{fontSize:'13px',color:'#75d7c0'});
     const pillarTotal=rooms.reduce((sum,r)=>sum+(r.pillarsDrawn||0),0);
@@ -214,9 +223,14 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
     const source=this.endpoints.find(e=>e.id===endpointId);
     const target=source&&this.endpoints.find(e=>e.id===source.pair);
     if(!source||!target)return;
-    this.player.setPosition(target.x,target.y+57);
+    const room=this.rooms&&this.rooms.find(r=>r.id===target.room);
+    if(!room)return;
+    const camera=this.cameras.main;
+    this.tweens.add({targets:this.player,x:target.x,y:target.y+66,duration:420,ease:'Sine.easeInOut'});
+    camera.pan(room.x+room.w/2,room.y+room.h/2,520,'Sine.easeInOut',false);
+    camera.zoomTo(1.55,520,'Sine.easeInOut');
     this.currentEndpoint=target.id;
-    if(this.teleportStatus)this.teleportStatus.setText('Téléportation réussie : '+source.id+' → '+target.id+' · pièce '+target.room+'.');
+    if(this.teleportStatus)this.teleportStatus.setText('Téléportation réussie : '+source.id+' → '+target.id+' · pièce '+target.room+' · caméra recentrée.');
    }
    draw(filter){
     this.children.removeAll();
