@@ -63,6 +63,8 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
    else if(/ruine/.test(name)){kind='ruin';group='Ruines V11';}
    add(path,kind,biome,group,{assetId:name,assetType:kind});
   }
+  // Un élément de construction V9 existant est ajouté comme cible d'interaction du test.
+  add('atlas-v9-assets/CON-002.png','construction','forest','Constructions interactives',{assetId:'CON-002',assetType:'construction',name:'Maison de village'});
   const counts={};assets.forEach(a=>counts[a.kind]=(counts[a.kind]||0)+1);
   stats.innerHTML=[
    ['Fonds',counts.background||0],
@@ -70,11 +72,12 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
    ['Piliers V11',counts.pillar||0],
    ['Portails V11',counts.portal||0],
    ['Autres sprites V11',(counts.angle||0)+(counts.ruin||0)+(counts.sprite||0)],
+   ['Constructions interactives',counts.construction||0],
    ['Ressources détectées',assets.length]
   ].map(([k,v])=>'<div class="stat"><b>'+v+'</b><span>'+k+'</span></div>').join('');
   const bgCounts=Object.fromEntries(BIOMES.map(b=>[b,assets.filter(a=>a.kind==='background'&&a.biome===b).length]));
   $('coverage').innerHTML='<b>Bibliothèque Atlas V11 :</b> '+BIOMES.map(b=>LABEL[b]+' '+bgCounts[b]).join(' · ')+
-   '<br><b>Sprites top-down V11 :</b> '+(counts.wall||0)+' remparts · '+(counts.pillar||0)+' piliers · '+(counts.portal||0)+' portails · '+(counts.angle||0)+' angles · '+(counts.ruin||0)+' ruines'+
+   '<br><b>Sprites top-down V11 :</b> '+(counts.wall||0)+' remparts · '+(counts.pillar||0)+' piliers · '+(counts.portal||0)+' portails · '+(counts.angle||0)+' angles · '+(counts.ruin||0)+' ruines · '+(counts.construction||0)+' construction interactive'+
    (treeWarning?'<br><span class="bad">'+treeWarning+'</span>':'');
   if(!assets.length)throw new Error('Aucune ressource V11 à charger.');
  }
@@ -85,7 +88,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
   if(/biome-forest|foret|forest/.test(s))return 'forest';return '—';
  }
  function buildTabs(){
-  const items=[['all','Tout V11'],['background','Fonds des biomes'],['wall','Remparts V11'],['pillar','Piliers V11'],['portal','Portails V11'],['angle','Angles V11'],['ruin','Ruines V11'],['sprite','Autres sprites V11'],['rooms','Test 5 pièces + téléportation'],['failed','Échecs']];
+  const items=[['all','Tout V11'],['background','Fonds des biomes'],['wall','Remparts V11'],['pillar','Piliers V11'],['portal','Portails V11'],['angle','Angles V11'],['ruin','Ruines V11'],['sprite','Autres sprites V11'],['construction','Constructions interactives'],['rooms','Test 5 pièces + téléportation'],['failed','Échecs']];
   tabs.innerHTML=items.map(([id,n])=>'<button data-filter="'+id+'" class="'+(active===id?'active':'')+'">'+n+'</button>').join('');
   tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{active=b.dataset.filter;buildTabs();if(active==='rooms'){$('viewport').style.height='88vh';$('viewport').scrollTop=0;}else{$('viewport').style.height='74vh';}const s=game&&game.scene.getScene('AtlasTest');if(s)s.draw(active);});
  }
@@ -201,6 +204,25 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
      });
      this.add.text(cx,r.y+r.h-15,'ENCEINTE FERMÉE · 2 PORTAILS',{fontSize:'9px',color:'#e4d6ae'}).setOrigin(.5).setDepth(8);
     });
+    // Maison CON-002 : sprite V9 réel, placé dans la pièce forestière A et relié au dialogue de l’Archiviste.
+    const houseIndex=find('atlas-v9-assets/CON-002.png');
+    if(houseIndex>=0&&this.textures.exists('asset-'+houseIndex)){
+     const house=this.add.image(233,218,'asset-'+houseIndex).setDisplaySize(116,116).setDepth(12);
+     house.setInteractive({useHandCursor:true});
+     house.on('pointerover',()=>house.setTint(0xffe6b2));
+     house.on('pointerout',()=>house.clearTint());
+     house.on('pointerdown',()=>{
+      if(window.parent===window){
+       details.textContent='Ouvre le banc Atlas depuis l’application intégrée pour transmettre cette découverte à l’Archiviste.';
+       return;
+      }
+      window.parent.postMessage({
+       type:'atlas:archiviste-interaction',
+       payload:{spriteId:'CON-002',name:'Maison de village',biome:'Forêt ancestrale',regionId:'A'}
+      },window.location.origin);
+      details.textContent='Maison CON-002 découverte : contexte transmis à l’Archiviste. Sa réponse apparaît dans le dialogue de l’application.';
+     });
+    }
     this.endpoints=endpoints;
     const linkText=links.map(pair=>pair.join(' ↔ ')).join('   ·   ');
     this.add.text(28,1018,'RÉSEAU : '+linkText,{fontSize:'13px',color:'#75d7c0'});
@@ -260,7 +282,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
     $('viewport').style.height='74vh';
     this.scale.resize(1370,Math.max(850,80+Math.ceil(assets.length/5)*215));
     const list=filter==='all'?assets:filter==='failed'?assets.filter((a,i)=>failed.some(f=>f.key==='asset-'+i)):filter==='background'?assets.filter(a=>a.kind==='background'):assets.filter(a=>a.kind===filter);
-    const title={all:'INVENTAIRE ATLAS V11',background:'FONDS DES BIOMES',wall:'REMPARTS V11',pillar:'PILIERS V11',portal:'PORTAILS V11',angle:'ANGLES V11',ruin:'RUINES V11',sprite:'AUTRES SPRITES V11',rooms:'TEST V11 · 5 PIÈCES FERMÉES + TÉLÉPORTATION',failed:'ÉCHECS DE CHARGEMENT'};
+    const title={all:'INVENTAIRE ATLAS V11',background:'FONDS DES BIOMES',wall:'REMPARTS V11',pillar:'PILIERS V11',portal:'PORTAILS V11',angle:'ANGLES V11',ruin:'RUINES V11',sprite:'AUTRES SPRITES V11',construction:'CONSTRUCTIONS INTERACTIVES',rooms:'TEST V11 · 5 PIÈCES FERMÉES + TÉLÉPORTATION',failed:'ÉCHECS DE CHARGEMENT'};
     this.add.text(22,16,(title[filter]||filter)+' · '+list.length+' ressource(s)',{fontFamily:'Arial',fontSize:'21px',color:'#f5e8c7',fontStyle:'bold'});
     const cols=5,cw=270,ch=215,top=58;
     list.forEach((a,i)=>{
