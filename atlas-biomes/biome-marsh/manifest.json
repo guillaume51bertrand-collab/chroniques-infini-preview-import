@@ -1,0 +1,57 @@
+{
+  "biome": "Marais et tourbières",
+  "slug": "biome-marsh",
+  "version": "atlas-v11-concept-01",
+  "assets": [
+    {
+      "file": "marais-01-marecage-profond.webp",
+      "width": 768,
+      "height": 512,
+      "format": "WEBP",
+      "view": "top-down",
+      "biome": "marsh",
+      "source": "cropped from generated five-panel concept sheet; border and caption removed",
+      "status": "individual prototype background; art QA recommended"
+    },
+    {
+      "file": "marais-02-grande-tourbiere.webp",
+      "width": 768,
+      "height": 512,
+      "format": "WEBP",
+      "view": "top-down",
+      "biome": "marsh",
+      "source": "cropped from generated five-panel concept sheet; border and caption removed",
+      "status": "individual prototype background; art QA recommended"
+    },
+    {
+      "file": "marais-03-etang-nenuphars.webp",
+      "width": 768,
+      "height": 512,
+      "format": "WEBP",
+      "view": "top-down",
+      "biome": "marsh",
+      "source": "cropped from generated five-panel concept sheet; border and caption removed",
+      "status": "individual prototype background; art QA recommended"
+    },
+    {
+      "file": "marais-04-foret-inondee.webp",
+      "width": 768,
+      "height": 512,
+      "format": "WEBP",
+      "view": "top-down",
+      "biome": "marsh",
+      "source": "cropped from generated five-panel concept sheet; border and caption removed",
+      "status": "individual prototype background; art QA recommended"
+    },
+    {
+      "file": "marais-05-marais-ancien-vestiges.webp",
+      "width": 768,
+      "height": 512,
+      "format": "WEBP",
+      "view": "top-down",
+      "biome": "marsh",
+      "source": "cropped from generated five-panel concept sheet; border and caption removed",
+      "status": "individual prototype background; art QA recommended"
+    }
+  ]
+}
