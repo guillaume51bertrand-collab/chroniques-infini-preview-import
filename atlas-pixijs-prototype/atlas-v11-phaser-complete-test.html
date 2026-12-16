@@ -108,7 +108,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
  function buildTabs(){
   const items=[['all','Tout'],['background','7 biomes'],['wall-v2','Remparts V2'],['wall-v3','Remparts V3'],['wall-v4','Remparts V4'],['portal','Portails / ouvertures'],['corridor','Corridors'],['sprite','Sprites V11'],['rooms','Test 5 pièces + téléportation'],['failed','Échecs']];
   tabs.innerHTML=items.map(([id,n])=>'<button data-filter="'+id+'" class="'+(active===id?'active':'')+'">'+n+'</button>').join('');
-  tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{active=b.dataset.filter;buildTabs();if(active==='rooms')$('viewport').scrollTop=0;const s=game&&game.scene.getScene('AtlasTest');if(s)s.draw(active);});
+  tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{active=b.dataset.filter;buildTabs();if(active==='rooms'){$('viewport').style.height='88vh';$('viewport').scrollTop=0;}else{$('viewport').style.height='74vh';}const s=game&&game.scene.getScene('AtlasTest');if(s)s.draw(active);});
  }
  function startGame(){
   class AtlasTest extends Phaser.Scene{
@@ -128,6 +128,10 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
    create(){this.cameras.main.setBackgroundColor('#0b1319');}
    drawFiveRooms(){
     this.scale.resize(1370,1125);
+    this.cameras.main.setViewport(0,0,1370,1125);
+    this.cameras.main.setScroll(0,0);
+    this.cameras.main.setZoom(1);
+    $('viewport').style.height='88vh';
     $('viewport').scrollTop=0;
     this.cameras.main.setBackgroundColor('#0b1319');
     const base=folder=>'atlas-pixijs-prototype/assets/atlas-v11-sprites/'+folder+'/';
@@ -237,7 +241,10 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
    }
    draw(filter){
     this.children.removeAll();
-    if(filter==='rooms'){this.drawFiveRooms();return;}
+    this.cameras.main.setScroll(0,0);
+    this.cameras.main.setZoom(1);
+    if(filter==='rooms'){this.drawFiveRooms();$('viewport').scrollTop=0;return;}
+    $('viewport').style.height='74vh';
     this.scale.resize(1370,Math.max(850,80+Math.ceil(assets.length/5)*215));
     const list=filter==='all'?assets:filter==='failed'?assets.filter((a,i)=>failed.some(f=>f.key==='asset-'+i)):filter==='background'?assets.filter(a=>a.kind==='background'):assets.filter(a=>a.kind===filter);
     const title={all:'INVENTAIRE COMPLET',background:'FONDS DES 7 BIOMES','wall-v2':'REMPARTS V2','wall-v3':'REMPARTS V3','wall-v4':'REMPARTS V4',portal:'PORTAILS ET OUVERTURES',corridor:'CORRIDORS',sprite:'SPRITES ATLAS V11',rooms:'TEST FONCTIONNEL · 5 PIÈCES FERMÉES + 5 LIENS DE TÉLÉPORTATION',failed:'ÉCHECS DE CHARGEMENT'};
