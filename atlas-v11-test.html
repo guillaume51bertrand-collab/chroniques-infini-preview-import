@@ -108,6 +108,8 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
    drawFiveRooms(){
     this.scale.resize(1370,1125);
     this.cameras.main.setViewport(0,0,1370,1125);
+    this.cameras.main.setBounds(-600,-500,2570,2125);
+    this.cameras.main.stopFollow();
     this.cameras.main.setScroll(0,0);
     this.cameras.main.setZoom(1);
     $('viewport').style.height='88vh';
@@ -223,14 +225,19 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
     const source=this.endpoints.find(e=>e.id===endpointId);
     const target=source&&this.endpoints.find(e=>e.id===source.pair);
     if(!source||!target)return;
-    const room=this.rooms&&this.rooms.find(r=>r.id===target.room);
-    if(!room)return;
     const camera=this.cameras.main;
-    this.tweens.add({targets:this.player,x:target.x,y:target.y+66,duration:420,ease:'Sine.easeInOut'});
-    camera.pan(room.x+room.w/2,room.y+room.h/2,520,'Sine.easeInOut',false);
-    camera.zoomTo(1.55,520,'Sine.easeInOut');
-    this.currentEndpoint=target.id;
-    if(this.teleportStatus)this.teleportStatus.setText('Téléportation réussie : '+source.id+' → '+target.id+' · pièce '+target.room+' · caméra recentrée.');
+    if(this.navigationTween)this.navigationTween.stop();
+    if(this.cameraZoomTween)this.cameraZoomTween.stop();
+    // Un seul sceau sert de curseur ; la caméra le suit pendant toute la téléportation.
+    camera.startFollow(this.player,true,0.18,0.18);
+    this.navigationTween=this.tweens.add({
+     targets:this.player,x:target.x,y:target.y+66,duration:900,ease:'Sine.easeInOut',
+     onComplete:()=>{
+      this.currentEndpoint=target.id;
+      if(this.teleportStatus)this.teleportStatus.setText('Téléportation réussie : '+source.id+' → '+target.id+' · vue centrée sur le sceau.');
+     }
+    });
+    this.cameraZoomTween=this.tweens.add({targets:camera,zoom:1.55,duration:900,ease:'Sine.easeInOut'});
    }
    draw(filter){
     this.children.removeAll();
