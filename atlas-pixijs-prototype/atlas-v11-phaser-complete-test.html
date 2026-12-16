@@ -108,7 +108,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
  function buildTabs(){
   const items=[['all','Tout'],['background','7 biomes'],['wall-v2','Remparts V2'],['wall-v3','Remparts V3'],['wall-v4','Remparts V4'],['portal','Portails / ouvertures'],['corridor','Corridors'],['sprite','Sprites V11'],['rooms','Test 5 pièces + téléportation'],['failed','Échecs']];
   tabs.innerHTML=items.map(([id,n])=>'<button data-filter="'+id+'" class="'+(active===id?'active':'')+'">'+n+'</button>').join('');
-  tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{active=b.dataset.filter;buildTabs();const s=game&&game.scene.getScene('AtlasTest');if(s)s.draw(active);});
+  tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{active=b.dataset.filter;buildTabs();if(active==='rooms')$('viewport').scrollTop=0;const s=game&&game.scene.getScene('AtlasTest');if(s)s.draw(active);});
  }
  function startGame(){
   class AtlasTest extends Phaser.Scene{
@@ -127,6 +127,8 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
    }
    create(){this.cameras.main.setBackgroundColor('#0b1319');}
    drawFiveRooms(){
+    this.scale.resize(1370,1125);
+    $('viewport').scrollTop=0;
     this.cameras.main.setBackgroundColor('#0b1319');
     const base=folder=>'atlas-pixijs-prototype/assets/atlas-v11-sprites/'+folder+'/';
     const find=path=>assets.findIndex(a=>a.path===path);
@@ -187,14 +189,16 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
      // Piliers V11 propres à chaque biome : un même sprite de pilier ferme chacun des quatre raccords.
      // Placement au croisement réel des murs horizontaux et verticaux, sans utiliser les sprites d'angle.
      const pillarPath=folderBase+'pilier.png';
-     const pillarW=54,pillarH=66;
+     const pillarW=58,pillarH=62;
      const cornerX=r.x+18,cornerY=r.y+32;
+     let pillarsDrawn=0;
      [
       [cornerX,cornerY],
       [r.x+r.w-18,cornerY],
       [cornerX,r.y+r.h-32],
       [r.x+r.w-18,r.y+r.h-32]
-     ].forEach(([px,py])=>drawNative(pillarPath,px,py,pillarW,pillarH,7));
+     ].forEach(([px,py])=>{if(drawNative(pillarPath,px,py,pillarW,pillarH,11))pillarsDrawn++;});
+     r.pillarsDrawn=pillarsDrawn;
      this.add.text(cx,r.y-22,r.label,{fontSize:'14px',fontStyle:'bold',color:'#f5e8c7'}).setOrigin(.5);
      const defs=endpointDefs[r.id];
      defs.forEach((def,i)=>{
@@ -219,7 +223,8 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
     this.player=this.add.circle(endpoints[0].x,endpoints[0].y+57,8,0xffe39a).setStrokeStyle(2,0x17232b).setDepth(12);
     this.currentEndpoint='A1';
     this.teleportStatus=this.add.text(28,1072,'Marqueur de test : pièce A · portail A1 · réseau prêt.',{fontSize:'13px',color:'#75d7c0'});
-    this.add.text(28,1100,'Contrôle attendu : 5 périmètres fermés · 20 côtés · 10 extrémités de portails · 5 liens bidirectionnels · 0 couloir.',{fontSize:'12px',color:'#a9bac3'});
+    const pillarTotal=rooms.reduce((sum,r)=>sum+(r.pillarsDrawn||0),0);
+    this.add.text(28,1100,'PILIERS V11 : '+pillarTotal+'/20 chargés · 5 périmètres fermés · 10 portails · 5 liens bidirectionnels · 0 couloir.',{fontSize:'12px',color:pillarTotal===20?'#75d7c0':'#ff8585'});
    }
    teleportTo(endpointId){
     if(!this.player||!this.endpoints)return;
@@ -233,6 +238,7 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
    draw(filter){
     this.children.removeAll();
     if(filter==='rooms'){this.drawFiveRooms();return;}
+    this.scale.resize(1370,Math.max(850,80+Math.ceil(assets.length/5)*215));
     const list=filter==='all'?assets:filter==='failed'?assets.filter((a,i)=>failed.some(f=>f.key==='asset-'+i)):filter==='background'?assets.filter(a=>a.kind==='background'):assets.filter(a=>a.kind===filter);
     const title={all:'INVENTAIRE COMPLET',background:'FONDS DES 7 BIOMES','wall-v2':'REMPARTS V2','wall-v3':'REMPARTS V3','wall-v4':'REMPARTS V4',portal:'PORTAILS ET OUVERTURES',corridor:'CORRIDORS',sprite:'SPRITES ATLAS V11',rooms:'TEST FONCTIONNEL · 5 PIÈCES FERMÉES + 5 LIENS DE TÉLÉPORTATION',failed:'ÉCHECS DE CHARGEMENT'};
     this.add.text(22,16,(title[filter]||filter)+' · '+list.length+' ressource(s)',{fontFamily:'Arial',fontSize:'21px',color:'#f5e8c7',fontStyle:'bold'});
