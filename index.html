@@ -1230,9 +1230,10 @@ function renderArchivisteMarkdown(container, source) {
     }
 
     // Titres
-    const heading = line.match(/^(#{1,2})\s+(.+)$/);
+    const heading = line.match(/^(#{1,6})\s+(.+)$/);
     if (heading) {
-      const h = document.createElement(heading[1].length === 1 ? 'h3' : 'h4');
+      const headingLevel = Math.min(6, heading[1].length + 2);
+      const h = document.createElement('h' + headingLevel);
       appendMarkdownInline(h, heading[2]);
       container.appendChild(h);
       i++;
@@ -1504,10 +1505,15 @@ function showArchivisteProposal(bubble, proposal) {
   archivisteMessages.scrollTop = archivisteMessages.scrollHeight;
 }
 
+// Contexte de scène transmis par l'Atlas : il est consommé par un seul échange.
+let pendingAtlasInteraction = null;
+
 archivisteForm.addEventListener('submit', async event => {
   event.preventDefault();
   const message = archivisteInput.value.trim();
   if (!message || archivisteSend.disabled) return;
+  const sceneInteraction = pendingAtlasInteraction;
+  pendingAtlasInteraction = null;
   const previousHistory = archivisteHistory.slice(-10);
  const currentCharacter = active();
 
@@ -1520,7 +1526,8 @@ const characterContext = {
   equipment: currentCharacter.inventory.filter(item => item.equippedSlot).map(item => ({name:item.name, slot:item.equippedSlot})),
   rook: currentCharacter.rook || {},
   treasures: currentCharacter.treasures,
-  adventure: currentCharacter.adventure
+  adventure: currentCharacter.adventure,
+  sceneInteraction: sceneInteraction || null
 };
   addArchivisteMessage(message, 'user');
   archivisteInput.value = '';
@@ -1547,6 +1554,7 @@ const characterContext = {
   message,
   history: previousHistory,
   characterContext,
+  sceneInteraction: sceneInteraction || null,
   campaignMemory: ensureCampaignMemory(campaignCharacter),
   atlas: ensureAtlas(campaignCharacter)
 })
@@ -1582,17 +1590,56 @@ const characterContext = {
   }
 });
 
-// Pont Atlas V11 vers le dialogue réel de l’Archiviste.
+// Pont Atlas V11 vers l'Archiviste : accepte les interactions de tous les sprites
+// documentés, sans supposer qu'il n'existe qu'une maison dans la pièce A.
 const atlasV11Frame = document.getElementById('atlasV11Frame');
+function atlasPayloadText(value, maxLength = 180) {
+  return String(value ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, maxLength);
+}
 window.addEventListener('message', event => {
   if (event.origin !== window.location.origin) return;
   if (!atlasV11Frame || event.source !== atlasV11Frame.contentWindow) return;
   const data = event.data;
   if (!data || data.type !== 'atlas:archiviste-interaction') return;
-  const payload = data.payload || {};
-  if (payload.spriteId !== 'CON-002' || payload.regionId !== 'A') return;
-  const message = "Je viens de découvrir une maison de village (sprite CON-002) dans la pièce A, au cœur de la Forêt ancestrale. À partir de ce lieu et de ce que tu sais de mon aventure, raconte-moi ce que mon personnage peut remarquer et ce qu'il pourrait découvrir en s'en approchant. Distingue clairement les éléments observés des suppositions ; n'invente aucune règle de jeu ni aucun fait déjà établi sur ce lieu.";
-  archivisteInput.value = message;
+  const payload = data.payload && typeof data.payload === 'object' ? data.payload : {};
+  const spriteId = atlasPayloadText(payload.spriteId, 80);
+  if (!spriteId) return;
+
+  const scene = {
+    source: 'Atlas V11',
+    spriteId,
+    name: atlasPayloadText(payload.name || payload.label || spriteId),
+    assetPath: atlasPayloadText(payload.assetPath, 240),
+    assetType: atlasPayloadText(payload.assetType || payload.kind, 80),
+    regionId: atlasPayloadText(payload.regionId, 80),
+    regionName: atlasPayloadText(payload.regionName || payload.roomName, 140),
+    biome: atlasPayloadText(payload.biome, 100),
+    coordinates: payload.coordinates && typeof payload.coordinates === 'object'
+      ? { x: Number.isFinite(Number(payload.coordinates.x)) ? Number(payload.coordinates.x) : null,
+          y: Number.isFinite(Number(payload.coordinates.y)) ? Number(payload.coordinates.y) : null }
+      : null,
+    observedDetails: Array.isArray(payload.observedDetails)
+      ? payload.observedDetails.slice(0, 8).map(item => atlasPayloadText(item, 180)).filter(Boolean)
+      : []
+  };
+  pendingAtlasInteraction = scene;
+
+  const known = [
+    'Source : Atlas V11.',
+    'Élément sélectionné : ' + scene.name + ' (' + scene.spriteId + ').',
+    scene.regionId ? 'Pièce/région : ' + scene.regionId + (scene.regionName ? ' — ' + scene.regionName : '') + '.' : '',
+    scene.biome ? 'Biome déclaré par la carte : ' + scene.biome + '.' : '',
+    scene.assetPath ? 'Ressource : ' + scene.assetPath + '.' : '',
+    scene.assetType ? 'Type déclaré : ' + scene.assetType + '.' : '',
+    scene.coordinates && scene.coordinates.x !== null && scene.coordinates.y !== null
+      ? 'Coordonnées locales : ' + scene.coordinates.x + ', ' + scene.coordinates.y + '.' : '',
+    scene.observedDetails.length
+      ? 'Détails explicitement fournis par la scène : ' + scene.observedDetails.join(' ; ') + '.'
+      : 'Aucune description visuelle détaillée n’est fournie par le moteur : ne prétends pas avoir observé des détails graphiques non transmis.'
+  ].filter(Boolean).join('\n');
+
+  archivisteInput.value = 'Je viens d’interagir avec un élément de l’Atlas. Analyse cette découverte à partir des informations de scène ci-dessous et de ma chronique.\n\n' +
+    known + '\n\nDistingue strictement les données confirmées, les observations réellement transmises et les hypothèses narratives. N’invente ni détail visuel absent, ni règle officielle, ni fait déjà établi sur ce lieu. Propose des pistes d’exploration sans les enregistrer comme des faits.';
   document.getElementById('archiviste').scrollIntoView({ behavior: 'smooth', block: 'start' });
   archivisteForm.requestSubmit();
 });
