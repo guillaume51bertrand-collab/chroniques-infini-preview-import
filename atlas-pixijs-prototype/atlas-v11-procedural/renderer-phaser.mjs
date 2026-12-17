@@ -25,7 +25,7 @@ function recordVisit(target,roomId,x,y){ensureState();const prev=world.playerSta
 function imageKey(s){return 'img-'+Array.from(s).reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36)}
 function backgroundPath(r){const b=biomeMap.get(r.biome)||BIOMES[0],n=Math.max(0,Number(String(r.id).split('-').pop())-1);return b.paths[n%5]}
 function portalPath(r){return '../assets/atlas-v11-sprites/'+folder(r)+'/'+(r.biome==='Océan et archipels'?'portal-ocean-topdown.png':'portail-topdown.png')}
-function addLoad(s,k,p){if(!s.textures.exists(k))s.load.image(k,p)}
+function addLoad(s,k,p){s._queued=s._queued||new Set();if(!s.textures.exists(k)&&!s._queued.has(k)){s._queued.add(k);s.load.image(k,p)}}
 async function loadManifest(){const r=await fetch(manifestUrl);if(!r.ok)throw new Error('Catalogue V9 inaccessible ('+r.status+')');const d=await r.json();manifest=new Map((d.assets||[]).map(a=>[a.id,a]))}
 function fit(){if(!sceneRef||!world)return;const c=sceneRef.cameras.main;c.setBounds(0,0,world.mapLayout.width,world.mapLayout.height);c.setZoom(Phaser.Math.Clamp(Math.min(c.width/(world.mapLayout.width+80),c.height/(world.mapLayout.height+80)),.12,1.15));c.centerOn(world.mapLayout.width/2,world.mapLayout.height/2)}
 function roomInfo(r){$('roomInfo').innerHTML='<b>'+r.id+'</b><br>'+r.biome+'<br>'+r.dimensions.width+' × '+r.dimensions.height+'<br>Périmètre fermé · '+r.portalIds.length+' accès de téléportation'}
