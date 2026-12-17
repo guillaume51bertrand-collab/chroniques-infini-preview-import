@@ -20,7 +20,9 @@ const roomLayer=new PIXI.Container();worldLayer.addChild(roomLayer);
 let world=null,selected=null,zoom=1,pan={x:0,y:0},drag=null;
 
 const textures=new Map(),biomeByName=new Map(BIOMES.map(b=>[b.name,b]));
-const spriteManifestPromise=fetch('../../atlas-v9-manifest.json').then(r=>{if(!r.ok)throw new Error('Catalogue des sprites indisponible');return r.json()}).then(data=>new Map((data.assets||[]).map(a=>[a.id,a]))).catch(()=>new Map());
+const spriteManifestUrl=new URL('../../atlas-v9-manifest.json',import.meta.url);
+const spriteAssetUrl=asset=>asset?.url?new URL(asset.url,spriteManifestUrl).href:null;
+const spriteManifestPromise=fetch(spriteManifestUrl).then(r=>{if(!r.ok)throw new Error('Catalogue des sprites indisponible');return r.json()}).then(data=>new Map((data.assets||[]).map(a=>[a.id,a]))).catch(error=>{console.error(error);status('Catalogue des sprites indisponible',true);return new Map()});
 function sendToHost(type,payload){if(window.parent!==window)window.parent.postMessage({type,payload},location.origin)}
 function publishWorld(){if(world)sendToHost('atlas:world-updated',world)}
 async function placeInteractiveSprite(payload){
@@ -31,7 +33,7 @@ async function placeInteractiveSprite(payload){
  const asset=manifest.get(spriteId);
  if(!room||!asset)return;
  world.sprites=Array.isArray(world.sprites)?world.sprites:[];
- const item={id:String(payload.id||('SPR-'+Date.now()+'-'+Math.random().toString(36).slice(2,7))),roomId:room.id,spriteId,name:String(payload.name||asset.name).slice(0,120),description:String(payload.description||'').slice(0,1200),assetPath:'../../atlas-v9-assets/'+asset.filename,category:asset.category,placedAt:new Date().toISOString()};
+ const item={id:String(payload.id||('SPR-'+Date.now()+'-'+Math.random().toString(36).slice(2,7))),roomId:room.id,spriteId,name:String(payload.name||asset.name).slice(0,120),description:String(payload.description||'').slice(0,1200),assetPath:spriteAssetUrl(asset),category:asset.category,placedAt:new Date().toISOString()};
  world.sprites=world.sprites.filter(x=>x.id!==item.id);
  world.sprites.push(item);
  render();
@@ -58,11 +60,27 @@ function drawRoom(room){
  loadTexture(path).then(tex=>{if(!tex||!g.parent)return;const s=new PIXI.Sprite(tex);s.width=r.width-16;s.height=r.height-16;s.position.set(8,8);g.addChildAt(s,1);});
  // Les ouvertures sont des points d'accès aux portails, jamais des passages physiques.
  const sides=['top','right','bottom','left'];const portals=room.portalIds||[];
- portals.forEach((pid,i)=>{const side=sides[i%4],p=side==='top'?{x:r.width*(.22+.56*((i+1)/(portals.length+1))),y:0}:side==='bottom'?{x:r.width*(.22+.56*((i+1)/(portals.length+1))),y:r.height}:side==='left'?{x:0,y:r.height*(.22+.56*((i+1)/(portals.length+1)))}:{x:r.width,y:r.height*(.22+.56*((i+1)/(portals.length+1)))};const marker=new PIXI.Graphics().circle(p.x,p.y,9).fill({color:0x6cc9d2}).stroke({color:0x102b31,width:2});g.addChild(marker);const tag=new PIXI.Text({text:'✧',style:{fontFamily:'Georgia',fontSize:14,fill:'#102b31',fontWeight:'bold'}});tag.anchor.set(.5);tag.position.set(p.x,p.y-1);g.addChild(tag);});
-
+ portals.forEach((pid,i)=>{
+  const side=sides[i%4],offset=.22+.56*((Math.floor(i/4)+1)/(Math.ceil(portals.length/4)+1));
+  const p=side==='top'?{x:r.width*offset,y:0}:side==='bottom'?{x:r.width*offset,y:r.height}:side==='left'?{x:0,y:r.height*offset}:{x:r.width,y:r.height*offset};
+  const pair=world.teleportPairs.find(x=>x.endpoints.some(e=>e.id===pid));
+  const endpoint=pair?.endpoints.find(e=>e.id===pid);
+  const marker=new PIXI.Container();marker.position.set(p.x,p.y);marker.eventMode='static';marker.cursor='pointer';
+  const glow=new PIXI.Graphics().circle(0,0,38).fill({color:0x42d9e8,alpha:.22});
+  const outer=new PIXI.Graphics().circle(0,0,27).fill({color:0x102a30}).stroke({color:0x7ef4ff,width:7});
+  const inner=new PIXI.Graphics().circle(0,0,16).fill({color:0x1d7f91}).stroke({color:0xd9ffff,width:3});
+  const core=new PIXI.Graphics().circle(0,0,6).fill({color:0xffffff});
+  marker.addChild(glow,outer,inner,core);
+  const glyph=new PIXI.Text({text:'✧',style:{fontFamily:'Georgia',fontSize:28,fill:'#ffffff',fontWeight:'bold'}});
+  glyph.anchor.set(.5);glyph.position.set(0,-1);marker.addChild(glyph);
+  const label=new PIXI.Text({text:pair?.id||pid,style:{fontFamily:'Arial',fontSize:18,fill:'#e5ffff',fontWeight:'bold',stroke:{color:'#102a30',width:5}}});
+  label.anchor.set(.5,0);label.position.set(0,31);marker.addChild(label);
+  marker.on('pointertap',event=>{event.stopPropagation();if(endpoint)selectRoom(endpoint.roomId)});
+  g.addChild(marker);
+ });
  (world.sprites||[]).filter(item=>item.roomId===room.id).forEach(async item=>{
   const manifest=await spriteManifestPromise,asset=manifest.get(item.spriteId);if(!asset)return;
-  const tex=await loadTexture('../../atlas-v9-assets/'+asset.filename);if(!tex||!g.parent)return;
+  const tex=await loadTexture(spriteAssetUrl(asset));if(!tex||!g.parent)return;
   const sprite=new PIXI.Sprite(tex),size=Math.min(r.width,r.height)*.42;
   sprite.anchor.set(.5,1);sprite.width=size;sprite.height=size;sprite.position.set(r.width/2,r.height*.72);
   sprite.eventMode='static';sprite.cursor='pointer';
