@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { generateWorld, validateWorld } from './engine.mjs';
 
-const biomes = ['Forêt ancestrale', 'Grand Désert', 'Plaines ancestrales', 'Marais et tourbières', 'Terres gelées', 'Terres volcaniques'];
+const biomes = ['Forêt ancestrale', 'Grand Désert', 'Plaines ancestrales', 'Terres gelées', 'Marais et tourbières', 'Océan et archipels', 'Terres volcaniques'];
 const config = { roomCount: 48, seed: 20261217, biomes, dimensionRange: { min: 12, max: 36 }, extraPortalPairs: 24 };
 const first = generateWorld(config);
 const second = generateWorld(config);
