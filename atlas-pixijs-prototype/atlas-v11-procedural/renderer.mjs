@@ -1,0 +1,59 @@
+import * as PIXI from 'https://cdn.jsdelivr.net/npm/pixi.js@8.17.1/dist/pixi.mjs';
+import { generateWorld, validateWorld } from './engine.mjs';
+
+const $=id=>document.getElementById(id);
+const BIOMES=[
+ {name:'Forêt ancestrale',key:'forest',paths:['../../atlas-biomes/biome-forest/forest-01.webp','../../atlas-biomes/biome-forest/forest-02.webp','../../atlas-biomes/biome-forest/forest-03.webp','../../atlas-biomes/biome-forest/forest-04.webp','../../atlas-biomes/biome-forest/forest-05.webp']},
+ {name:'Grand Désert',key:'desert',paths:[ '../../atlas-pixijs-prototype/assets/biomes/desert/desert-01.webp','../../atlas-pixijs-prototype/assets/biomes/desert/desert-02.webp','../../atlas-pixijs-prototype/assets/biomes/desert/desert-03.webp','../../atlas-pixijs-prototype/assets/biomes/desert/desert-04.webp','../../atlas-pixijs-prototype/assets/biomes/desert/desert-05.webp']},
+ {name:'Plaines ancestrales',key:'plains',paths:['../../atlas-biomes/biome-plain/plaines-01-prairies-anciennes.webp','../../atlas-biomes/biome-plain/plaines-02-rivieres-et-ruines.webp','../../atlas-biomes/biome-plain/plaines-03-menhirs-anciens.webp','../../atlas-biomes/biome-plain/plaines-04-cercles-de-pierre.webp','../../atlas-biomes/biome-plain/plaines-05-grandes-etendues.webp']},
+ {name:'Terres gelées',key:'ice',paths:['../../atlas-pixijs-prototype/assets/biomes/ice-01-vallee-aurores.png','../../atlas-pixijs-prototype/assets/biomes/ice-02-lac-glaces-brisees.png','../../atlas-pixijs-prototype/assets/biomes/ice-03-hautes-terres.png','../../atlas-pixijs-prototype/assets/biomes/ice-04-grand-lac-polaire.png','../../atlas-pixijs-prototype/assets/biomes/ice-05-foret-boreale.png']},
+ {name:'Marais et tourbières',key:'marsh',paths:['../../atlas-biomes/biome-marsh/marais-01-clairiere-tourbeuse.webp','../../atlas-biomes/biome-marsh/marais-02-sentier-des-marais.webp','../../atlas-biomes/biome-marsh/marais-03-clairiere-des-eaux.webp','../../atlas-biomes/biome-marsh/marais-04-tourbiere-verdoyante.webp','../../atlas-biomes/biome-marsh/marais-05-racines-et-nenuphars.webp']},
+ {name:'Océan et archipels',key:'ocean',paths:['../../atlas-biomes/biome-ocean/ocean-01-lagon-turquoise.webp','../../atlas-biomes/biome-ocean/ocean-02-recif-turquoise.webp','../../atlas-biomes/biome-ocean/ocean-03-fonds-marins-antiques.webp','../../atlas-biomes/biome-ocean/ocean-04-ruines-et-hauts-fonds.webp','../../atlas-biomes/biome-ocean/ocean-05.webp']},
+ {name:'Terres volcaniques',key:'volcanic',paths:['../../atlas-biomes/biome-volcan/volcanique-01-caldera.webp','../../atlas-biomes/biome-volcan/volcanique-02-basalt-lave.webp','../../atlas-biomes/biome-volcan/volcanique-03-champs-de-fissures.webp','../../atlas-biomes/biome-volcan/volcanique-04-rivieres-de-lave.webp','../../atlas-biomes/biome-volcan/volcanique-05-cendres-et-roches.webp']}
+];
+const biomeNames=BIOMES.map(b=>b.name);
+const host=$('stage'),app=new PIXI.Application();
+await app.init({resizeTo:host,background:'#0c110c',antialias:true,autoDensity:true,resolution:Math.min(devicePixelRatio||1,2)});
+host.appendChild(app.canvas);
+const worldLayer=new PIXI.Container();app.stage.addChild(worldLayer);
+const roomLayer=new PIXI.Container();worldLayer.addChild(roomLayer);
+let world=null,selected=null,zoom=1,pan={x:0,y:0},drag=null;
+const textures=new Map(),biomeByName=new Map(BIOMES.map(b=>[b.name,b]));
+const status=(s,bad=false)=>{$('status').textContent=s;$('status').style.color=bad?'#ff9b8e':'#c5d69c'};
+async function loadTexture(path){if(!textures.has(path)){textures.set(path,PIXI.Assets.load(path).catch(()=>null));}return textures.get(path);}
+function fit(){if(!world)return;const w=world.mapLayout.width,h=world.mapLayout.height;const scale=Math.min((app.screen.width-60)/w,(app.screen.height-60)/h,1.15);zoom=Math.max(.12,scale);worldLayer.scale.set(zoom);worldLayer.position.set((app.screen.width-w*zoom)/2,(app.screen.height-h*zoom)/2);pan={x:worldLayer.x,y:worldLayer.y};}
+function roomRect(room){const {x,y}=room.position;const {width,height}=room.dimensions;return {x,y,width,height};}
+function drawRoom(room){
+ const r=roomRect(room),g=new PIXI.Container();g.position.set(r.x,r.y);g.eventMode='static';g.cursor='pointer';g.hitArea=new PIXI.Rectangle(0,0,r.width,r.height);
+ const base=new PIXI.Graphics().rect(0,0,r.width,r.height).fill({color:0x263126}).stroke({color:0xb5a77f,width:3});g.addChild(base);
+ const label=BIOMES.find(b=>b.name===room.biome);const index=(Number(room.id.slice(-4))-1)%5;const path=label?.paths[index]||label?.paths[0];
+ loadTexture(path).then(tex=>{if(!tex||!g.parent)return;const s=new PIXI.Sprite(tex);s.width=r.width-16;s.height=r.height-16;s.position.set(8,8);g.addChildAt(s,1);});
+ // Les ouvertures sont des points d'accès aux portails, jamais des passages physiques.
+ const sides=['top','right','bottom','left'];const portals=room.portalIds||[];
+ portals.forEach((pid,i)=>{const side=sides[i%4],p=side==='top'?{x:r.width*(.22+.56*((i+1)/(portals.length+1))),y:0}:side==='bottom'?{x:r.width*(.22+.56*((i+1)/(portals.length+1))),y:r.height}:side==='left'?{x:0,y:r.height*(.22+.56*((i+1)/(portals.length+1)))}:{x:r.width,y:r.height*(.22+.56*((i+1)/(portals.length+1)))};const marker=new PIXI.Graphics().circle(p.x,p.y,9).fill({color:0x6cc9d2}).stroke({color:0x102b31,width:2});g.addChild(marker);const tag=new PIXI.Text({text:'✧',style:{fontFamily:'Georgia',fontSize:14,fill:'#102b31',fontWeight:'bold'}});tag.anchor.set(.5);tag.position.set(p.x,p.y-1);g.addChild(tag);});
+ const title=new PIXI.Text({text:room.id+' · '+room.biome,style:{fontFamily:'Arial',fontSize:13,fill:'#fff2d1',fontWeight:'bold',stroke:{color:'#172016',width:4}}});title.position.set(8,8);title.zIndex=10;g.addChild(title);
+ g.on('pointertap',()=>selectRoom(room.id));roomLayer.addChild(g);return g;
+}
+function render(){
+ roomLayer.removeChildren();for(const room of world.rooms)drawRoom(room);fit();renderLists();
+}
+function renderLists(){
+ $('rooms').innerHTML=world.rooms.map(r=>'<div class="room-card '+(selected===r.id?'active':'')+'" data-room="'+r.id+'"><b>'+r.id+'</b> · '+r.biome+'<small>'+r.dimensions.width+' × '+r.dimensions.height+' · '+r.portalIds.length+' portail(s)</small></div>').join('');
+ $('rooms').querySelectorAll('[data-room]').forEach(el=>el.onclick=()=>selectRoom(el.dataset.room));
+ $('pairs').innerHTML=world.teleportPairs.map(p=>'<div class="room-card"><b>'+p.id+'</b><small>'+p.endpoints[0].roomId+' ⇄ '+p.endpoints[1].roomId+' · téléportation</small></div>').join('');
+}
+function selectRoom(id){selected=id;const r=world.rooms.find(x=>x.id===id);if(!r)return;renderLists();$('roomInfo').innerHTML='<b>'+r.id+'</b><br>'+r.biome+'<br>Dimensions : '+r.dimensions.width+' × '+r.dimensions.height+' ('+r.dimensions.shape+')<br>Périmètre : fermé<br>Ouvertures : '+r.portalIds.length+' accès de téléportation<br><br>'+r.portalIds.map(pid=>{const p=world.teleportPairs.find(x=>x.endpoints.some(e=>e.id===pid));const e=p.endpoints.find(x=>x.id===pid);return '<div>'+pid+' → '+e.destinationRoomId+'</div>';}).join('');}
+function generate(){
+ const [min,max]=$('dims').value.split(',').map(Number);const count=Math.max(2,Math.min(60,Number($('count').value)||12));const seed=Number($('seed').value)||1;
+ try{world=generateWorld({roomCount:count,seed,biomes:biomeNames,dimensionRange:{min,max},mapGap:30});const check=validateWorld(world);if(!check.valid)throw new Error(check.errors.join(' '));selected=world.rooms[0].id;render();selectRoom(selected);status(count+' pièces · '+world.teleportPairs.length+' paires · réseau connecté · max 5 portails/pièce');}catch(e){status(e.message,true);console.error(e);}
+}
+$('generate').onclick=()=>{$('seed').value=String((Number($('seed').value)+1)>>>0);generate();};
+$('fit').onclick=fit;
+$('seed').addEventListener('keydown',e=>{if(e.key==='Enter')generate()});
+app.stage.eventMode='static';app.stage.hitArea=app.screen;
+app.stage.on('pointerdown',e=>{if(e.target===app.stage)drag={x:e.global.x-worldLayer.x,y:e.global.y-worldLayer.y};});
+app.stage.on('pointermove',e=>{if(drag){worldLayer.position.set(e.global.x-drag.x,e.global.y-drag.y);pan={x:worldLayer.x,y:worldLayer.y};}});
+app.stage.on('pointerup',()=>drag=null);app.stage.on('pointerupoutside',()=>drag=null);
+app.canvas.addEventListener('wheel',e=>{e.preventDefault();const factor=e.deltaY<0?1.08:.92;zoom=Math.max(.12,Math.min(2.5,zoom*factor));worldLayer.scale.set(zoom);},{passive:false});
+window.addEventListener('resize',()=>{if(world)fit()});
+generate();

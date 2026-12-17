@@ -35,14 +35,14 @@ main{max-width:1800px;margin:auto;padding:16px 2vw 36px}#status,.stat,.note{back
  bg('plains',['plaines-01-prairies-anciennes.webp','plaines-02-rivieres-et-ruines.webp','plaines-03-menhirs-anciens.webp','plaines-04-cercles-de-pierre.webp','plaines-05-grandes-etendues.webp'].map(f=>'atlas-biomes/biome-plain/'+f));
  bg('volcanic',['volcanique-01-caldera.webp','volcanique-02-basalt-lave.webp','volcanique-03-champs-de-fissures.webp','volcanique-04-rivieres-de-lave.webp','volcanique-05-cendres-et-roches.webp'].map(f=>'atlas-biomes/biome-volcan/'+f));
  bg('marsh',['marais-01-clairiere-tourbeuse.webp','marais-02-sentier-des-marais.webp','marais-03-clairiere-des-eaux.webp','marais-04-tourbiere-verdoyante.webp','marais-05-racines-et-nenuphars.webp'].map(f=>'atlas-biomes/biome-marsh/'+f));
- bg('ocean',['ocean-01-lagon-turquoise.webp','ocean-02-recif-turquoise.webp','ocean-03-fonds-marins-antiques.webp','ocean-04-ruines-et-hauts-fonds.webp'].map(f=>'atlas-biomes/biome-ocean/'+f));
+ bg('ocean',['ocean-01-lagon-turquoise.webp','ocean-02-recif-turquoise.webp','ocean-03-fonds-marins-antiques.webp','ocean-04-ruines-et-hauts-fonds.webp','ocean-05.webp'].map(f=>'atlas-biomes/biome-ocean/'+f));
  // Piliers directionnels V11 (bibliothèque forestière) : chargement explicite depuis le manifeste.
  const pillarBase='atlas-pixijs-prototype/assets/atlas-v11-sprites/forest/pillars/';
  [
   ['pillar-north.png','Haut'],['pillar-south.png','Bas'],
   ['pillar-west.png','Gauche'],['pillar-east.png','Droite']
  ].forEach(([file,label])=>add(pillarBase+file,'sprite','forest','Piliers V11',{assetId:'pillar-'+label.toLowerCase(),assetType:'pillar'}));
- // Catalogue V11 nettoyé : seuls les quatre fonds océaniques actuellement présents dans le dépôt sont référencés.
+ // Catalogue V11 : cinq fonds océaniques attendus ; ocean-05.webp doit être présent dans atlas-biomes/biome-ocean/.
  async function inventory(){
   // Atlas V11 exclusivement : fonds des biomes et sprites top-down V11.
   const r=await fetch(API+'/git/trees/'+BRANCH+'?recursive=1',{headers:{Accept:'application/vnd.github+json'}});
