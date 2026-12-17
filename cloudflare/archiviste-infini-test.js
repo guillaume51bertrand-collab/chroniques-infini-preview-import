@@ -1545,7 +1545,7 @@ export default {
       let mapProposal = null;
       if (structured.mapProposal && typeof structured.mapProposal === "object" && Array.isArray(structured.mapProposal.features)) {
         const allowedTerrains = ["plain", "forest", "mountain", "water", "ruins", "settlement", "other"];
-        const allowedKinds = ["region", "place", "terrain", "route"];
+        const allowedKinds = ["region", "place", "terrain", "route", "sprite"];
         const allowedSymbols = ["tree", "forest", "dense_forest", "marsh", "hill", "mountain", "cliff", "river", "lake", "waterfall", "bridge_stone", "bridge_wood", "road", "crossroads", "tower", "ruins", "castle", "village", "cave", "camp", "ship", "rook", "sea_rook", "rookling", "chamber", "sealed_door", "wall", "sea_tower", "within_gate"];
         const cleanCoord = value => Number.isSafeInteger(Number(value))
           ? Math.max(-1000000000, Math.min(1000000000, Number(value)))
@@ -1554,13 +1554,18 @@ export default {
           .slice(0, 12)
           .filter(f => f && allowedKinds.includes(f.kind))
           .map(f => {
-            const worldX = cleanCoord(f.worldX ?? f.x);
-            const worldY = cleanCoord(f.worldY ?? f.y);
-            const toWorldX = cleanCoord(f.toWorldX ?? f.toX);
-            const toWorldY = cleanCoord(f.toWorldY ?? f.toY);
+            const isV11Sprite = f.kind === "sprite";
+            const localPosition = {
+              x: Math.max(0, Math.min(1, Number.isFinite(Number(f.position?.x)) ? Number(f.position.x) : 0.5)),
+              y: Math.max(0, Math.min(1, Number.isFinite(Number(f.position?.y)) ? Number(f.position.y) : 0.5))
+            };
+            const worldX = isV11Sprite ? 0 : cleanCoord(f.worldX ?? f.x);
+            const worldY = isV11Sprite ? 0 : cleanCoord(f.worldY ?? f.y);
+            const toWorldX = isV11Sprite ? 0 : cleanCoord(f.toWorldX ?? f.toX);
+            const toWorldY = isV11Sprite ? 0 : cleanCoord(f.toWorldY ?? f.toY);
             return {
               kind: f.kind,
-              assetId: ATLAS_V9_ASSET_IDS.has(String(f.assetId || "")) ? String(f.assetId) : (ATLAS_V9_FALLBACK[f.terrain] || "EXP-001"),
+              assetId: isV11Sprite ? "" : (ATLAS_V9_ASSET_IDS.has(String(f.assetId || "")) ? String(f.assetId) : (ATLAS_V9_FALLBACK[f.terrain] || "EXP-001")),
               name: String(f.name || (f.kind === "region" ? "Région" : "")).trim().slice(0, 120),
               description: String(f.description || "").trim().slice(0, 1200),
               terrain: allowedTerrains.includes(f.terrain) ? f.terrain : "other",
@@ -1578,7 +1583,10 @@ export default {
               regionType: String(f.regionType || (f.kind === "region" ? "region" : "")).trim().slice(0, 60),
               radius: Math.max(0, Math.min(1000000, cleanCoord(f.radius || 0))),
               width: Math.max(0, Math.min(2000000, cleanCoord(f.width || 0))),
-              height: Math.max(0, Math.min(2000000, cleanCoord(f.height || 0)))
+              height: Math.max(0, Math.min(2000000, cleanCoord(f.height || 0))),
+              roomId: isV11Sprite ? String(f.roomId || "").trim().slice(0, 80) : "",
+              spriteId: isV11Sprite ? String(f.spriteId || "").trim().slice(0, 40) : "",
+              position: isV11Sprite ? localPosition : { x: 0, y: 0 }
             };
           });
         if (features.length) {
