@@ -7,6 +7,19 @@ const first = generateWorld(config);
 const second = generateWorld(config);
 assert.deepEqual(first, second, 'Une même graine doit produire un monde strictement identique.');
 assert.equal(first.rooms.length, config.roomCount);
+assert.ok(first.rooms.every(room => Number.isFinite(room.position.x) && Number.isFinite(room.position.y)));
+assert.ok(first.mapLayout.width > 0 && first.mapLayout.height > 0);
+for (let i = 0; i < first.rooms.length; i++) {
+  for (let j = i + 1; j < first.rooms.length; j++) {
+    const a = first.rooms[i], b = first.rooms[j];
+    const separated =
+      a.position.x + a.dimensions.width <= b.position.x ||
+      b.position.x + b.dimensions.width <= a.position.x ||
+      a.position.y + a.dimensions.height <= b.position.y ||
+      b.position.y + b.dimensions.height <= a.position.y;
+    assert.ok(separated, a.id + ' chevauche ' + b.id);
+  }
+}
 assert.equal(validateWorld(first).valid, true);
 assert.equal(validateWorld(first).stats.connectedRooms, config.roomCount);
 assert.ok(first.rooms.every(room => room.boundary.closed));
