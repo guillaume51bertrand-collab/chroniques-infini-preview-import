@@ -1625,9 +1625,12 @@ const atlasV11Frame = document.getElementById('atlasV11Frame');
 function sendAtlasV11Context(){
  if(!atlasV11Frame?.contentWindow)return;
  const character=active();const atlas=ensureAtlas(character);
+ atlasV11Frame.contentWindow.postMessage({type:'atlas:cursor-config',payload:{sex:character.sheet?.charSex||'',characterClass:character.sheet?.charClass||''}},location.origin);
  if(atlas.proceduralWorld)atlasV11Frame.contentWindow.postMessage({type:'atlas:restore-world',payload:atlas.proceduralWorld},location.origin);
 }
 atlasV11Frame?.addEventListener('load',sendAtlasV11Context);
+$('charSex').addEventListener('change',sendAtlasV11Context);
+$('charClass').addEventListener('change',sendAtlasV11Context);
 
 window.addEventListener('message', event => {
   if (event.origin !== window.location.origin) return;
