@@ -54,6 +54,31 @@ function roomDimensions(random, range) {
   };
 }
 
+function placeRooms(rooms, random, range, gap = 8) {
+  if (!Number.isFinite(gap) || gap < 0) throw new RangeError('mapGap doit être un nombre positif ou nul.');
+  const columns = Math.max(1, Math.ceil(Math.sqrt(rooms.length)));
+  const cellWidth = range.max + gap;
+  const cellHeight = range.max + gap;
+  rooms.forEach((room, index) => {
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    const slackX = range.max - room.dimensions.width;
+    const slackY = range.max - room.dimensions.height;
+    room.position = {
+      x: column * cellWidth + (slackX ? integer(random, 0, slackX) : 0),
+      y: row * cellHeight + (slackY ? integer(random, 0, slackY) : 0)
+    };
+  });
+  return {
+    columns,
+    rows: Math.ceil(rooms.length / columns),
+    width: columns * cellWidth - gap,
+    height: Math.ceil(rooms.length / columns) * cellHeight - gap,
+    gap,
+    arrangement: 'independent-room-cells'
+  };
+}
+
 function pairKey(a, b) {
   return a < b ? a + '|' + b : b + '|' + a;
 }
@@ -138,11 +163,11 @@ export function generateWorld(config) {
     throw new RangeError('Impossible de créer le nombre demandé de portails supplémentaires sans dépasser cinq par pièce.');
   }
 
-  const world = {
+  const mapLayout = placeRooms(rooms, random, config.dimensionRange, config.mapGap ?? 8);\n\n  const world = {
     schema: 'atlas-v11-world/1',
     seed: config.seed >>> 0,
     roomCount: rooms.length,
-    roomDimensionRange: { ...config.dimensionRange },
+    roomDimensionRange: { ...config.dimensionRange },\n    mapLayout,
     biomeCatalog: [...config.biomes],
     rooms,
     teleportPairs: pairs,
@@ -179,6 +204,26 @@ export function validateWorld(world) {
     }
     if (!['square', 'rectangle'].includes(room.dimensions?.shape)) errors.push(room.id + ' : forme de pièce invalide.');
     if (!(room.dimensions?.width > 0) || !(room.dimensions?.height > 0)) errors.push(room.id + ' : dimensions invalides.');
+  }
+
+  for (const room of world.rooms) {
+    if (!Number.isFinite(room.position?.x) || !Number.isFinite(room.position?.y) ||
+        room.position.x < 0 || room.position.y < 0) {
+      errors.push(room.id + ' : position de carte invalide.');
+    }
+  }
+  for (let i = 0; i < world.rooms.length; i++) {
+    const a = world.rooms[i];
+    for (let j = i + 1; j < world.rooms.length; j++) {
+      const b = world.rooms[j];
+      if (!a.position || !b.position) continue;
+      const separated =
+        a.position.x + a.dimensions.width <= b.position.x ||
+        b.position.x + b.dimensions.width <= a.position.x ||
+        a.position.y + a.dimensions.height <= b.position.y ||
+        b.position.y + b.dimensions.height <= a.position.y;
+      if (!separated) errors.push(a.id + ' et ' + b.id + ' : chevauchement sur la carte monde.');
+    }
   }
 
   const seenPairs = new Set();
