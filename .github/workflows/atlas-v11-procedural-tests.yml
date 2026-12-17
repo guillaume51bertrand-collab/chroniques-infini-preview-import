@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/atlas-v11-procedural-core
+      - feature/atlas-v11-phaser-cursor-paths
       - develop-archiviste
     paths:
       - "atlas-pixijs-prototype/atlas-v11-procedural/**"
@@ -34,6 +35,7 @@ jobs:
           PY
           node --check /tmp/archiviste-inline.js
       - name: Check renderer syntax
-        run: node --check atlas-pixijs-prototype/atlas-v11-procedural/renderer.mjs
+        run: node --check atlas-pixijs-prototype/atlas-v11-procedural/renderer-phaser.mjs
+          node --check atlas-pixijs-prototype/atlas-v11-procedural/engine.mjs
       - name: Run deterministic and stress tests
         run: node atlas-pixijs-prototype/atlas-v11-procedural/engine.test.mjs
