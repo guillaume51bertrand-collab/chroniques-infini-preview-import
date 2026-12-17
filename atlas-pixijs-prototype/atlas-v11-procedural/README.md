@@ -23,14 +23,14 @@ Cette branche introduit un noyau de génération de données isolé. Il ne modif
 - `dimensionRange` : bornes `min` et `max` des dimensions des pièces.
 - `extraPortalPairs` (facultatif) : nombre de paires de téléportation supplémentaires, en plus de l'arbre connecté minimal.
 
-Le moteur ne fige volontairement pas le catalogue des biomes : il doit recevoir le catalogue V11 validé par le projet. Le manifeste V11 actuellement présent dans le dépôt ne constitue pas à lui seul une confirmation de la liste finale des sept biomes.
+Le moteur reçoit le catalogue des sept biomes validés : Forêt ancestrale, Grand Désert, Plaines ancestrales, Terres gelées, Marais et tourbières, Océan et archipels, Terres volcaniques. La liste reste injectée par configuration afin de ne pas coupler l'algorithme au rendu.
 
 `validateWorld(world)` renvoie un rapport de validité et des statistiques.
 
 ## Fichiers
 
 - `engine.mjs` : moteur pur, sans dépendance de rendu.
-- `engine.test.mjs` : tests déterministes et stress tests sur 250 graines.
+- `engine.test.mjs` : tests déterministes et stress tests sur 250 graines, avec le catalogue des sept biomes.
 
 ## Hors périmètre à ce stade
 
