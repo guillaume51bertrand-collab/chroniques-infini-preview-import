@@ -34,8 +34,9 @@ jobs:
           Path("/tmp/archiviste-inline.js").write_text(scripts[-1], encoding="utf-8")
           PY
           node --check /tmp/archiviste-inline.js
-      - name: Check renderer syntax
-        run: node --check atlas-pixijs-prototype/atlas-v11-procedural/renderer-phaser.mjs
+      - name: Check Phaser renderer and engine syntax
+        run: |
+          node --check atlas-pixijs-prototype/atlas-v11-procedural/renderer-phaser.mjs
           node --check atlas-pixijs-prototype/atlas-v11-procedural/engine.mjs
       - name: Run deterministic and stress tests
         run: node atlas-pixijs-prototype/atlas-v11-procedural/engine.test.mjs
