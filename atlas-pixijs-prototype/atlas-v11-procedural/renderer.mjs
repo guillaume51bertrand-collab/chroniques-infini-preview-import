@@ -45,7 +45,7 @@ window.addEventListener('message',event=>{
  const data=event.data||{};
  if(data.type==='atlas:place-sprite')placeInteractiveSprite(data.payload);
  if(data.type==='atlas:restore-world'&&data.payload?.schema==='atlas-v11-world/1'){
-  world=data.payload;world.sprites=Array.isArray(world.sprites)?world.sprites:[];ensurePlayer();selected=world.player.roomId;render();if(selected)selectRoom(selected);status(world.rooms.length+' pièces restaurées · '+world.teleportPairs.length+' paires · réseau connecté');
+  world=data.payload;world.sprites=Array.isArray(world.sprites)?world.sprites:[];const startRoom=world.rooms[0];if(startRoom){world.player={roomId:startRoom.id,position:{x:.5,y:.5}};selected=startRoom.id;}else{ensurePlayer();selected=world.player.roomId;}render();if(selected)selectRoom(selected);publishWorld();status(world.rooms.length+' pièces restaurées · position de départ réinitialisée · '+world.teleportPairs.length+' paires · réseau connecté');
  }
 });
 
