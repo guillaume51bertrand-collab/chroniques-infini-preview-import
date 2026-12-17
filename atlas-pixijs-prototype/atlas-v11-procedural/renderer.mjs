@@ -33,7 +33,7 @@ async function placeInteractiveSprite(payload){
  const asset=manifest.get(spriteId);
  if(!room||!asset)return;
  world.sprites=Array.isArray(world.sprites)?world.sprites:[];
- const item={id:String(payload.id||('SPR-'+Date.now()+'-'+Math.random().toString(36).slice(2,7))),roomId:room.id,spriteId,name:String(payload.name||asset.name).slice(0,120),description:String(payload.description||'').slice(0,1200),assetPath:spriteAssetUrl(asset),category:asset.category,placedAt:new Date().toISOString()};
+ const item={id:String(payload.id||('SPR-'+Date.now()+'-'+Math.random().toString(36).slice(2,7))),roomId:room.id,spriteId,name:String(payload.name||asset.name).slice(0,120),description:String(payload.description||'').slice(0,1200),assetPath:'atlas-v9-assets/'+asset.filename,category:asset.category,placedAt:new Date().toISOString()};
  world.sprites=world.sprites.filter(x=>x.id!==item.id);
  world.sprites.push(item);
  render();
