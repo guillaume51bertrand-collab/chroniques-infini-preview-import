@@ -33,7 +33,7 @@ async function placeInteractiveSprite(payload){
  const asset=manifest.get(spriteId);
  if(!room||!asset)return;
  world.sprites=Array.isArray(world.sprites)?world.sprites:[];
- const item={id:String(payload.id||('SPR-'+Date.now()+'-'+Math.random().toString(36).slice(2,7))),roomId:room.id,spriteId,name:String(payload.name||asset.name).slice(0,120),description:String(payload.description||'').slice(0,1200),assetPath:'atlas-v9-assets/'+asset.filename,category:asset.category,placedAt:new Date().toISOString()};
+ const px=Number.isFinite(Number(payload.position?.x))?Math.max(0,Math.min(1,Number(payload.position.x))):0.5;const py=Number.isFinite(Number(payload.position?.y))?Math.max(0,Math.min(1,Number(payload.position.y))):0.5;const item={id:String(payload.id||('SPR-'+Date.now()+'-'+Math.random().toString(36).slice(2,7))),roomId:room.id,spriteId,name:String(payload.name||asset.name).slice(0,120),description:String(payload.description||'').slice(0,1200),position:{x:px,y:py},assetPath:'atlas-v9-assets/'+asset.filename,category:asset.category,placedAt:new Date().toISOString()};
  world.sprites=world.sprites.filter(x=>x.id!==item.id);
  world.sprites.push(item);
  render();
@@ -124,11 +124,11 @@ function drawRoom(room){
   const manifest=await spriteManifestPromise,asset=manifest.get(item.spriteId);if(!asset)return;
   const tex=await loadTexture(spriteAssetUrl(asset));if(!tex||!g.parent)return;
   const sprite=new PIXI.Sprite(tex),size=Math.min(r.width,r.height)*.42;
-  sprite.anchor.set(.5,1);sprite.width=size;sprite.height=size;sprite.position.set(r.width/2,r.height*.72);
+  sprite.anchor.set(.5,1);sprite.width=size;sprite.height=size;sprite.position.set(r.width*(item.position?.x??0.5),r.height*(item.position?.y??0.72));
   sprite.eventMode='static';sprite.cursor='pointer';
   sprite.on('pointertap',event=>{
    event.stopPropagation();
-   sendToHost('atlas:archiviste-interaction',{spriteId:item.spriteId,name:item.name||asset.name,assetPath:'atlas-v9-assets/'+asset.filename,assetType:asset.category,regionId:room.id,regionName:room.name||room.id,biome:room.biome,coordinates:{x:room.position.x+r.width/2,y:room.position.y+r.height*.72},observedDetails:[item.description].filter(Boolean)});
+   sendToHost('atlas:archiviste-interaction',{spriteId:item.spriteId,name:item.name||asset.name,assetPath:'atlas-v9-assets/'+asset.filename,assetType:asset.category,roomId:room.id,roomName:room.name||room.id,biome:room.biome,roomDimensions:{width:r.width,height:r.height},localPosition:{x:item.position?.x??0.5,y:item.position?.y??0.5},worldPosition:{x:room.position.x+r.width*(item.position?.x??0.5),y:room.position.y+r.height*(item.position?.y??0.5)},observedDetails:[item.description].filter(Boolean)});
   });
   g.addChild(sprite);
  });
