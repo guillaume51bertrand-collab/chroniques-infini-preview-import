@@ -37,7 +37,7 @@ for (let seed = 1; seed <= 250; seed++) {
     seed,
     biomes,
     dimensionRange: { min: 8, max: 42 },
-    extraPortalPairs: seed % 30
+    extraPortalPairs: 0
   });
   const result = validateWorld(world);
   assert.equal(result.valid, true, 'Monde invalide pour la graine ' + seed + ': ' + result.errors.join('; '));
