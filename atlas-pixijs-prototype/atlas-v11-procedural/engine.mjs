@@ -163,11 +163,14 @@ export function generateWorld(config) {
     throw new RangeError('Impossible de créer le nombre demandé de portails supplémentaires sans dépasser cinq par pièce.');
   }
 
-  const mapLayout = placeRooms(rooms, random, config.dimensionRange, config.mapGap ?? 8);\n\n  const world = {
+  const mapLayout = placeRooms(rooms, random, config.dimensionRange, config.mapGap ?? 8);
+
+  const world = {
     schema: 'atlas-v11-world/1',
     seed: config.seed >>> 0,
     roomCount: rooms.length,
-    roomDimensionRange: { ...config.dimensionRange },\n    mapLayout,
+    roomDimensionRange: { ...config.dimensionRange },
+    mapLayout,
     biomeCatalog: [...config.biomes],
     rooms,
     teleportPairs: pairs,
