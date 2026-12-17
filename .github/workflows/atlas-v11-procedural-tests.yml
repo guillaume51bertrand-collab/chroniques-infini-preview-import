@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/atlas-v11-procedural-core
+      - develop-archiviste
     paths:
       - "atlas-pixijs-prototype/atlas-v11-procedural/**"
       - ".github/workflows/atlas-v11-procedural-tests.yml"
@@ -19,5 +20,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check renderer syntax
+        run: node --check atlas-pixijs-prototype/atlas-v11-procedural/renderer.mjs
       - name: Run deterministic and stress tests
         run: node atlas-pixijs-prototype/atlas-v11-procedural/engine.test.mjs
