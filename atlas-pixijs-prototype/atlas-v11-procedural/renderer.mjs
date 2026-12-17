@@ -73,20 +73,22 @@ function drawWalls(g,room,r){
  const folders={'Forêt ancestrale':'forest','Grand Désert':'desert','Plaines ancestrales':'ancestral-plains','Terres gelées':'ice','Marais et tourbières':'marsh','Océan et archipels':'ocean','Terres volcaniques':'volcanic'};
  const folder=folders[room.biome];if(!folder)return;
  const root='../assets/atlas-v11-sprites/'+folder+'/';
+ const ocean=room.biome==='Océan et archipels';
+ const files=ocean?{h:'rempart-horizontal-ocean.png',v:'rempart-vertical-ocean.png',a:'angle-ocean.png'}:{h:'rempart-horizontal.png',v:'rempart-vertical.png',a:'angle.png'};
  const add=(file,x,y,w,h,rotation=0)=>loadTexture(root+file).then(tex=>{
   if(!tex||!g.parent)return;
   const s=new PIXI.Sprite(tex);s.anchor.set(.5);s.position.set(x,y);s.width=w;s.height=h;s.rotation=rotation;s.zIndex=5;g.addChild(s);
  });
  const t=42;
- add('rempart-horizontal.png',r.width/2,4,r.width,t);
- add('rempart-horizontal.png',r.width/2,r.height-4,r.width,t,Math.PI);
- add('rempart-vertical.png',4,r.height/2,t,r.height);
- add('rempart-vertical.png',r.width-4,r.height/2,t,r.height,Math.PI);
+ add(files.h,r.width/2,4,r.width,t);
+ add(files.h,r.width/2,r.height-4,r.width,t,Math.PI);
+ add(files.v,4,r.height/2,t,r.height);
+ add(files.v,r.width-4,r.height/2,t,r.height,Math.PI);
  const corner=54;
- add('angle.png',4,4,corner,corner,0);
- add('angle.png',r.width-4,4,corner,corner,Math.PI/2);
- add('angle.png',r.width-4,r.height-4,corner,corner,Math.PI);
- add('angle.png',4,r.height-4,corner,corner,-Math.PI/2);
+ add(files.a,4,4,corner,corner,0);
+ add(files.a,r.width-4,4,corner,corner,Math.PI/2);
+ add(files.a,r.width-4,r.height-4,corner,corner,Math.PI);
+ add(files.a,4,r.height-4,corner,corner,-Math.PI/2);
 }
 function drawRoom(room){
  const r=roomRect(room),g=new PIXI.Container();g.sortableChildren=true;g.position.set(r.x,r.y);g.eventMode='static';g.cursor='pointer';g.hitArea=new PIXI.Rectangle(0,0,r.width,r.height);
