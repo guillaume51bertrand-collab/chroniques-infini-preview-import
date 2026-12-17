@@ -1562,7 +1562,15 @@ const characterContext = {
     if (activeId !== campaignCharacter.id) throw new Error('Le personnage actif a changé. Relance ton message.');
     characterContext.adventure = campaignCharacter.adventure;
     try { await loadCharacterAtlas(campaignCharacter); } catch (atlasError) { archivisteStatus.textContent = 'Atlas en ligne indisponible : utilisation de la carte locale.'; }
+
     characterContext.atlas = ensureAtlas(campaignCharacter);
+    const proceduralWorld=characterContext.atlas.proceduralWorld||null;
+    characterContext.atlasV11={
+      schema:'atlas-v11-sprite-proposal/1',
+      instructions:'Pour ajouter un élément visuel interactif à une carte procédurale, retourne une mapProposal dont chaque feature utilise kind:"sprite", roomId (identifiant ROOM-xxxx existant), spriteId (identifiant exact du catalogue), name et description. Ne crée jamais de roomId absent du monde. Les sprites ne sont ajoutés qu’après confirmation du joueur. Pour une interaction, utilise le roomId et le biome réels.',
+      rooms:Array.isArray(proceduralWorld?.rooms)?proceduralWorld.rooms.map(r=>({roomId:r.id,biome:r.biome,dimensions:r.dimensions})):[],
+      spriteCatalogue:(ATLAS_V9_CATALOGUE.assets||[]).map(a=>({id:a.id,name:a.name,category:a.category}))
+    };
     const response = await fetch(ARCHIVISTE_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
