@@ -1569,11 +1569,12 @@ const characterContext = {
     characterContext.atlasV11={
       schema:'atlas-v11-sprite-proposal/1',
       instructions:'ATLAS V11 UNIQUEMENT pour toute proposition de sprite sur le monde procédural. Retourne mapProposal.features avec kind:"sprite", roomId (ROOM-xxxx existant), spriteId (identifiant exact du catalogue), name, description et position:{x,y}. x et y sont des coordonnées LOCALES NORMALISÉES entre 0 et 1 dans la pièce indiquée (0,0=coin supérieur gauche; 1,1=coin inférieur droit). Ne retourne JAMAIS de worldX/worldY ni d’anciennes coordonnées cartographiques pour un sprite V11. Si aucune position précise n’est utile, utilise {x:0.5,y:0.5}. N’utilise jamais les anciennes propositions kind place/region/terrain/route pour le monde procédural. Ne crée jamais de roomId absent du monde ni de spriteId absent du catalogue. Les sprites ne sont ajoutés qu’après confirmation du joueur. Pour une interaction, utilise le roomId, biome et dimensions réels.',
-      rooms:Array.isArray(proceduralWorld?.rooms)?proceduralWorld.rooms.map(r=>({roomId:r.id,biome:r.biome,dimensions:r.dimensions,portalIds:r.portalIds||[]})):[],
-      worldState:proceduralWorld?{playerState:proceduralWorld.playerState||null,sprites:proceduralWorld.sprites||[],visited:proceduralWorld.exploration?.visited||[],dottedPaths:proceduralWorld.exploration?.paths||[],chronicle:proceduralWorld.exploration?.chronicle||[],teleportPairs:proceduralWorld.teleportPairs||[]}:null,
+      rooms:Array.isArray(proceduralWorld?.rooms)?proceduralWorld.rooms.slice(0,120).map(r=>({roomId:r.id,biome:r.biome,dimensions:r.dimensions,portalIds:r.portalIds||[]})):[],
+      worldState:proceduralWorld?{playerState:proceduralWorld.playerState||null,sprites:(proceduralWorld.sprites||[]).slice(-200),visited:(proceduralWorld.exploration?.visited||[]).slice(-120),dottedPaths:(proceduralWorld.exploration?.paths||[]).slice(-60),chronicle:(proceduralWorld.exploration?.chronicle||[]).slice(-100),teleportPairs:(proceduralWorld.teleportPairs||[]).slice(0,150)}:null,
       characterState:{characterId:campaignCharacter.id,name:campaignCharacter.name,portraitId:campaignCharacter.portraitId||null,inventory:campaignCharacter.inventory||[],rook:campaignCharacter.rook||{},sheet:campaignCharacter.sheet||{}},
       spriteCatalogue:(ATLAS_V9_CATALOGUE.assets||[]).map(a=>({id:a.id,name:a.name,category:a.category}))
     };
+    const atlasForChat={...ensureAtlas(campaignCharacter)};delete atlasForChat.proceduralWorld;
     const response = await fetch(ARCHIVISTE_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1583,7 +1584,7 @@ const characterContext = {
   characterContext,
   sceneInteraction: window.pendingAtlasInteraction || null,
   campaignMemory: ensureCampaignMemory(campaignCharacter),
-  atlas: ensureAtlas(campaignCharacter)
+  atlas: atlasForChat
 })
     });
     window.pendingAtlasInteraction = null;
