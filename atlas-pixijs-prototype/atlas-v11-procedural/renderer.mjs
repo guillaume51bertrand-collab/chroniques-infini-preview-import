@@ -59,24 +59,66 @@ function drawRoom(room){
  const label=BIOMES.find(b=>b.name===room.biome);const index=(Number(room.id.slice(-4))-1)%5;const path=label?.paths[index]||label?.paths[0];
  loadTexture(path).then(tex=>{if(!tex||!g.parent)return;const s=new PIXI.Sprite(tex);s.width=r.width-16;s.height=r.height-16;s.position.set(8,8);g.addChildAt(s,1);});
  // Les ouvertures sont des points d'accès aux portails, jamais des passages physiques.
- const sides=['top','right','bottom','left'];const portals=room.portalIds||[];
+
+ const portalFolders={
+  'Forêt ancestrale':'forest',
+  'Grand Désert':'desert',
+  'Plaines ancestrales':'ancestral-plains',
+  'Terres gelées':'ice',
+  'Marais et tourbières':'marsh',
+  'Océan et archipels':'ocean',
+  'Terres volcaniques':'volcanic'
+ };
+ const portalFiles={
+  'Forêt ancestrale':'portail-topdown.png',
+  'Grand Désert':'portail-topdown.png',
+  'Plaines ancestrales':'portail-topdown.png',
+  'Terres gelées':'portail-topdown.png',
+  'Marais et tourbières':'portail-topdown.png',
+  'Océan et archipels':'portal-ocean-topdown.png',
+  'Terres volcaniques':'portail-topdown.png'
+ };
+ const sides=['top','right','bottom','left'];
+ const portals=room.portalIds||[];
  portals.forEach((pid,i)=>{
-  const side=sides[i%4],offset=.22+.56*((Math.floor(i/4)+1)/(Math.ceil(portals.length/4)+1));
-  const p=side==='top'?{x:r.width*offset,y:0}:side==='bottom'?{x:r.width*offset,y:r.height}:side==='left'?{x:0,y:r.height*offset}:{x:r.width,y:r.height*offset};
+  const side=sides[i%4];
+  const lane=Math.floor(i/4);
+  const fraction=.28+.44*((lane+1)/(Math.ceil(portals.length/4)+1));
+  const p=side==='top'?{x:r.width*fraction,y:0}:side==='bottom'?{x:r.width*fraction,y:r.height}:side==='left'?{x:0,y:r.height*fraction}:{x:r.width,y:r.height*fraction};
   const pair=world.teleportPairs.find(x=>x.endpoints.some(e=>e.id===pid));
   const endpoint=pair?.endpoints.find(e=>e.id===pid);
-  const marker=new PIXI.Container();marker.position.set(p.x,p.y);marker.eventMode='static';marker.cursor='pointer';
-  const glow=new PIXI.Graphics().circle(0,0,38).fill({color:0x42d9e8,alpha:.22});
-  const outer=new PIXI.Graphics().circle(0,0,27).fill({color:0x102a30}).stroke({color:0x7ef4ff,width:7});
-  const inner=new PIXI.Graphics().circle(0,0,16).fill({color:0x1d7f91}).stroke({color:0xd9ffff,width:3});
-  const core=new PIXI.Graphics().circle(0,0,6).fill({color:0xffffff});
-  marker.addChild(glow,outer,inner,core);
-  const glyph=new PIXI.Text({text:'✧',style:{fontFamily:'Georgia',fontSize:28,fill:'#ffffff',fontWeight:'bold'}});
-  glyph.anchor.set(.5);glyph.position.set(0,-1);marker.addChild(glyph);
-  const label=new PIXI.Text({text:pair?.id||pid,style:{fontFamily:'Arial',fontSize:18,fill:'#e5ffff',fontWeight:'bold',stroke:{color:'#102a30',width:5}}});
-  label.anchor.set(.5,0);label.position.set(0,31);marker.addChild(label);
-  marker.on('pointertap',event=>{event.stopPropagation();if(endpoint)selectRoom(endpoint.roomId)});
-  g.addChild(marker);
+  const folder=portalFolders[room.biome];
+  const file=portalFiles[room.biome];
+  if(!folder||!file)return;
+  const path='./assets/atlas-v11-sprites/'+folder+'/'+file;
+  loadTexture(path).then(tex=>{
+   if(!tex||!g.parent)return;
+   const portal=new PIXI.Sprite(tex);
+   const portalSize=Math.min(108,Math.max(58,Math.min(r.width,r.height)*.24));
+   const aspect=tex.width/tex.height||1;
+   portal.width=aspect>=1?portalSize:portalSize*aspect;
+   portal.height=aspect>=1?portalSize/aspect:portalSize;
+   portal.anchor.set(.5);
+   portal.position.set(p.x,p.y);
+   portal.eventMode='static';
+   portal.cursor='pointer';
+   portal.hitArea=new PIXI.Circle(0,0,Math.max(portal.width,portal.height)*.52);
+   portal.on('pointertap',event=>{
+    event.stopPropagation();
+    if(!endpoint)return;
+    const destination=endpoint.destinationRoomId;
+    selectRoom(destination);
+    const target=world.rooms.find(x=>x.id===destination);
+    if(target){
+     const centerX=target.position.x+target.dimensions.width/2;
+     const centerY=target.position.y+target.dimensions.height/2;
+     worldLayer.position.set(app.screen.width/2-centerX*zoom,app.screen.height/2-centerY*zoom);
+     pan={x:worldLayer.x,y:worldLayer.y};
+    }
+    sendToHost('atlas:portal-traversed',{portalId:pid,pairId:pair?.id,fromRoomId:room.id,toRoomId:destination});
+   });
+   g.addChild(portal);
+  });
  });
  (world.sprites||[]).filter(item=>item.roomId===room.id).forEach(async item=>{
   const manifest=await spriteManifestPromise,asset=manifest.get(item.spriteId);if(!asset)return;
