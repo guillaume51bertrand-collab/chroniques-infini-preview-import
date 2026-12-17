@@ -18,7 +18,35 @@ host.appendChild(app.canvas);
 const worldLayer=new PIXI.Container();app.stage.addChild(worldLayer);
 const roomLayer=new PIXI.Container();worldLayer.addChild(roomLayer);
 let world=null,selected=null,zoom=1,pan={x:0,y:0},drag=null;
+
 const textures=new Map(),biomeByName=new Map(BIOMES.map(b=>[b.name,b]));
+const spriteManifestPromise=fetch('../../atlas-v9-manifest.json').then(r=>{if(!r.ok)throw new Error('Catalogue des sprites indisponible');return r.json()}).then(data=>new Map((data.assets||[]).map(a=>[a.id,a]))).catch(()=>new Map());
+function sendToHost(type,payload){if(window.parent!==window)window.parent.postMessage({type,payload},location.origin)}
+function publishWorld(){if(world)sendToHost('atlas:world-updated',world)}
+async function placeInteractiveSprite(payload){
+ if(!world||!payload||typeof payload!=='object')return;
+ const room=world.rooms.find(r=>r.id===String(payload.roomId||''));
+ const spriteId=String(payload.spriteId||'');
+ const manifest=await spriteManifestPromise;
+ const asset=manifest.get(spriteId);
+ if(!room||!asset)return;
+ world.sprites=Array.isArray(world.sprites)?world.sprites:[];
+ const item={id:String(payload.id||('SPR-'+Date.now()+'-'+Math.random().toString(36).slice(2,7))),roomId:room.id,spriteId,name:String(payload.name||asset.name).slice(0,120),description:String(payload.description||'').slice(0,1200),assetPath:'../../atlas-v9-assets/'+asset.filename,category:asset.category,placedAt:new Date().toISOString()};
+ world.sprites=world.sprites.filter(x=>x.id!==item.id);
+ world.sprites.push(item);
+ render();
+ sendToHost('atlas:sprite-placed',item);
+ publishWorld();
+}
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||event.source!==window.parent)return;
+ const data=event.data||{};
+ if(data.type==='atlas:place-sprite')placeInteractiveSprite(data.payload);
+ if(data.type==='atlas:restore-world'&&data.payload?.schema==='atlas-v11-world/1'){
+  world=data.payload;world.sprites=Array.isArray(world.sprites)?world.sprites:[];selected=world.rooms?.[0]?.id||null;render();if(selected)selectRoom(selected);status(world.rooms.length+' pièces restaurées · '+world.teleportPairs.length+' paires · réseau connecté');
+ }
+});
+
 const status=(s,bad=false)=>{$('status').textContent=s;$('status').style.color=bad?'#ff9b8e':'#c5d69c'};
 async function loadTexture(path){if(!textures.has(path)){textures.set(path,PIXI.Assets.load(path).catch(()=>null));}return textures.get(path);}
 function fit(){if(!world)return;const w=world.mapLayout.width,h=world.mapLayout.height;const scale=Math.min((app.screen.width-60)/w,(app.screen.height-60)/h,1.15);zoom=Math.max(.12,scale);worldLayer.scale.set(zoom);worldLayer.position.set((app.screen.width-w*zoom)/2,(app.screen.height-h*zoom)/2);pan={x:worldLayer.x,y:worldLayer.y};}
@@ -31,6 +59,19 @@ function drawRoom(room){
  // Les ouvertures sont des points d'accès aux portails, jamais des passages physiques.
  const sides=['top','right','bottom','left'];const portals=room.portalIds||[];
  portals.forEach((pid,i)=>{const side=sides[i%4],p=side==='top'?{x:r.width*(.22+.56*((i+1)/(portals.length+1))),y:0}:side==='bottom'?{x:r.width*(.22+.56*((i+1)/(portals.length+1))),y:r.height}:side==='left'?{x:0,y:r.height*(.22+.56*((i+1)/(portals.length+1)))}:{x:r.width,y:r.height*(.22+.56*((i+1)/(portals.length+1)))};const marker=new PIXI.Graphics().circle(p.x,p.y,9).fill({color:0x6cc9d2}).stroke({color:0x102b31,width:2});g.addChild(marker);const tag=new PIXI.Text({text:'✧',style:{fontFamily:'Georgia',fontSize:14,fill:'#102b31',fontWeight:'bold'}});tag.anchor.set(.5);tag.position.set(p.x,p.y-1);g.addChild(tag);});
+
+ (world.sprites||[]).filter(item=>item.roomId===room.id).forEach(async item=>{
+  const manifest=await spriteManifestPromise,asset=manifest.get(item.spriteId);if(!asset)return;
+  const tex=await loadTexture('../../atlas-v9-assets/'+asset.filename);if(!tex||!g.parent)return;
+  const sprite=new PIXI.Sprite(tex),size=Math.min(r.width,r.height)*.42;
+  sprite.anchor.set(.5,1);sprite.width=size;sprite.height=size;sprite.position.set(r.width/2,r.height*.72);
+  sprite.eventMode='static';sprite.cursor='pointer';
+  sprite.on('pointertap',event=>{
+   event.stopPropagation();
+   sendToHost('atlas:archiviste-interaction',{spriteId:item.spriteId,name:item.name||asset.name,assetPath:'atlas-v9-assets/'+asset.filename,assetType:asset.category,regionId:room.id,regionName:room.name||room.id,biome:room.biome,coordinates:{x:room.position.x+r.width/2,y:room.position.y+r.height*.72},observedDetails:[item.description].filter(Boolean)});
+  });
+  g.addChild(sprite);
+ });
  const title=new PIXI.Text({text:room.id+' · '+room.biome,style:{fontFamily:'Arial',fontSize:13,fill:'#fff2d1',fontWeight:'bold',stroke:{color:'#172016',width:4}}});title.position.set(8,8);title.zIndex=10;g.addChild(title);
  g.on('pointertap',()=>selectRoom(room.id));roomLayer.addChild(g);return g;
 }
@@ -45,7 +86,7 @@ function renderLists(){
 function selectRoom(id){selected=id;const r=world.rooms.find(x=>x.id===id);if(!r)return;renderLists();$('roomInfo').innerHTML='<b>'+r.id+'</b><br>'+r.biome+'<br>Dimensions : '+r.dimensions.width+' × '+r.dimensions.height+' ('+r.dimensions.shape+')<br>Périmètre : fermé<br>Ouvertures : '+r.portalIds.length+' accès de téléportation<br><br>'+r.portalIds.map(pid=>{const p=world.teleportPairs.find(x=>x.endpoints.some(e=>e.id===pid));const e=p.endpoints.find(x=>x.id===pid);return '<div>'+pid+' → '+e.destinationRoomId+'</div>';}).join('');}
 function generate(){
  const [min,max]=$('dims').value.split(',').map(Number);const requestedCount=Number($('count').value)||12;const count=Math.max(2,Math.min(500,Math.floor(requestedCount)));$('count').value=String(count);const seed=Number($('seed').value)||1;
- try{world=generateWorld({roomCount:count,seed,biomes:biomeNames,dimensionRange:{min,max},mapGap:30});const check=validateWorld(world);if(!check.valid)throw new Error(check.errors.join(' '));selected=world.rooms[0].id;render();selectRoom(selected);status(count+' pièces · '+world.teleportPairs.length+' paires · réseau connecté · max 5 portails/pièce');}catch(e){status(e.message,true);console.error(e);}
+ try{world=generateWorld({roomCount:count,seed,biomes:biomeNames,dimensionRange:{min,max},mapGap:30});world.sprites=[];const check=validateWorld(world);if(!check.valid)throw new Error(check.errors.join(' '));selected=world.rooms[0].id;render();selectRoom(selected);status(count+' pièces · '+world.teleportPairs.length+' paires · réseau connecté · max 5 portails/pièce');publishWorld();}catch(e){status(e.message,true);console.error(e);}
 }
 $('generate').onclick=()=>{$('seed').value=String((Number($('seed').value)+1)>>>0);generate();};
 $('fit').onclick=fit;
