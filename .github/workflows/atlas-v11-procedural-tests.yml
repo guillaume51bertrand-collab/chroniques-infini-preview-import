@@ -7,6 +7,7 @@ on:
       - develop-archiviste
     paths:
       - "atlas-pixijs-prototype/atlas-v11-procedural/**"
+      - "index.html"
       - ".github/workflows/atlas-v11-procedural-tests.yml"
   workflow_dispatch:
 
@@ -20,6 +21,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check Archiviste inline JavaScript syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html)
+          if not scripts:
+              raise SystemExit("No inline application script found")
+          Path("/tmp/archiviste-inline.js").write_text(scripts[-1], encoding="utf-8")
+          PY
+          node --check /tmp/archiviste-inline.js
       - name: Check renderer syntax
         run: node --check atlas-pixijs-prototype/atlas-v11-procedural/renderer.mjs
       - name: Run deterministic and stress tests
