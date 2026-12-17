@@ -44,7 +44,7 @@ function renderLists(){
 }
 function selectRoom(id){selected=id;const r=world.rooms.find(x=>x.id===id);if(!r)return;renderLists();$('roomInfo').innerHTML='<b>'+r.id+'</b><br>'+r.biome+'<br>Dimensions : '+r.dimensions.width+' × '+r.dimensions.height+' ('+r.dimensions.shape+')<br>Périmètre : fermé<br>Ouvertures : '+r.portalIds.length+' accès de téléportation<br><br>'+r.portalIds.map(pid=>{const p=world.teleportPairs.find(x=>x.endpoints.some(e=>e.id===pid));const e=p.endpoints.find(x=>x.id===pid);return '<div>'+pid+' → '+e.destinationRoomId+'</div>';}).join('');}
 function generate(){
- const [min,max]=$('dims').value.split(',').map(Number);const count=Math.max(2,Math.min(60,Number($('count').value)||12));const seed=Number($('seed').value)||1;
+ const [min,max]=$('dims').value.split(',').map(Number);const requestedCount=Number($('count').value)||12;const count=Math.max(2,Math.min(500,Math.floor(requestedCount)));$('count').value=String(count);const seed=Number($('seed').value)||1;
  try{world=generateWorld({roomCount:count,seed,biomes:biomeNames,dimensionRange:{min,max},mapGap:30});const check=validateWorld(world);if(!check.valid)throw new Error(check.errors.join(' '));selected=world.rooms[0].id;render();selectRoom(selected);status(count+' pièces · '+world.teleportPairs.length+' paires · réseau connecté · max 5 portails/pièce');}catch(e){status(e.message,true);console.error(e);}
 }
 $('generate').onclick=()=>{$('seed').value=String((Number($('seed').value)+1)>>>0);generate();};
