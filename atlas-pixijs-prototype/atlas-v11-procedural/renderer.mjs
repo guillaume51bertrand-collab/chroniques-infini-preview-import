@@ -17,7 +17,7 @@ await app.init({resizeTo:host,background:'#0c110c',antialias:true,autoDensity:tr
 host.appendChild(app.canvas);
 const worldLayer=new PIXI.Container();app.stage.addChild(worldLayer);
 const roomLayer=new PIXI.Container();worldLayer.addChild(roomLayer);
-let world=null,selected=null,zoom=1,pan={x:0,y:0},drag=null;
+let world=null,selected=null,zoom=1,pan={x:0,y:0},drag=null,playerDrag=null;
 
 const textures=new Map(),biomeByName=new Map(BIOMES.map(b=>[b.name,b]));
 const spriteManifestUrl=new URL('../../atlas-v9-manifest.json',import.meta.url);
@@ -69,11 +69,31 @@ function ensurePlayer(){
  const p=world.player.position||{};
  world.player.position={x:Math.max(0,Math.min(1,Number.isFinite(Number(p.x))?Number(p.x):.5)),y:Math.max(0,Math.min(1,Number.isFinite(Number(p.y))?Number(p.y):.5))};
 }
+function drawWalls(g,room,r){
+ const folders={'Forêt ancestrale':'forest','Grand Désert':'desert','Plaines ancestrales':'ancestral-plains','Terres gelées':'ice','Marais et tourbières':'marsh','Océan et archipels':'ocean','Terres volcaniques':'volcanic'};
+ const folder=folders[room.biome];if(!folder)return;
+ const root='../assets/atlas-v11-sprites/'+folder+'/';
+ const add=(file,x,y,w,h,rotation=0)=>loadTexture(root+file).then(tex=>{
+  if(!tex||!g.parent)return;
+  const s=new PIXI.Sprite(tex);s.anchor.set(.5);s.position.set(x,y);s.width=w;s.height=h;s.rotation=rotation;s.zIndex=5;g.addChild(s);
+ });
+ const t=42;
+ add('rempart-horizontal.png',r.width/2,4,r.width,t);
+ add('rempart-horizontal.png',r.width/2,r.height-4,r.width,t,Math.PI);
+ add('rempart-vertical.png',4,r.height/2,t,r.height);
+ add('rempart-vertical.png',r.width-4,r.height/2,t,r.height,Math.PI);
+ const corner=54;
+ add('angle.png',4,4,corner,corner,0);
+ add('angle.png',r.width-4,4,corner,corner,Math.PI/2);
+ add('angle.png',r.width-4,r.height-4,corner,corner,Math.PI);
+ add('angle.png',4,r.height-4,corner,corner,-Math.PI/2);
+}
 function drawRoom(room){
  const r=roomRect(room),g=new PIXI.Container();g.sortableChildren=true;g.position.set(r.x,r.y);g.eventMode='static';g.cursor='pointer';g.hitArea=new PIXI.Rectangle(0,0,r.width,r.height);
  const base=new PIXI.Graphics().rect(0,0,r.width,r.height).fill({color:0x263126}).stroke({color:0xb5a77f,width:3});g.addChild(base);
  const label=BIOMES.find(b=>b.name===room.biome);const index=(Number(room.id.slice(-4))-1)%5;const path=label?.paths[index]||label?.paths[0];
  loadTexture(path).then(tex=>{if(!tex||!g.parent)return;const s=new PIXI.Sprite(tex);s.width=r.width-16;s.height=r.height-16;s.position.set(8,8);g.addChildAt(s,1);});
+ drawWalls(g,room,r);
  // Les ouvertures sont des points d'accès aux portails, jamais des passages physiques.
 
  const portalFolders={
@@ -155,15 +175,16 @@ function drawRoom(room){
   const pos=world.player.position||{x:.5,y:.5};
   const px=r.width*Math.max(0,Math.min(1,Number(pos.x)||.5));
   const py=r.height*Math.max(0,Math.min(1,Number(pos.y)||.5));
-  const marker=new PIXI.Container();marker.position.set(px,py);marker.zIndex=50;marker.eventMode='none';
-  marker.addChild(new PIXI.Graphics().circle(0,0,19).fill({color:0xf4d18a,alpha:.22}));
-  marker.addChild(new PIXI.Graphics().circle(0,0,12).fill({color:0xf4d18a}).stroke({color:0x5a351d,width:3}));
-  marker.addChild(new PIXI.Graphics().poly([0,-8,6,7,0,3,-6,7]).fill({color:0x5a351d}));
+  const marker=new PIXI.Container();marker.position.set(px,py);marker.zIndex=50;marker.eventMode='static';marker.cursor='grab';marker.hitArea=new PIXI.Circle(0,0,25);
+  marker.addChild(new PIXI.Graphics().circle(0,0,24).stroke({color:0xffe6a1,width:3,alpha:.45}));
+  marker.addChild(new PIXI.Graphics().circle(0,0,17).fill({color:0xf4d18a,alpha:.16}).stroke({color:0xffd66e,width:3,alpha:.95}));
+  marker.addChild(new PIXI.Graphics().circle(0,0,8).fill({color:0xffe6a1,alpha:.9}).stroke({color:0x70451d,width:2}));
+  marker.on('pointerdown',event=>{event.stopPropagation();playerDrag={room,container:g,marker};marker.cursor='grabbing';});
   const tag=new PIXI.Text({text:'VOUS ÊTES ICI',style:{fontFamily:'Arial',fontSize:10,fill:'#fff2d1',fontWeight:'bold',stroke:{color:'#172016',width:3}}});
   tag.anchor.set(.5,0);tag.position.set(0,17);marker.addChild(tag);g.addChild(marker);
  }
  const title=new PIXI.Text({text:room.id+' · '+room.biome,style:{fontFamily:'Arial',fontSize:13,fill:'#fff2d1',fontWeight:'bold',stroke:{color:'#172016',width:4}}});title.position.set(8,8);title.zIndex=10;g.addChild(title);
- g.on('pointertap',()=>selectRoom(room.id));roomLayer.addChild(g);return g;
+ g.on('pointertap',event=>{selectRoom(room.id);if(!playerDrag){const local=g.toLocal(event.global);world.player={roomId:room.id,position:{x:Math.max(0,Math.min(1,local.x/r.width)),y:Math.max(0,Math.min(1,local.y/r.height))}};render();publishWorld();}});roomLayer.addChild(g);return g;
 }
 function render(){
  ensurePlayer();roomLayer.removeChildren();for(const room of world.rooms)drawRoom(room);fit();renderLists();
@@ -183,8 +204,8 @@ $('fit').onclick=fit;
 $('seed').addEventListener('keydown',e=>{if(e.key==='Enter')generate()});
 app.stage.eventMode='static';app.stage.hitArea=app.screen;
 app.stage.on('pointerdown',e=>{if(e.target===app.stage)drag={x:e.global.x-worldLayer.x,y:e.global.y-worldLayer.y};});
-app.stage.on('pointermove',e=>{if(drag){worldLayer.position.set(e.global.x-drag.x,e.global.y-drag.y);pan={x:worldLayer.x,y:worldLayer.y};}});
-app.stage.on('pointerup',()=>drag=null);app.stage.on('pointerupoutside',()=>drag=null);
+app.stage.on('pointermove',e=>{if(playerDrag){const local=playerDrag.container.toLocal(e.global);const room=playerDrag.room;const x=Math.max(0,Math.min(room.dimensions.width,local.x)),y=Math.max(0,Math.min(room.dimensions.height,local.y));playerDrag.marker.position.set(x,y);world.player={roomId:room.id,position:{x:x/room.dimensions.width,y:y/room.dimensions.height}};}else if(drag){worldLayer.position.set(e.global.x-drag.x,e.global.y-drag.y);pan={x:worldLayer.x,y:worldLayer.y};}});
+app.stage.on('pointerup',()=>{drag=null;if(playerDrag){playerDrag.marker.cursor='grab';playerDrag=null;publishWorld();}});app.stage.on('pointerupoutside',()=>{drag=null;if(playerDrag){playerDrag.marker.cursor='grab';playerDrag=null;publishWorld();}});
 app.canvas.addEventListener('wheel',e=>{e.preventDefault();const factor=e.deltaY<0?1.08:.92;zoom=Math.max(.12,Math.min(2.5,zoom*factor));worldLayer.scale.set(zoom);},{passive:false});
 window.addEventListener('resize',()=>{if(world)fit()});
 generate();
