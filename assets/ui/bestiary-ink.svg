@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470">
+<defs><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="8"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter></defs>
+<g fill="none" stroke="#282019" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough)">
+<!-- ancient colossal rook -->
+<path stroke-width="4" d="M92 356 Q110 287 158 250 L178 174 222 119 270 145 300 210 337 242 365 345 M155 251 Q205 218 263 231 L314 270 M181 174 Q155 126 186 91 Q223 54 258 92 L270 145 M222 119 L238 77 M269 146 L305 119"/>
+<path stroke-width="2" d="M176 178l44 23 43-34m-67 70 52 21 55-5m-95 34 64 16m-77-78-21 45m99-74 29 27m-112-100 32 19 25-16m-80 95q-18 25-10 54m135-45 19 39"/>
+<!-- creature with antlers -->
+<path stroke-width="4" d="M440 340q24-75 84-83 50-8 80 37l27 46m-166-65q-19-40-8-83m8 83-34-35m34 35-3-54m125 73q32-32 58-64m-58 64 46-13 30 23"/>
+<path stroke-width="3" d="M492 257q-15-43-4-78m4 78-28-39m28 39 5-51m75 73q20-37 47-49m-126 90 4 56m41-51 18 53m-81-78q-17 13-27 35"/>
+<!-- flying beast -->
+<path stroke-width="4" d="M760 325q28-90 106-104 49-9 85 25l52 67-52-12-36 35-49-16-48 24zM866 221q-6-61 37-102 5 54 48 79m-87 23q-67-61-119-54 42 39 45 93m107 26 40 56m-102-34-27 42"/>
+<path stroke-width="2" d="M778 273l66 16 39-35m-44 66 44-16 38 14m-67-86 24-37 27 33m-146-50 37 37m93 94 8 45"/>
+<!-- floating ruin / towers -->
+<path stroke-width="3" d="M1015 350l36-115 30 22 17-92 35 18 25-70 31 16 15 221-189 0zM1051 235l35-10 17 32 32-6 28 26m-86-112 18 20 24-18m-5 71 20-10 19 14"/>
+<!-- scattered hand sketch marks -->
+<path stroke-width="1.6" d="M48 390q75 18 136 0m-12 13q53 9 94-2M420 390q100 13 190-2m108 19q80 8 148-5m118 0q68 10 119-5M60 70l22-15 10 24m1020 15 26-18 18 20"/>
+</g>
+<g fill="#282019" font-family="Georgia,serif" font-style="italic" font-size="22">
+<text x="54" y="43">Rook ? · vestige vivant ?</text><text x="825" y="42">Notes de terrain — fragments inconnus</text>
+<text x="60" y="438" font-size="17">Croquis rapportés des contrées oubliées</text>
+</g>
+</svg>
