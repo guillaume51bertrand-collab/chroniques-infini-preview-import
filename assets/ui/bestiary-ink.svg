@@ -1,22 +1,65 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470">
-<defs><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="8"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter></defs>
-<g fill="none" stroke="#282019" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough)">
-<!-- ancient colossal rook -->
-<path stroke-width="4" d="M92 356 Q110 287 158 250 L178 174 222 119 270 145 300 210 337 242 365 345 M155 251 Q205 218 263 231 L314 270 M181 174 Q155 126 186 91 Q223 54 258 92 L270 145 M222 119 L238 77 M269 146 L305 119"/>
-<path stroke-width="2" d="M176 178l44 23 43-34m-67 70 52 21 55-5m-95 34 64 16m-77-78-21 45m99-74 29 27m-112-100 32 19 25-16m-80 95q-18 25-10 54m135-45 19 39"/>
-<!-- creature with antlers -->
-<path stroke-width="4" d="M440 340q24-75 84-83 50-8 80 37l27 46m-166-65q-19-40-8-83m8 83-34-35m34 35-3-54m125 73q32-32 58-64m-58 64 46-13 30 23"/>
-<path stroke-width="3" d="M492 257q-15-43-4-78m4 78-28-39m28 39 5-51m75 73q20-37 47-49m-126 90 4 56m41-51 18 53m-81-78q-17 13-27 35"/>
-<!-- flying beast -->
-<path stroke-width="4" d="M760 325q28-90 106-104 49-9 85 25l52 67-52-12-36 35-49-16-48 24zM866 221q-6-61 37-102 5 54 48 79m-87 23q-67-61-119-54 42 39 45 93m107 26 40 56m-102-34-27 42"/>
-<path stroke-width="2" d="M778 273l66 16 39-35m-44 66 44-16 38 14m-67-86 24-37 27 33m-146-50 37 37m93 94 8 45"/>
-<!-- floating ruin / towers -->
-<path stroke-width="3" d="M1015 350l36-115 30 22 17-92 35 18 25-70 31 16 15 221-189 0zM1051 235l35-10 17 32 32-6 28 26m-86-112 18 20 24-18m-5 71 20-10 19 14"/>
-<!-- scattered hand sketch marks -->
-<path stroke-width="1.6" d="M48 390q75 18 136 0m-12 13q53 9 94-2M420 390q100 13 190-2m108 19q80 8 148-5m118 0q68 10 119-5M60 70l22-15 10 24m1020 15 26-18 18 20"/>
+<defs>
+ <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="2" seed="12"/><feDisplacementMap in="SourceGraphic" scale="1.2"/></filter>
+ <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-2 7L7-2M2 12L12 2" stroke="#30251b" stroke-width=".7" opacity=".55"/></pattern>
+</defs>
+<g fill="none" stroke="#30251b" stroke-linecap="round" stroke-linejoin="round" filter="url(#ink)">
+<!-- colossal rook / living stone tower -->
+<g stroke-width="3">
+<path d="M75 390Q91 330 113 294L135 206 166 171 175 93 214 55 252 83 263 158 295 199 314 287 350 390"/>
+<path d="M135 206L180 225 222 202 263 158M113 294L166 271 221 289 295 257M91 343L151 322 211 341 271 312 331 346"/>
+<path d="M175 93Q148 56 179 28Q215-1 247 31L252 83M193 65L213 26 234 68M166 171L210 188 252 158"/>
+<path d="M145 218l-18 46 36 8 18-43m18-22 8 49 34-8 2-47m-96 100 24 24 37-19 33 22 35-27"/>
 </g>
-<g fill="#282019" font-family="Georgia,serif" font-style="italic" font-size="22">
-<text x="54" y="43">Rook ? · vestige vivant ?</text><text x="825" y="42">Notes de terrain — fragments inconnus</text>
-<text x="60" y="438" font-size="17">Croquis rapportés des contrées oubliées</text>
+<g stroke-width="1.4">
+<path d="M180 110l-24 34 34 17 30-24 25 17m-92 83 21-12 20 17 22-18 26 10m-108 80 22-12 19 13 25-16 24 12 22-14m-145 64 18-9 22 10 20-12 23 10 21-10 24 8"/>
+<path d="M206 94l-9 28 18 10 12-21m-56 104 13 17m79-36 11 28m-120 95 18 17m104-34 20 14"/>
+</g>
+<!-- dragonlike beast -->
+<g stroke-width="3">
+<path d="M365 357Q391 298 445 275Q492 254 537 282L584 310 629 296 674 260 702 274 676 306 638 332 600 349 575 391 552 392 541 350 497 370 472 402 446 400 450 357 409 379 385 380Z"/>
+<path d="M645 295Q669 267 685 232L720 211 743 224 725 249 703 275M680 266Q708 235 709 203L730 177 741 206 733 230"/>
+<path d="M676 283l37-12 22 11m-65 4 22 17-28 15"/>
+<path d="M430 283Q395 243 387 206Q425 225 449 260M470 269Q459 223 478 191Q494 230 498 263M508 274Q527 231 557 217Q546 255 537 283"/>
+</g>
+<g stroke-width="1.3">
+<path d="M390 329l43-22 29 10 35-26 31 16 31-4 35 23m-191 42 39-19 31 7 28-21 34 12 26-18 36 8"/>
+<path d="M405 344l15 18m23-32 15 23m22-33 14 25m26-35 15 24m29-24 17 23m31-30 13 18"/>
+<path d="M674 283l-20 23m40-45 18 17m-57 30 18 11m-204-64 8-24m-31 31-3-31"/>
+</g>
+<!-- antlered watcher -->
+<g stroke-width="3">
+<path d="M842 384Q829 332 856 293Q882 260 925 268Q969 273 992 321L1012 388 987 396 963 350 941 374 928 405 906 401 907 356 878 391Z"/>
+<path d="M872 281Q840 244 849 195Q873 221 889 251M887 269Q883 213 914 177Q916 226 909 268M944 273Q956 223 992 207Q980 247 965 286"/>
+<path d="M911 280Q914 251 942 248L966 272 957 305 930 317 906 302Z"/>
+</g>
+<g stroke-width="1.6">
+<path d="M908 289l11-8 9 10-10 9zm31-2 11-7 8 10-10 9z" fill="#30251b"/>
+<path d="M924 317l14 7 15-10m-75 10 19 12 17-8m33 9 18-13m-108 45 21-10 18 8 17-13 22 10 17-13 23 11"/>
+<path d="M850 340l-15 18m44-20-9 29m78-23 13 29m18-38 15 21"/>
+</g>
+<!-- floating ruin and arch -->
+<g stroke-width="2.4">
+<path d="M760 205l28-38 30 4 19-28 34 10 18 42-18 18-38-8-35 16zM783 168l22 4 13-21m-29 47 28-15 35 8 24-20"/>
+<path d="M744 243Q750 174 811 167Q871 168 878 243M760 241Q766 191 811 190Q856 191 862 241"/>
+<path d="M770 240l-9 14 103 0-8-14M800 193l10 15 14-15m-38 39 15-8 16 8 16-8 15 8"/>
+</g>
+<!-- smaller field sketches -->
+<g stroke-width="1.5">
+<path d="M55 120l20-29 23 29-20-7zM1070 120l19-25 20 25-20-8zM1100 340l26-38 25 38-25-10z"/>
+<path d="M740 90q20-27 40 0m-20-20v40m-6-27-15-12m27 12 15-12M340 95q18-20 36 0m-18-18v35"/>
+<path d="M60 420q100 12 190-1m20 0q90 10 180-2m80 0q90 12 180-1m40 0q90 10 180-1m60 0q80 10 150-2"/>
+</g>
+</g>
+<g fill="url(#hatch)" opacity=".55">
+<path d="M130 285l42-18 45 22 49-17 32 25-17 43-59-5-51 8-47-21z"/>
+<path d="M420 315l61-38 74 18 44 31-48 54-91 8-51-28z"/>
+<path d="M868 310l44-35 45 10 37 40-28 39-61 7-35-27z"/>
+</g>
+<g fill="#30251b" font-family="Georgia,serif" font-style="italic">
+<text x="54" y="34" font-size="21">Rook colossal · vestige vivant ?</text>
+<text x="865" y="34" font-size="19">Notes de terrain : forme inconnue</text>
+<text x="56" y="458" font-size="17">Croquis rapportés des contrées oubliées</text>
+<text x="918" y="458" font-size="16">Comportement agressif ?</text>
 </g>
 </svg>
