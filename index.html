@@ -949,7 +949,7 @@ loadCharacterAtlas(active()).then(()=>{renderPlaces();$('atlasStatus').textConte
 function addAtlasTile(x,y,terrain,symbol=''){x=atlasInteger(x);y=atlasInteger(y);const atlas=ensureAtlas(active()),safeSymbol=ATLAS_SYMBOLS[symbol]?symbol:'',existing=atlas.tiles.find(t=>t.worldX===x&&t.worldY===y&&t.terrain===terrain&&String(t.symbol||'')===safeSymbol);if(!existing){const p=atlasChunkFor(x,y);atlas.tiles.push({id:crypto.randomUUID(),x,y,worldX:x,worldY:y,chunkX:p.x,chunkY:p.y,chunkKey:`${p.x}:${p.y}`,regionId:null,parentId:null,terrain,symbol:safeSymbol,discoveredAt:new Date().toISOString()})}}
 
 function showAtlasV11SpriteProposal(bubble,proposal,characterId){
- const features=(proposal.features||[]).filter(f=>f&&f.roomId&&/^(CON|EAU|INF|REL|VEG|DEC|EXP|ROK|RUI)-\\d{3}$/.test(String(f.spriteId||''))).slice(0,12);
+ const features=(proposal.features||[]).filter(f=>f&&f.roomId&&/^(CON|EAU|INF|REL|VEG|DEC|EXP|ROK|RUI)-\d{3}$/.test(String(f.spriteId||''))).slice(0,12);
  if(!features.length)return false;
  const card=document.createElement('div');card.className='archiviste-proposal';
  const title=document.createElement('strong');title.textContent='✧ Proposition de sprites — Atlas V11';
@@ -1630,7 +1630,7 @@ window.addEventListener('message', event => {
 
   if (!data || data.type !== 'atlas:archiviste-interaction') return;
   const payload = data.payload || {};
-  if (!/^(CON|EAU|INF|REL|VEG|DEC|EXP|ROK|RUI)-\\d{3}$/.test(String(payload.spriteId || ''))) return;
+  if (!/^(CON|EAU|INF|REL|VEG|DEC|EXP|ROK|RUI)-\d{3}$/.test(String(payload.spriteId || ''))) return;
   if (!payload.regionId || !payload.biome || !String(payload.assetPath||'').startsWith('atlas-v9-assets/')) return;
   const sceneName = String(payload.name || (payload.spriteId === 'CON-004' ? 'Auberge' : 'Maison de village'));
   const regionName = String(payload.regionName || payload.biome);
