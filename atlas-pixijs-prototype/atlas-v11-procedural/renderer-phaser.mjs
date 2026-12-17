@@ -54,6 +54,15 @@ window.addEventListener('pagehide',()=>sceneRef?.persist());
 function restart(){if(sceneRef?.scene?.isActive())sceneRef.scene.restart();else if(manifestReady&&!gameInstance)start();else if(gameInstance)pendingRestart=true}
 function generate(){newWorld();if(sceneRef?.scene?.isActive())sceneRef.scene.restart();else start();publish();lists();roomInfo(world.rooms[0]);status(world.rooms.length+' pièces · '+world.teleportPairs.length+' paires · Phaser 4.3')}
 $('generate').onclick=()=>{try{$('seed').value=String((Number($('seed').value)+1)>>>0);generate()}catch(e){status(e.message,true)}};
+function zoomGlobal(factor){
+ if(!sceneRef)return;
+ const camera=sceneRef.cameras.main;
+ const centerX=camera.midPoint.x,centerY=camera.midPoint.y;
+ camera.setZoom(Phaser.Math.Clamp(camera.zoom*factor,.08,2.5));
+ camera.centerOn(centerX,centerY);
+}
+$('zoomIn').onclick=()=>zoomGlobal(1.2);
+$('zoomOut').onclick=()=>zoomGlobal(1/1.2);
 $('fit').onclick=fit;
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent)return;const d=e.data||{};if(d.type==='atlas:restore-world'&&d.payload?.schema==='atlas-v11-world/1'&&d.payload.mapLayout?.arrangement==='organic-non-overlapping-regions'){world=d.payload;world.sprites=Array.isArray(world.sprites)?world.sprites:[];ensureState();selected=world.playerState.roomId||world.rooms[0]?.id;restart();if(world.rooms.length){const r=world.rooms.find(x=>x.id===selected)||world.rooms[0];roomInfo(r);lists()}status('Monde restauré · '+world.rooms.length+' pièces · exploration conservée')}if(d.type==='atlas:place-sprite')placeSprite(d.payload)});
 function placeSprite(p){if(!world||!p)return;const r=world.rooms.find(x=>x.id===String(p.roomId||'')),a=manifest.get(String(p.spriteId||''));if(!r||!a){send('atlas:sprite-placement-rejected',{roomId:String(p.roomId||''),spriteId:String(p.spriteId||''),reason:!r?'Pièce inconnue':'Sprite absent du catalogue maître'});return}const px=Number(p.position?.x),py=Number(p.position?.y),s={id:String(p.id||'SPR-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)),roomId:r.id,spriteId:a.id,name:String(p.name||a.name).slice(0,120),description:String(p.description||'').slice(0,1200),position:{x:Number.isFinite(px)?Math.max(0,Math.min(1,px)):.5,y:Number.isFinite(py)?Math.max(0,Math.min(1,py)):.5},assetPath:'atlas-v9-assets/'+a.filename,category:a.category,placedAt:new Date().toISOString()};world.sprites=Array.isArray(world.sprites)?world.sprites:[];world.sprites=world.sprites.filter(x=>x.id!==s.id);world.sprites.push(s);if(sceneRef?.scene?.isActive())sceneRef.scene.restart();publish();send('atlas:sprite-placed',s)}
