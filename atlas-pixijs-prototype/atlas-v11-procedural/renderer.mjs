@@ -67,7 +67,7 @@ function ensurePlayer(){
   const first=world.rooms[0];world.player={roomId:first.id,position:{x:.5,y:.5}};
  }
  const p=world.player.position||{};
- world.player.position={x:Math.max(0,Math.min(1,Number(p.x)||.5)),y:Math.max(0,Math.min(1,Number(p.y)||.5))};
+ world.player.position={x:Math.max(0,Math.min(1,Number.isFinite(Number(p.x))?Number(p.x):.5)),y:Math.max(0,Math.min(1,Number.isFinite(Number(p.y))?Number(p.y):.5))};
 }
 function drawRoom(room){
  const r=roomRect(room),g=new PIXI.Container();g.sortableChildren=true;g.position.set(r.x,r.y);g.eventMode='static';g.cursor='pointer';g.hitArea=new PIXI.Rectangle(0,0,r.width,r.height);
@@ -134,7 +134,7 @@ function drawRoom(room){
      worldLayer.position.set(app.screen.width/2-centerX*zoom,app.screen.height/2-centerY*zoom);
      pan={x:worldLayer.x,y:worldLayer.y};
     }
-    sendToHost('atlas:portal-traversed',{portalId:pid,pairId:pair?.id,fromRoomId:room.id,toRoomId:destination});
+    sendToHost('atlas:portal-traversed',{portalId:pid,pairId:pair?.id,fromRoomId:room.id,toRoomId:destination,player:world.player});publishWorld();
    });
    g.addChild(portal);
   });
