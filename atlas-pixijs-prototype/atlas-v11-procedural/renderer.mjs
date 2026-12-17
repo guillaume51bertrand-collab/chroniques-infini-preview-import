@@ -90,7 +90,7 @@ function drawRoom(room){
   const folder=portalFolders[room.biome];
   const file=portalFiles[room.biome];
   if(!folder||!file)return;
-  const path='./assets/atlas-v11-sprites/'+folder+'/'+file;
+  const path='../assets/atlas-v11-sprites/'+folder+'/'+file;
   loadTexture(path).then(tex=>{
    if(!tex||!g.parent)return;
    const portal=new PIXI.Sprite(tex);
