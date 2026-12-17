@@ -154,6 +154,105 @@
 .atlas-map .atlas-player-marker path{fill:#5a351d}
 @media(max-width:540px){.atlas-map{min-height:300px!important;aspect-ratio:4/3!important}.atlas-map .atlas-map-label{font-size:10px}.atlas-map .atlas-region-label{font-size:14px}}
 </style>
+
+<style id="home-journal-test-v1">
+/* Essai graphique progressif — accueil uniquement. Les autres écrans restent inchangés. */
+#accueil{
+  position:relative;
+  padding:clamp(16px,3vw,30px);
+  border:1px solid #8a7049;
+  border-radius:5px;
+  color:#342719;
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.52),transparent 42%),
+    radial-gradient(ellipse at 88% 92%,rgba(125,83,39,.13),transparent 48%),
+    repeating-linear-gradient(2deg,rgba(95,65,35,.025) 0 1px,transparent 1px 5px),
+    linear-gradient(135deg,#e8d8b5,#d8c49b 55%,#e9dabb);
+  box-shadow:inset 0 0 0 5px rgba(111,78,42,.10),inset 0 0 38px rgba(91,58,27,.18),0 12px 30px #0006;
+}
+#accueil:before{
+  content:"✦  JOURNAL DE VOYAGE  ·  CHRONIQUES DE L’INFINI  ✦";
+  display:block;
+  padding:0 0 13px;
+  margin:0 0 18px;
+  border-bottom:1px solid rgba(91,63,34,.45);
+  color:#70502d;
+  text-align:center;
+  font:11px/1.4 Georgia,serif;
+  letter-spacing:.16em;
+}
+#accueil .grid{gap:14px}
+#accueil .card{
+  color:#392b1c;
+  border:1px solid #9a7a4b;
+  border-radius:3px;
+  background:linear-gradient(145deg,rgba(250,239,211,.88),rgba(220,199,157,.94));
+  box-shadow:inset 0 0 0 3px rgba(120,84,43,.08),0 4px 10px rgba(62,42,22,.16);
+}
+#accueil .tile{
+  position:relative;
+  min-height:142px;
+  padding:16px 15px 14px 60px;
+  justify-content:center;
+  gap:7px;
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+#accueil .tile:after{
+  content:"";
+  position:absolute;
+  left:13px;top:14px;bottom:14px;
+  width:1px;
+  background:rgba(116,79,39,.32);
+}
+#accueil .tile .glyph{
+  position:absolute;
+  left:20px;top:50%;
+  transform:translateY(-50%);
+  color:#805a2e;
+  font-size:27px;
+  text-shadow:0 1px rgba(255,255,255,.65);
+}
+#accueil .tile strong{
+  color:#392719;
+  font:600 17px/1.25 Georgia,serif;
+}
+#accueil .tile span{
+  color:#715a3c;
+  font:12px/1.4 Georgia,serif;
+}
+#accueil .tile:active{transform:translateY(1px)}
+#accueil .card h3{
+  color:#604326;
+  padding-bottom:8px;
+  border-bottom:1px solid rgba(111,78,42,.32);
+}
+#accueil .muted{color:#705a3d}
+#accueil .status{
+  color:#604326;
+  border-color:#9a7a4b;
+  background:rgba(255,248,226,.35);
+}
+#accueil .btn{
+  color:#f6e8c9;
+  border:1px solid #6f512d;
+  border-radius:3px;
+  background:linear-gradient(135deg,#76552f,#49351f);
+  box-shadow:0 2px 4px rgba(48,31,15,.2);
+}
+@media(hover:hover){
+  #accueil .tile:hover{transform:translateY(-2px);box-shadow:0 8px 16px rgba(62,42,22,.22)}
+}
+@media(max-width:540px){
+  #accueil{padding:14px 11px}
+  #accueil .grid{gap:9px}
+  #accueil .tile{min-height:126px;padding:13px 10px 12px 48px}
+  #accueil .tile .glyph{left:15px;font-size:23px}
+  #accueil .tile strong{font-size:15px}
+  #accueil .tile span{font-size:11px}
+  #accueil:before{font-size:9px;letter-spacing:.1em}
+}
+</style>
+
 </head>
 <body>
 <style id="atlas-v9-library-ui">
