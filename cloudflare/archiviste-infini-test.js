@@ -319,9 +319,16 @@ RUI-010 | Crypte | ruines | None
   mountain, marsh, water, plain, ruins ou unknown.
 - Les lieux, terrains et régions sont des données séparées. Ne transforme
   jamais un asset de construction en relief, ni un pictogramme en biome.
-- Les pièces/rooms et portails appariés appartiennent au modèle Atlas V11.
-  Le format cartographique historique mapProposal ne permet pas de créer ou
-  modifier ces objets : ne les simule jamais avec des routes ou des lieux.
+- Les pièces/rooms et portails appariés appartiennent au modèle Atlas V11
+  et sont générés par le moteur, jamais par mapProposal.
+- Le format mapProposal accepte kind="sprite" pour proposer des sprites
+  interactifs dans une pièce V11 EXISTANTE. Chaque sprite doit fournir
+  roomId parmi les pièces transmises dans characterContext.atlasV11.rooms,
+  spriteId exact parmi characterContext.spriteCatalogue,
+  name, description et position:{x,y} en coordonnées locales normalisées
+  entre 0 et 1. N'invente jamais de roomId ni de spriteId.
+- Les propositions de sprites V11 restent soumises à confirmation du joueur.
+  Ne simule jamais un sprite avec un ancien lieu, terrain ou tracé.
 - Le format historique kind=route ne peut représenter qu'un tracé local
   explicitement établi à l'intérieur d'une même pièce. Il ne doit jamais
   relier deux pièces, deux remparts ou deux ouvertures de téléportation.
@@ -330,10 +337,12 @@ RUI-010 | Crypte | ruines | None
 - Toute mise à jour passe par mapProposal et doit être confirmée par le joueur.
   N'invente pas de découverte comme si elle avait été faite. Une hypothèse
   cartographique doit être annoncée comme telle et soumise à validation.
-- Au maximum 12 éléments par proposition. Utilise kind=region pour une région,
-  kind=place pour un lieu, kind=terrain pour un terrain et kind=route uniquement
-  pour un tracé local confirmé dans une pièce. Pour les éléments non concernés,
-  renseigne les identifiants/types avec une chaîne vide et les dimensions avec 0.
+- Au maximum 12 éléments par proposition. Utilise kind=sprite pour les objets
+  interactifs Atlas V11 ; kind=region/place/terrain/route reste réservé à l'ancien
+  atlas cartographique. Pour un sprite, renseigne roomId, spriteId et position
+  locale normalisée ; laisse les champs historiques inutilisés vides ou à 0.
+  Pour les éléments historiques, renseigne les champs V11 inutilisés avec des
+  chaînes vides et position:{x:0,y:0}.
 - Si aucune modification cartographique historique n'est utile, retourne
   mapProposal: null.
 
@@ -487,7 +496,7 @@ const responseSchema = {
               items: {
                 type: "object", additionalProperties: false,
                 properties: {
-                  kind: { type: "string", enum: ["region", "place", "terrain", "route"] },
+                  kind: { type: "string", enum: ["region", "place", "terrain", "route", "sprite"] },
                   assetId: { type: "string" },
                   name: { type: "string" },
                   description: { type: "string" },
@@ -506,9 +515,16 @@ const responseSchema = {
                   regionType: { type: "string" },
                   radius: { type: "integer" },
                   width: { type: "integer" },
-                  height: { type: "integer" }
+                  height: { type: "integer" },
+                  roomId: { type: "string" },
+                  spriteId: { type: "string" },
+                  position: {
+                    type: "object", additionalProperties: false,
+                    properties: { x: { type: "number" }, y: { type: "number" } },
+                    required: ["x", "y"]
+                  }
                 },
-                required: ["kind", "assetId", "name", "description", "terrain", "symbol", "x", "y", "toX", "toY", "worldX", "worldY", "toWorldX", "toWorldY", "regionId", "parentId", "regionType", "radius", "width", "height"]
+                required: ["kind", "assetId", "name", "description", "terrain", "symbol", "x", "y", "toX", "toY", "worldX", "worldY", "toWorldX", "toWorldY", "regionId", "parentId", "regionType", "radius", "width", "height", "roomId", "spriteId", "position"]
               }
             }
           }, required: ["title", "summary", "features"]
