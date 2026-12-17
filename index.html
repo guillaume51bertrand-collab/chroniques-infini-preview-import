@@ -950,7 +950,7 @@ function addAtlasTile(x,y,terrain,symbol=''){x=atlasInteger(x);y=atlasInteger(y)
 
 function showAtlasV11SpriteProposal(bubble,proposal,characterId){
  const world=ensureAtlas(active()).proceduralWorld;const knownRooms=new Set((world?.rooms||[]).map(r=>r.id));
- const features=(proposal.features||[]).filter(f=>f&&knownRooms.has(String(f.roomId||''))&&/^(CON|EAU|INF|REL|VEG|DEC|EXP|ROK|RUI)-\d{3}$/.test(String(f.spriteId||''))).slice(0,12);
+ const features=(proposal.features||[]).filter(f=>f&&f.kind==='sprite'&&knownRooms.has(String(f.roomId||''))&&/^(CON|EAU|INF|REL|VEG|DEC|EXP|ROK|RUI)-\d{3}$/.test(String(f.spriteId||''))).slice(0,12);
  if(!features.length)return false;
  const card=document.createElement('div');card.className='archiviste-proposal';
  const title=document.createElement('strong');title.textContent='✧ Proposition de sprites — Atlas V11';
@@ -963,7 +963,7 @@ function showAtlasV11SpriteProposal(bubble,proposal,characterId){
  yes.onclick=()=>{
   if(activeId!==characterId){detail.textContent='Le personnage actif a changé : aucun sprite n’a été placé.';actions.remove();return}
   if(!atlasV11Frame?.contentWindow){detail.textContent='La carte procédurale n’est pas disponible.';return}
-  features.forEach(f=>atlasV11Frame.contentWindow.postMessage({type:'atlas:place-sprite',payload:{roomId:String(f.roomId),spriteId:String(f.spriteId),name:String(f.name||''),description:String(f.description||'')}} ,location.origin));
+  features.forEach(f=>atlasV11Frame.contentWindow.postMessage({type:'atlas:place-sprite',payload:{roomId:String(f.roomId),spriteId:String(f.spriteId),name:String(f.name||''),description:String(f.description||''),position:{x:Number.isFinite(Number(f.position?.x))?Math.max(0,Math.min(1,Number(f.position.x))):0.5,y:Number.isFinite(Number(f.position?.y))?Math.max(0,Math.min(1,Number(f.position.y))):0.5}}} ,location.origin));
   title.textContent='✓ Sprites envoyés à l’Atlas V11';
   detail.textContent='Les éléments seront ajoutés aux pièces indiquées et enregistrés dans l’atlas de ce personnage.';
   actions.remove();
@@ -1568,7 +1568,7 @@ const characterContext = {
     const proceduralWorld=characterContext.atlas.proceduralWorld||null;
     characterContext.atlasV11={
       schema:'atlas-v11-sprite-proposal/1',
-      instructions:'Pour ajouter un élément visuel interactif à une carte procédurale, retourne une mapProposal dont chaque feature utilise kind:"sprite", roomId (identifiant ROOM-xxxx existant), spriteId (identifiant exact du catalogue), name et description. Ne crée jamais de roomId absent du monde. Les sprites ne sont ajoutés qu’après confirmation du joueur. Pour une interaction, utilise le roomId et le biome réels.',
+      instructions:'ATLAS V11 UNIQUEMENT pour toute proposition de sprite sur le monde procédural. Retourne mapProposal.features avec kind:"sprite", roomId (ROOM-xxxx existant), spriteId (identifiant exact du catalogue), name, description et position:{x,y}. x et y sont des coordonnées LOCALES NORMALISÉES entre 0 et 1 dans la pièce indiquée (0,0=coin supérieur gauche; 1,1=coin inférieur droit). Ne retourne JAMAIS de worldX/worldY ni d’anciennes coordonnées cartographiques pour un sprite V11. Si aucune position précise n’est utile, utilise {x:0.5,y:0.5}. N’utilise jamais les anciennes propositions kind place/region/terrain/route pour le monde procédural. Ne crée jamais de roomId absent du monde ni de spriteId absent du catalogue. Les sprites ne sont ajoutés qu’après confirmation du joueur. Pour une interaction, utilise le roomId, biome et dimensions réels.',
       rooms:Array.isArray(proceduralWorld?.rooms)?proceduralWorld.rooms.map(r=>({roomId:r.id,biome:r.biome,dimensions:r.dimensions})):[],
       spriteCatalogue:(ATLAS_V9_CATALOGUE.assets||[]).map(a=>({id:a.id,name:a.name,category:a.category}))
     };
@@ -1597,7 +1597,7 @@ const characterContext = {
     const inventoryProposalTypes = ['inventory_add','inventory_remove','inventory_update'];
     if (data.proposal && !(hasMapProposal && inventoryProposalTypes.includes(data.proposal.type))) showArchivisteProposal(replyBubble, data.proposal);
     if (data.memoryProposal) showMemoryProposal(replyBubble, data.memoryProposal, currentCharacter.id);
-    if (hasMapProposal) { const spriteOnly=data.mapProposal.features.every(f=>f&&f.roomId&&f.spriteId); if(!spriteOnly||!showAtlasV11SpriteProposal(replyBubble,data.mapProposal,currentCharacter.id)) showMapProposal(replyBubble,data.mapProposal,currentCharacter.id); }
+    if (hasMapProposal) { const v11Intent=data.mapProposal.features.some(f=>f&&(f.kind==='sprite'||f.roomId||f.spriteId)); if(v11Intent){if(!showAtlasV11SpriteProposal(replyBubble,data.mapProposal,currentCharacter.id)){const warning=document.createElement('p');warning.className='archiviste-message error';warning.textContent='Proposition Atlas V11 refusée : pièce ou sprite invalide. Aucune conversion vers les anciennes coordonnées ne sera effectuée.';replyBubble.appendChild(warning);}}else{showMapProposal(replyBubble,data.mapProposal,currentCharacter.id);} }
     if (archivisteAutoRead) speakArchiviste(data.reply);
     if (data.illustration) generateArchivisteIllustration(replyBubble, data.illustration);
     setArchivisteMood(detectArchivisteMood(message, data.reply));
@@ -1640,22 +1640,24 @@ window.addEventListener('message', event => {
   if (!data || data.type !== 'atlas:archiviste-interaction') return;
   const payload = data.payload || {};
   if (!/^(CON|EAU|INF|REL|VEG|DEC|EXP|ROK|RUI)-\d{3}$/.test(String(payload.spriteId || ''))) return;
-  if (!payload.regionId || !payload.biome || !String(payload.assetPath||'').startsWith('atlas-v9-assets/')) return;
+  if (!payload.roomId || !payload.biome || !String(payload.assetPath||'').startsWith('atlas-v9-assets/')) return;
   const sceneName = String(payload.name || (payload.spriteId === 'CON-004' ? 'Auberge' : 'Maison de village'));
-  const regionName = String(payload.regionName || payload.biome);
+  const regionName = String(payload.roomName || payload.roomId);
   const biomeName = String(payload.biome);
   window.pendingAtlasInteraction = {
     spriteId: String(payload.spriteId).slice(0,80),
     name: sceneName.slice(0,120),
     assetPath: String(payload.assetPath || '').slice(0,240),
     assetType: String(payload.assetType || 'construction').slice(0,80),
-    regionId: String(payload.regionId).slice(0,80),
-    regionName: regionName.slice(0,120),
+    roomId: String(payload.roomId).slice(0,80),
+    roomName: String(payload.roomName || payload.roomId).slice(0,120),
     biome: biomeName.slice(0,120),
-    coordinates: payload.coordinates && typeof payload.coordinates === 'object' ? payload.coordinates : null,
+    roomDimensions: payload.roomDimensions && typeof payload.roomDimensions === 'object' ? payload.roomDimensions : null,
+    localPosition: payload.localPosition && typeof payload.localPosition === 'object' ? payload.localPosition : null,
+    worldPosition: payload.worldPosition && typeof payload.worldPosition === 'object' ? payload.worldPosition : null,
     observedDetails: Array.isArray(payload.observedDetails) ? payload.observedDetails.slice(0,12) : []
   };
-  const message = `Je viens de découvrir ${sceneName} (sprite ${payload.spriteId}) dans la pièce ${payload.regionId}, en ${biomeName}. À partir de cette découverte et de ce que tu sais de mon aventure, raconte-moi ce que mon personnage peut remarquer et ce qu'il pourrait découvrir en s'en approchant. Distingue clairement les éléments observés des suppositions ; n'invente aucune règle de jeu ni aucun fait déjà établi sur ce lieu.`;
+  const message = `Je viens de découvrir ${sceneName} (sprite ${payload.spriteId}) dans la pièce ${payload.roomId}, en ${biomeName}. À partir de cette découverte et de ce que tu sais de mon aventure, raconte-moi ce que mon personnage peut remarquer et ce qu'il pourrait découvrir en s'en approchant. Distingue clairement les éléments observés des suppositions ; n'invente aucune règle de jeu ni aucun fait déjà établi sur ce lieu.`;
   archivisteInput.value = message;
   document.getElementById('archiviste').scrollIntoView({ behavior: 'smooth', block: 'start' });
   archivisteForm.requestSubmit();
