@@ -63,53 +63,97 @@ function placeRooms(rooms, random, range, gap = 30) {
     maxX: Math.max(b.maxX, r.position.x + r.dimensions.width),
     maxY: Math.max(b.maxY, r.position.y + r.dimensions.height)
   }), { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity });
+
+  const roomGap = (a, b) => Math.max(
+    gap,
+    Math.min(a.dimensions.width, a.dimensions.height, b.dimensions.width, b.dimensions.height) * 0.32
+  );
+
   rooms.forEach((room, index) => {
     if (index === 0) {
       room.position = { x: 0, y: 0 };
       placed.push(room);
       return;
     }
+
     let best = null;
     let bestScore = Infinity;
-    const attempts = Math.min(160, Math.max(64, placed.length * 3));
+    const attempts = Math.min(480, Math.max(180, placed.length * 12));
+
     for (let attempt = 0; attempt < attempts; attempt++) {
       const anchor = placed[integer(random, 0, placed.length - 1)];
+      const gapFromAnchor = roomGap(room, anchor);
       const angle = random() * Math.PI * 2;
       const dx = Math.cos(angle), dy = Math.sin(angle);
-      const halfX = (anchor.dimensions.width + room.dimensions.width) / 2 + gap;
-      const halfY = (anchor.dimensions.height + room.dimensions.height) / 2 + gap;
-      const distance = Math.max(halfX / Math.max(Math.abs(dx), 0.0001), halfY / Math.max(Math.abs(dy), 0.0001));
+      const halfX = (anchor.dimensions.width + room.dimensions.width) / 2 + gapFromAnchor;
+      const halfY = (anchor.dimensions.height + room.dimensions.height) / 2 + gapFromAnchor;
+      const distance = Math.max(
+        halfX / Math.max(Math.abs(dx), 0.0001),
+        halfY / Math.max(Math.abs(dy), 0.0001)
+      );
       const anchorX = anchor.position.x + anchor.dimensions.width / 2;
       const anchorY = anchor.position.y + anchor.dimensions.height / 2;
-      const cx = anchorX + dx * distance;
-      const cy = anchorY + dy * distance;
+
+      // Keep negative temporary coordinates; normalize the complete layout only
+      // after every room has been placed, instead of clamping candidates to zero.
       const candidate = {
-        x: Math.max(0, cx - room.dimensions.width / 2),
-        y: Math.max(0, cy - room.dimensions.height / 2)
+        x: anchorX + dx * distance - room.dimensions.width / 2,
+        y: anchorY + dy * distance - room.dimensions.height / 2
       };
+
       let overlaps = false;
+      let crowding = 0;
       for (const other of placed) {
-        const separated = candidate.x + room.dimensions.width + gap <= other.position.x ||
-          other.position.x + other.dimensions.width + gap <= candidate.x ||
-          candidate.y + room.dimensions.height + gap <= other.position.y ||
-          other.position.y + other.dimensions.height + gap <= candidate.y;
-        if (!separated) { overlaps = true; break; }
+        const pairGap = roomGap(room, other);
+        const separated =
+          candidate.x + room.dimensions.width + pairGap <= other.position.x ||
+          other.position.x + other.dimensions.width + pairGap <= candidate.x ||
+          candidate.y + room.dimensions.height + pairGap <= other.position.y ||
+          other.position.y + other.dimensions.height + pairGap <= candidate.y;
+        if (!separated) {
+          overlaps = true;
+          break;
+        }
+
+        const dxGap = Math.max(
+          other.position.x - (candidate.x + room.dimensions.width),
+          candidate.x - (other.position.x + other.dimensions.width),
+          0
+        );
+        const dyGap = Math.max(
+          other.position.y - (candidate.y + room.dimensions.height),
+          candidate.y - (other.position.y + other.dimensions.height),
+          0
+        );
+        const clearance = Math.hypot(dxGap, dyGap);
+        crowding += Math.exp(-clearance / Math.max(pairGap * 2, 1));
       }
       if (overlaps) continue;
+
       const current = bounds();
       const minX = Math.min(current.minX, candidate.x);
       const minY = Math.min(current.minY, candidate.y);
       const maxX = Math.max(current.maxX, candidate.x + room.dimensions.width);
       const maxY = Math.max(current.maxY, candidate.y + room.dimensions.height);
       const width = maxX - minX, height = maxY - minY;
-      const aspectPenalty = Math.abs(Math.log(width / height)) * width * height * 0.12;
-      const score = width * height + aspectPenalty + random() * width * height * 0.015;
-      if (score < bestScore) { bestScore = score; best = candidate; }
+      const area = width * height;
+      const aspectPenalty = Math.abs(Math.log(width / height)) * area * 0.12;
+
+      // Retain a compact organic map while preferring candidates that do not
+      // create another tight cluster beside several already placed rooms.
+      const crowdingPenalty = area * 0.16 * crowding;
+      const score = area + aspectPenalty + crowdingPenalty + random() * area * 0.01;
+      if (score < bestScore) {
+        bestScore = score;
+        best = candidate;
+      }
     }
+
     if (!best) throw new Error('Impossible de placer sans chevauchement la pièce ' + room.id + '.');
     room.position = best;
     placed.push(room);
   });
+
   const b = bounds();
   for (const room of rooms) {
     room.position.x -= b.minX;
@@ -121,7 +165,8 @@ function placeRooms(rooms, random, range, gap = 30) {
     width: b.maxX - b.minX,
     height: b.maxY - b.minY,
     gap,
-    arrangement: 'organic-non-overlapping-regions'
+    minimumRoomGapRatio: 0.32,
+    arrangement: 'organic-balanced-non-overlapping-regions'
   };
 }
 
