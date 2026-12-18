@@ -166,7 +166,7 @@ function placeRooms(rooms, random, range, gap = 30) {
     height: b.maxY - b.minY,
     gap,
     minimumRoomGapRatio: 0.32,
-    arrangement: 'organic-balanced-non-overlapping-regions'
+    arrangement: 'organic-non-overlapping-regions'
   };
 }
 
