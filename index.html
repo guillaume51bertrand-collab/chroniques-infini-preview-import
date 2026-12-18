@@ -285,6 +285,41 @@
 @media(max-width:360px){.class-choice-card{min-height:174px}.class-choice-art{height:108px}}
 </style>
 
+<style>
+/* Espace de travail élargi de l’Archiviste — affichage ordinateur uniquement */
+@media (min-width: 900px) {
+  .shell:has(#archiviste.active) {
+    max-width: 1500px;
+  }
+  .view#archiviste > .card {
+    display: grid !important;
+    grid-template-columns: minmax(230px, 290px) minmax(0, 1fr);
+    align-items: start;
+    gap: 30px;
+    padding: 26px;
+  }
+  .view#archiviste > .card > .archiviste-portrait-frame {
+    width: 100%;
+    max-width: 270px;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    margin: 4px auto;
+  }
+  .view#archiviste > .card > .archiviste-portrait-frame .archiviste-portrait {
+    width: 100%;
+    height: 100%;
+  }
+  .view#archiviste > .card > div:nth-child(2) {
+    width: 100%;
+    min-width: 0;
+  }
+  .view#archiviste .archiviste-messages {
+    height: min(65vh, 760px);
+    min-height: 400px;
+    max-height: 760px;
+  }
+}
+</style>
 </head>
 <body>
 <style id="atlas-v9-library-ui">
